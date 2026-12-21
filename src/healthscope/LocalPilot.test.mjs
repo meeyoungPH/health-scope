@@ -323,6 +323,11 @@ test('clearing event filters preserves source choices and fixed snapshot totals'
   );
   assert.deepEqual(sourceTotals(), [3, 1]);
   assert.equal(button('Clear event filters'), undefined);
+  // Both sources report when their data was retrieved, not "never".
+  assert.deepEqual(
+    mapLayerPanelOutlet.eventSources.map(({ lastUpdate }) => lastUpdate),
+    [Date.parse('2026-12-04'), Date.parse('2026-12-04')],
+  );
   source('GDACS').toggle();
   $('.hs-history-filter input').click();
   await settle();

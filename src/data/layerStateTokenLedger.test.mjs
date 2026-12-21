@@ -101,7 +101,17 @@ function withPublishedBase(
 // Shipwrecks and Rail the first pairs, for the allocation rules written
 // against it.
 const beforeLastDigitRows = reservationRows.filter(
-  ([id]) => !['wildlife-sightings', 'news', 'shipwrecks', 'rail', 'fra-rail-lines', 'fra-rail-yards', 'cdc-travel-notices', 'state-boundaries'].includes(id),
+  ([id]) =>
+    ![
+      'wildlife-sightings',
+      'news',
+      'shipwrecks',
+      'rail',
+      'fra-rail-lines',
+      'fra-rail-yards',
+      'cdc-travel-notices',
+      'state-boundaries',
+    ].includes(id),
 );
 
 function writeCodecFixture(cwd, rows, entries) {
@@ -134,9 +144,19 @@ function writeCodecFixture(cwd, rows, entries) {
       /  Object\.freeze\(\{\s*id: 'rail',[\s\S]*?\}\),\n/,
       '',
     );
-  for (const id of ['fra-rail-lines', 'fra-rail-yards', 'cdc-travel-notices', 'state-boundaries']) {
+  for (const id of [
+    'fra-rail-lines',
+    'fra-rail-yards',
+    'cdc-travel-notices',
+    'state-boundaries',
+  ]) {
     if (!rows.some(([rowId]) => rowId === id))
-      source = source.replace(new RegExp(`  Object\\.freeze\\(\\{\\s*id: '${id}',[\\s\\S]*?\\}\\),\\n`), '');
+      source = source.replace(
+        new RegExp(
+          `  Object\\.freeze\\(\\{\\s*id: '${id}',[\\s\\S]*?\\}\\),\\n`,
+        ),
+        '',
+      );
   }
   const registryEnd = ']);\n\nexport const REGISTERED_LAYER_IDS';
   assert.equal(source.split(registryEnd).length, 2);

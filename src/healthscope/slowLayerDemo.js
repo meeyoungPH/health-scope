@@ -1,6 +1,11 @@
 const LAYER_ID = 'air-quality';
 const DELAY_SECONDS = 45;
 
+/** The demo runs only on the dev server, and only when the URL asks. */
+export function slowLayerDemoEnabled(location) {
+  return Boolean(import.meta.env?.DEV) && slowLayerDemoRequested(location);
+}
+
 export function slowLayerDemoRequested({ hostname, search }) {
   const params = new URLSearchParams(search);
   return (

@@ -536,6 +536,7 @@ export class LayerPanel {
               loading: source.loading,
               error: source.error,
               source: source.coverage,
+              lastUpdate: source.lastUpdate,
             },
           });
           item.toggleSource = source.toggle;

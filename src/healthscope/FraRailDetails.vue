@@ -1,4 +1,5 @@
 <script setup>
+import UiButton from '../ui/kit/UiButton.vue';
 import { computed } from 'vue';
 import { geometryExtent } from './linkedFeaturesState.js';
 const props = defineProps({ focusExtent: Function, selectionOnly: Boolean });
@@ -100,13 +101,13 @@ function clearSelection() {
     >
       <div class="hs-detail-header">
         <h3
-          ><button type="button" @click="zoom(selection.feature)">{{
+          ><UiButton type="button" @click="zoom(selection.feature)">{{
             railFeatureName(selection.feature, selection.kind)
-          }}</button></h3
+          }}</UiButton></h3
         >
-        <button type="button" class="hs-action" @click="clearSelection">
+        <UiButton type="button" class="hs-action" @click="clearSelection">
           Clear rail selection
-        </button>
+        </UiButton>
       </div>
       <dl>
         <dt>Layer</dt>

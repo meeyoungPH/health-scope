@@ -17,7 +17,7 @@ import { createGoogleTokenSource } from '../maps/googleTokens.js';
 import { PILOT_LIBRARY_ENTRIES } from '../healthscope/layerGroups.js';
 import {
   installSlowLayerDemo,
-  slowLayerDemoRequested,
+  slowLayerDemoEnabled,
 } from '../healthscope/slowLayerDemo.js';
 
 // The existing controls and layer catalog contain page-scoped state.
@@ -113,10 +113,9 @@ export function createStandaloneApplication({
         catalog,
       }),
     createData: (context) => {
-      const onData =
-        import.meta.env?.DEV && slowLayerDemoRequested(location)
-          ? installSlowLayerDemo({ ...context, catalog, document })
-          : undefined;
+      const onData = slowLayerDemoEnabled(location)
+        ? installSlowLayerDemo({ ...context, catalog, document })
+        : undefined;
       return createStandaloneData({
         ...context,
         allowQaRegistration,

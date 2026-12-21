@@ -39,9 +39,15 @@ export function standaloneConfig(
       healthScopeLocalPilotPlugin({
         enabled: process.env.HEALTHSCOPE_LOCAL_PILOT === '1',
       }),
-      healthScopeFraRailPlugin({ enabled: process.env.HEALTHSCOPE_LOCAL_PILOT === '1' }),
-      healthScopeTravelNoticesPlugin({ enabled: process.env.HEALTHSCOPE_LOCAL_PILOT === '1' }),
-      healthScopeStateBoundaryPlugin({ enabled: process.env.HEALTHSCOPE_LOCAL_PILOT === '1' }),
+      healthScopeFraRailPlugin({
+        enabled: process.env.HEALTHSCOPE_LOCAL_PILOT === '1',
+      }),
+      healthScopeTravelNoticesPlugin({
+        enabled: process.env.HEALTHSCOPE_LOCAL_PILOT === '1',
+      }),
+      healthScopeStateBoundaryPlugin({
+        enabled: process.env.HEALTHSCOPE_LOCAL_PILOT === '1',
+      }),
       apiNotFoundPlugin(),
       unwatchedRuntimeDirsPlugin(),
     ],

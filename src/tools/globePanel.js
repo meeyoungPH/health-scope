@@ -137,8 +137,8 @@ export function createGlobePanelResource({ runtime, panelKey }) {
   return Object.freeze({
     uri: GLOBE_PANEL_URI,
     name: 'globe',
-    title: "HealthScope globe",
-    description: "Live HealthScope, showing the view a tool returns.",
+    title: 'HealthScope globe',
+    description: 'Live HealthScope, showing the view a tool returns.',
     mimeType: MCP_APP_MIME_TYPE,
     text: panelHtml(runtime, panelKey),
     _meta: {

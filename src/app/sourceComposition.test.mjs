@@ -137,14 +137,17 @@ test('HealthScope omits the selected layers and cannot activate them from existi
     'local-only',
   );
   const pilotLayers = new Set([
-    'fra-rail-lines', 'fra-rail-yards', 'cdc-travel-notices', 'state-boundaries',
+    'fra-rail-lines',
+    'fra-rail-yards',
+    'cdc-travel-notices',
+    'state-boundaries',
   ]);
   assert.deepEqual(
     healthScope.metadata.filter(({ id }) => !pilotLayers.has(id)),
     standard.metadata.filter(({ id }) => !omittedLayers.has(id)),
   );
   assert.deepEqual(
-    healthScope.layers.map(({ id }) => id).filter(id => !pilotLayers.has(id)),
+    healthScope.layers.map(({ id }) => id).filter((id) => !pilotLayers.has(id)),
     standard.layers.map(({ id }) => id).filter((id) => !omittedLayers.has(id)),
   );
   const controls = catalogControlServices(healthScope);
@@ -153,7 +156,10 @@ test('HealthScope omits the selected layers and cannot activate them from existi
   assert.equal(controls.satellitesLayer, undefined);
   assert.equal(controls.rocketLaunchesLayer, undefined);
   assert.equal(standard.get('state-boundaries'), undefined);
-  assert.equal(healthScope.get('state-boundaries')?.name, 'State Department boundaries');
+  assert.equal(
+    healthScope.get('state-boundaries')?.name,
+    'State Department boundaries',
+  );
   for (const id of [
     'earthquakes',
     'rail',

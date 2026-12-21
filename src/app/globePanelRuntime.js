@@ -545,7 +545,7 @@ export function panelRuntime(config) {
         notice.id = 'status';
         notice.textContent =
           // i18n-ignore: host-panel script, no app catalogs
-          "This panel lost its 3D graphics, likely because other HealthScope " +
+          'This panel lost its 3D graphics, likely because other HealthScope ' +
           'panels in this conversation hold them. Use Open in HealthScope ' +
           'above, or show it in a new conversation.';
         document.body.appendChild(notice);
@@ -586,7 +586,7 @@ export function panelRuntime(config) {
     if (started) return;
     started = true;
     // i18n-ignore: host-panel script, no app catalogs
-    say("Loading HealthScope…");
+    say('Loading HealthScope…');
     startApp(url, view, fresh).catch((error) =>
       // i18n-ignore: host-panel script, no app catalogs
       say(`HealthScope could not load here: ${error?.message || error}.`),
@@ -595,9 +595,9 @@ export function panelRuntime(config) {
       if (!ready)
         say(
           // i18n-ignore: see above
-          "HealthScope did not load here" +
+          'HealthScope did not load here' +
             (blocked ? ` (${blocked})` : '') +
-            ". Use Open in HealthScope above.",
+            '. Use Open in HealthScope above.',
         );
     }, config.loadTimeoutMs);
   }
@@ -662,7 +662,7 @@ export function panelRuntime(config) {
     appInfo: {
       name: 'gods-eye-view',
       // i18n-ignore: product name sent to the MCP host
-      title: "HealthScope",
+      title: 'HealthScope',
       version: '1.0.0',
     },
     protocolVersion: config.protocolVersion,
@@ -678,7 +678,7 @@ export function panelRuntime(config) {
     (error) =>
       say(
         // i18n-ignore: host-panel script, no app catalogs
-        "This client did not accept the HealthScope panel" +
+        'This client did not accept the HealthScope panel' +
           (error?.message ? `: ${error.message}` : '.'),
       ),
   );

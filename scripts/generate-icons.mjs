@@ -55,7 +55,8 @@ async function render(svg, { size, inset }) {
       width: size,
       height: size,
       channels: 4,
-      background: inset === INSET.normal ? { r: 0, g: 0, b: 0, alpha: 0 } : BACKGROUND,
+      background:
+        inset === INSET.normal ? { r: 0, g: 0, b: 0, alpha: 0 } : BACKGROUND,
     },
   })
     .composite([{ input: mark, gravity: 'centre' }])
@@ -67,6 +68,9 @@ const svg = await readFile(LOGO);
 const tile = await readFile(TILE);
 await mkdir(OUT_DIR, { recursive: true });
 for (const target of TARGETS) {
-  await writeFile(path.join(OUT_DIR, target.file), await render(target.inset === INSET.normal ? tile : svg, target));
+  await writeFile(
+    path.join(OUT_DIR, target.file),
+    await render(target.inset === INSET.normal ? tile : svg, target),
+  );
   console.log(`icons: wrote ${target.file} (${target.size}px)`);
 }

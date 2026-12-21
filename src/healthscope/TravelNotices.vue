@@ -1,4 +1,5 @@
 <script setup>
+import UiButton from '../ui/kit/UiButton.vue';
 import { computed, nextTick, ref } from 'vue';
 import { travelNoticesState as state } from './travelNoticesState.js';
 import TopicGlyph from './TopicGlyph.vue';
@@ -63,13 +64,13 @@ async function chooseNotice(record) {
       <p v-if="state.selection.reference"
         >The flag represents a travel destination.</p
       >
-      <button type="button" @click="clearSelection"
-        >Clear travel selection</button
+      <UiButton type="button" @click="clearSelection"
+        >Clear travel selection</UiButton
       >
       <ul v-if="visibleRows.length > 1"
         ><li v-for="record in state.selection.records" :key="record.id"
-          ><button type="button" @click="chooseNotice(record)"
-            >Level {{ record.level }} · {{ record.title }}</button
+          ><UiButton type="button" @click="chooseNotice(record)"
+            >Level {{ record.level }} · {{ record.title }}</UiButton
           ></li
         ></ul
       >
@@ -99,14 +100,14 @@ async function chooseNotice(record) {
           {{ record.destinationLabels?.join('; ') || 'Unknown' }}</p
         >
         <p>{{ record.mappingNote }}</p>
-        <button
+        <UiButton
           type="button"
           :disabled="!mapExtents.get(record.id)"
           :aria-describedby="
             !mapExtents.get(record.id) ? `hs-thn-focus-${record.id}` : undefined
           "
           @click="focusNotice(record)"
-          >Focus map</button
+          >Focus map</UiButton
         >
         <p v-if="!mapExtents.get(record.id)" :id="`hs-thn-focus-${record.id}`">
           {{

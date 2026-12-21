@@ -80,11 +80,11 @@ test('navigation clears dormant tracker IDs without aborting unrelated layer res
   );
   assert.doesNotMatch(stamp, /cancelPendingRestores\(\)/);
   assert.match(stamp, /flightsLayer\.cancelPendingTrackingRestore\?\.\(\)/);
-  assert.match(stamp, /militaryFlightsLayer\.cancelPendingTrackingRestore\?\.\(\)/);
-  assert.match(stamp, /satellitesLayer\.cancelPendingTrackingRestore\?\.\(\)/);
+  assert.match(stamp, /militaryFlightsLayer\?\.cancelPendingTrackingRestore\?\.\(\)/);
+  assert.match(stamp, /satellitesLayer\?\.cancelPendingTrackingRestore\?\.\(\)/);
   assert.match(stamp, /if \(\s*!passivelyClearedShareSelection\s*&&\s*!flightsLayer\.getTrackedInfo\?\.\(\)\s*\)[\s\S]*?selectedFlightsTrackingId: null/);
-  assert.match(stamp, /if \(\s*!passivelyClearedShareSelection\s*&&\s*!militaryFlightsLayer\.getTrackedInfo\?\.\(\)\s*\)[\s\S]*?selectedMilitaryTrackingId: null/);
-  assert.match(stamp, /if \(\s*!passivelyClearedShareSelection\s*&&\s*!satellitesLayer\.getTrackedInfo\?\.\(\)\s*\)[\s\S]*?selectedSatTrackingId: null/);
+  assert.match(stamp, /if \(\s*!passivelyClearedShareSelection\s*&&\s*militaryFlightsLayer\s*&&\s*!militaryFlightsLayer\.getTrackedInfo\?\.\(\)\s*\)[\s\S]*?selectedMilitaryTrackingId: null/);
+  assert.match(stamp, /if \(\s*!passivelyClearedShareSelection\s*&&\s*satellitesLayer\s*&&\s*!satellitesLayer\.getTrackedInfo\?\.\(\)\s*\)[\s\S]*?selectedSatTrackingId: null/);
 });
 
 test('voice Cockpit entry reaches the camera only through stamping seams', () => {
@@ -189,15 +189,15 @@ test('accepted navigation releases through PR15-aware ownership before flight', 
   );
   ordered(release, [
     'origin: trackingOrigin',
-    'satellitesLayer.stopTracking?.({ origin: trackingOrigin })',
-    'rocketLaunchesLayer.releaseCameraOwnership?.()',
+    'satellitesLayer?.stopTracking?.({ origin: trackingOrigin })',
+    'rocketLaunchesLayer?.releaseCameraOwnership?.()',
     'stopFollowing(this.viewer);',
     "interruptCameraMotion('explicit-navigation')",
     'camera?.cancelFlight();',
     'camera?.release();',
   ], 'follow release');
   assert.match(release, /flightsLayer\.stopTracking\?\.\(\{ origin: trackingOrigin \}\)/);
-  assert.match(release, /militaryFlightsLayer\.stopTracking\?\.\(\{ origin: trackingOrigin \}\)/);
+  assert.match(release, /militaryFlightsLayer\?\.stopTracking\?\.\(\{ origin: trackingOrigin \}\)/);
 });
 
 test('validated voice camera destinations share the UI navigation authority facade', () => {

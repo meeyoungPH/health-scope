@@ -16,6 +16,7 @@ import {
   UNCONFIRMED_STATUS,
   UNKNOWN_LOCATION,
   utcTime,
+  sourceUpdatedAt,
 } from './model.js';
 
 test('explicit CDC removals are distinct, hidden by default, and searchable when unlisted records are included', () => {
@@ -478,4 +479,18 @@ test('source links enforce official HTTPS hosts and dates preserve missing timez
   assert.equal(utcTime('2026-12-04T13:20:14-05:00'), '2026-12-04 18:20:14 UTC');
   assert.equal(utcTime('2026-12-04T13:20:14'), 'Unknown');
   assert.equal(utcTime(null), 'Unknown');
+});
+
+test('a pilot source reports its own retrieval time, else the snapshot date', () => {
+  const snapshot = {
+    snapshotDate: '2026-12-04',
+    sources: { WAHIS: { retrievedAt: '2026-12-08T13:00:00Z' }, GDACS: {} },
+  };
+  assert.equal(
+    sourceUpdatedAt(snapshot, 'WAHIS'),
+    Date.parse('2026-12-08T13:00:00Z'),
+  );
+  assert.equal(sourceUpdatedAt(snapshot, 'GDACS'), Date.parse('2026-12-04'));
+  assert.equal(sourceUpdatedAt({ sources: {} }, 'GDACS'), null);
+  assert.equal(sourceUpdatedAt(null, 'GDACS'), null);
 });

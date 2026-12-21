@@ -103,7 +103,11 @@ export function createApplicationCatalog({
   const sourceComposition = resolveCatalogSources(sources);
   sources = sourceComposition.sources;
   const omittedLayers = new Set(omittedLayerIds);
-  if (!roadContext) { omittedLayers.add('fra-rail-lines'); omittedLayers.add('fra-rail-yards'); omittedLayers.add('cdc-travel-notices'); }
+  if (!roadContext) {
+    omittedLayers.add('fra-rail-lines');
+    omittedLayers.add('fra-rail-yards');
+    omittedLayers.add('cdc-travel-notices');
+  }
   if (!roadContext) omittedLayers.add(STATE_BOUNDARY_ID);
   if (!includeAirQuality) omittedLayers.add('air-quality');
   // Space Missions uses the orbit layer for rendering and shares its lifecycle.

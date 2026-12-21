@@ -17,21 +17,22 @@ const finder = template('LayerFinder.vue');
 
 test('the Layer Finder hand-writes no button; each is a UiButton', () => {
   assert.deepEqual(finder.match(/<button\b/gi) ?? [], []);
-  // Search, Filter, the Status and Category options, and the two chips.
-  assert.equal(finder.match(/<UiButton\b/g)?.length, 6);
+  // Search, Filter, the Status, Category and Topic options, and the three
+  // chips.
+  assert.equal(finder.match(/<UiButton\b/g)?.length, 8);
   assert.equal(finder.match(/<UiSearchField\b/g)?.length, 1);
 });
 
 test('its pressed toggles leave aria-pressed to UiButton', () => {
   assert.deepEqual(finder.match(/aria-pressed/g) ?? [], []);
   const pressed = finder.match(/<UiButton\b[^>]*:pressed=[^>]*>/g) ?? [];
-  // Search and the Status and Category options.
-  assert.equal(pressed.length, 3);
+  // Search and the Status, Category and Topic options.
+  assert.equal(pressed.length, 4);
   // Only the options' active class follows their pressed state; Search's
   // also stays on while a query is typed, so it keeps its own binding.
   assert.equal(
     pressed.filter((tag) => tag.includes('pressed-class="active"')).length,
-    2,
+    3,
   );
   assert.match(
     finder,
@@ -43,8 +44,8 @@ test('the Layer Finder hand-writes no Material glyph; each is a UiIcon', () => {
   assert.deepEqual(finder.match(/material-symbols-outlined/g) ?? [], []);
   assert.deepEqual(finder.match(/<svg\b/gi) ?? [], []);
   const icons = finder.match(/<UiIcon\b[^>]*>/g) ?? [];
-  // Search, Filter, the two option radios and the two chips' close.
-  assert.equal(icons.length, 6);
+  // Search, Filter, the three option radios and the three chips' close.
+  assert.equal(icons.length, 8);
   // Without it the kit writes an 18px size that beats layer-finder.css.
   for (const icon of icons) assert.match(icon, /:size="null"/);
 });

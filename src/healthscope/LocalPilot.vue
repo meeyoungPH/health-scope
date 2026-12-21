@@ -1,4 +1,6 @@
 <script setup>
+import UiButton from '../ui/kit/UiButton.vue';
+import UiCheckbox from '../ui/kit/UiCheckbox.vue';
 import {
   computed,
   nextTick,
@@ -49,6 +51,7 @@ import {
   PILOT_HEADERS,
   SOURCE_LAYERS,
   SOURCE_STATUSES,
+  sourceUpdatedAt,
   travelEventRecords,
   TRAVEL_SOURCE,
   TRAVEL_SOURCE_LABEL,
@@ -239,6 +242,7 @@ const pilotLayerSources = computed(() =>
     loading: loadStatus.value === 'loading',
     error: loadStatus.value === 'error' ? loadError.value : null,
     count: snapshot.value ? snapshotTotals.value[layer.id] : null,
+    lastUpdate: sourceUpdatedAt(snapshot.value, layer.id),
     toggle() {
       layers.value = layers.value.includes(layer.id)
         ? layers.value.filter((id) => id !== layer.id)
@@ -531,7 +535,7 @@ const filteredCount = computed(
 // The control that was pressed goes away with its filter.
 function clearFilter(filter) {
   filter.clear();
-  filtersToggle.value?.focus();
+  filtersToggle.value?.$el?.focus();
 }
 
 async function showSources() {
@@ -542,7 +546,7 @@ async function showSources() {
 }
 
 function resetEventFilters() {
-  filtersToggle.value?.focus();
+  filtersToggle.value?.$el?.focus();
   query.value = '';
   eventType.value = '';
   eventTopicId.value = '';
@@ -655,7 +659,7 @@ function showClusterEvents() {
 function closeMarkerChooser() {
   markerChoices.value = [];
   if (desktop.value) showTab('details', true);
-  else dashboardToggle.value?.focus();
+  else dashboardToggle.value?.$el?.focus();
 }
 
 async function clearTravelSelection(previousId) {
@@ -806,7 +810,7 @@ onUnmounted(() => {
           >
         </div>
         <div :ref="setGeoImportOutlet" class="hs-map-files"></div>
-        <button
+        <UiButton
           ref="dashboardToggle"
           type="button"
           class="hs-action"
@@ -815,7 +819,7 @@ onUnmounted(() => {
           @click="open = !open"
         >
           {{ open ? 'Hide' : 'Show' }}<span class="hs-sr"> dashboard</span>
-        </button>
+        </UiButton>
       </div>
     </header>
 
@@ -833,7 +837,7 @@ onUnmounted(() => {
           aria-label="HealthScope dashboard"
           @keydown="navigateTabs"
         >
-          <button
+          <UiButton
             v-for="tab in tabs"
             :id="`hs-tab-${tab.id}`"
             :key="tab.id"
@@ -843,7 +847,7 @@ onUnmounted(() => {
             :aria-controls="`hs-panel-${tab.id}`"
             :tabindex="activeTab === tab.id ? 0 : -1"
             @click="showTab(tab.id)"
-            >{{ tab.label }}</button
+            >{{ tab.label }}</UiButton
           >
         </div>
         <details class="hs-map-guide">
@@ -868,7 +872,7 @@ onUnmounted(() => {
           <div class="hs-map-layer-heading">
             <h2 v-if="desktop" class="hs-layer-title">Map layers</h2>
             <h2 v-else>
-              <button
+              <UiButton
                 id="hs-map-layer-toggle"
                 type="button"
                 class="hs-map-layer-toggle"
@@ -877,7 +881,7 @@ onUnmounted(() => {
                 @click="mapLayersOpen = !mapLayersOpen"
               >
                 Map layers
-              </button>
+              </UiButton>
             </h2>
             <div
               v-show="desktop || mapLayersOpen"
@@ -900,7 +904,7 @@ onUnmounted(() => {
             :ref="setMapLayerContent"
             class="hs-map-layer-content"
           ></div>
-          <button
+          <UiButton
             v-if="mapLayerPanelOutlet.moreCount"
             v-show="desktop || mapLayersOpen"
             type="button"
@@ -916,7 +920,7 @@ onUnmounted(() => {
                 ? 'Fewer layers'
                 : `More layers (${mapLayerPanelOutlet.moreCount})`
             }}
-          </button>
+          </UiButton>
           <Teleport
             :to="detailOutlet || 'body'"
             :disabled="!desktop || !detailOutlet"
@@ -956,7 +960,9 @@ onUnmounted(() => {
             <p role="alert"
               >The source layers could not load. {{ loadError }}</p
             >
-            <button type="button" class="hs-action" @click="load">Retry</button>
+            <UiButton type="button" class="hs-action" @click="load"
+              >Retry</UiButton
+            >
           </div>
 
           <template v-if="loadStatus === 'ready' || travelNoticesState.enabled">
@@ -968,7 +974,7 @@ onUnmounted(() => {
                   aria-label="Search events"
                   placeholder="Disease, hazard, place, or ID"
                 />
-                <button
+                <UiButton
                   ref="filtersToggle"
                   type="button"
                   class="hs-action"
@@ -977,7 +983,7 @@ onUnmounted(() => {
                   @click="filtersOpen = !filtersOpen"
                   >Filters<span v-if="activeFilters.length">
                     ({{ activeFilters.length }})</span
-                  ></button
+                  ></UiButton
                 >
               </div>
 
@@ -1052,30 +1058,32 @@ onUnmounted(() => {
                     </option>
                   </select>
                 </label>
-                <label class="hs-history-filter hs-wide">
-                  <input v-model="includeHistorical" type="checkbox" />
-                  Include historical (resolved or ended)
-                </label>
-                <label
-                  v-if="travelNoticesState.enabled"
+                <UiCheckbox
+                  v-model="includeHistorical"
                   class="hs-history-filter hs-wide"
                 >
-                  <input v-model="includeUnlisted" type="checkbox" />
+                  Include historical (resolved or ended)
+                </UiCheckbox>
+                <UiCheckbox
+                  v-if="travelNoticesState.enabled"
+                  v-model="includeUnlisted"
+                  class="hs-history-filter hs-wide"
+                >
                   Include notices {{ CDC_UNLISTED.toLowerCase() }}
-                </label>
+                </UiCheckbox>
               </div>
               <p v-if="includeHistorical && !historicalCount" class="hs-muted">
                 This snapshot has no eligible resolved events or ended
                 outbreaks.
               </p>
-              <button
+              <UiButton
                 v-if="clusterKeys"
                 type="button"
                 class="hs-action hs-cluster-scope"
                 @click="clusterKeys = null"
               >
                 Clear map selection ({{ clusterKeys.size }} records)
-              </button>
+              </UiButton>
               <div class="hs-results">
                 <p v-if="loadError" class="hs-muted" role="status"
                   >The current snapshot could not load. Showing the last loaded
@@ -1085,14 +1093,14 @@ onUnmounted(() => {
                   <p role="status"
                     ><strong>{{ filteredCount }}</strong></p
                   >
-                  <button
+                  <UiButton
                     v-if="canClear"
                     type="button"
                     class="hs-link"
                     @click="resetEventFilters"
                   >
                     Clear event filters
-                  </button>
+                  </UiButton>
                 </div>
                 <div role="status">
                   <p v-if="props.mapUnavailable || mapError" class="hs-muted"
@@ -1155,17 +1163,17 @@ onUnmounted(() => {
                   aria-label="Active filters"
                 >
                   <li v-for="filter in activeFilters" :key="filter.id">
-                    <button type="button" @click="clearFilter(filter)"
+                    <UiButton type="button" @click="clearFilter(filter)"
                       ><span class="hs-sr">Remove filter: </span
                       >{{ filter.label
-                      }}<span aria-hidden="true"> ×</span></button
+                      }}<span aria-hidden="true"> ×</span></UiButton
                     >
                   </li>
                 </ul>
                 <p class="hs-muted hs-sources"
                   >Sources: {{ sourceNames || 'none' }}
-                  <button type="button" class="hs-link" @click="showSources"
-                    >Change sources</button
+                  <UiButton type="button" class="hs-link" @click="showSources"
+                    >Change sources</UiButton
                   ></p
                 >
               </div>
@@ -1362,11 +1370,11 @@ onUnmounted(() => {
                         ? `${markerChoices.length} source records at this zoom`
                         : 'Choose an overlapping event'
                   }}</h2>
-                  <button
+                  <UiButton
                     type="button"
                     class="hs-action"
                     @click="closeMarkerChooser"
-                    >Dismiss</button
+                    >Dismiss</UiButton
                   >
                 </div>
                 <ul
@@ -1384,12 +1392,12 @@ onUnmounted(() => {
                     <span class="hs-count">{{ count }}</span>
                   </li>
                 </ul>
-                <button
+                <UiButton
                   v-if="clusterCounts.length"
                   type="button"
                   class="hs-action hs-cluster-scope"
                   @click="showClusterEvents"
-                  >Show records in Events</button
+                  >Show records in Events</UiButton
                 >
                 <ul
                   class="hs-records"
@@ -1403,7 +1411,7 @@ onUnmounted(() => {
                     v-for="marker in markerChoices"
                     :key="markerChoiceId(marker)"
                   >
-                    <button type="button" @click="select(marker.key, marker)">
+                    <UiButton type="button" @click="select(marker.key, marker)">
                       <TopicGlyph
                         :topic="eventGlyph(visibleByKey.get(marker.key))"
                       />
@@ -1420,7 +1428,7 @@ onUnmounted(() => {
                       <span class="hs-muted">{{
                         locationNames(visibleByKey.get(marker.key))
                       }}</span>
-                    </button>
+                    </UiButton>
                   </li>
                 </ul>
               </section>
@@ -1433,10 +1441,10 @@ onUnmounted(() => {
               aria-label="HealthScope event source records"
             >
               <li v-for="row in rows" :key="row.key">
-                <button
+                <UiButton
                   type="button"
                   :data-event-key="row.key"
-                  :aria-pressed="
+                  :pressed="
                     row.notice
                       ? selectedTravelId === row.notice.id
                       : selectedKey === row.key
@@ -1469,7 +1477,7 @@ onUnmounted(() => {
                     ></span
                   >
                   <span class="hs-muted">{{ locationNames(row) }}</span>
-                </button>
+                </UiButton>
               </li>
             </ul>
             <p v-else class="hs-section" role="status">
@@ -1506,11 +1514,11 @@ onUnmounted(() => {
                       · {{ selected.subtype }}</span
                     ></h2
                   >
-                  <button
+                  <UiButton
                     type="button"
                     class="hs-action"
                     @click="clearSelection"
-                    >Clear selection</button
+                    >Clear selection</UiButton
                   >
                 </div>
                 <p class="hs-detail-topic"
@@ -1694,12 +1702,12 @@ onUnmounted(() => {
                     >
                   </select>
                 </label>
-                <button
+                <UiButton
                   v-if="mapLocation"
                   type="button"
                   class="hs-action"
                   @click="focusOnMap"
-                  >Focus map</button
+                  >Focus map</UiButton
                 >
                 <p v-if="focusError" class="hs-muted" role="status"
                   >Map navigation is unavailable in the current globe mode.</p

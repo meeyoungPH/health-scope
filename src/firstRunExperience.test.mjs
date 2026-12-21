@@ -1088,7 +1088,11 @@ test('the voice TOOL SCHEMA matches the pinned contract — the mission mapping 
     .parameters.properties.panelId;
   assert.ok(panels.enum.includes('space-missions-panel'));
   panels.enum = panels.enum.filter((id) => id !== 'space-missions-panel');
-  const block = JSON.stringify(legacyTools);
+  // The HealthScope rename only changes the app name the descriptions use.
+  const block = JSON.stringify(legacyTools).replaceAll(
+    'HealthScope',
+    "God's Eye View",
+  );
   // Re-derived for the voice layer manifest (generated layer enums, alias and
   // field hints), point-and-ask's pointer/referent arguments and the prompt
   // consolidation (shorter analyst, annotate_map and ISS wording), plus the

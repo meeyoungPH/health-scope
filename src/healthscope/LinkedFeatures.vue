@@ -1,4 +1,5 @@
 <script setup>
+import UiButton from '../ui/kit/UiButton.vue';
 import { computed, ref, watch, nextTick } from 'vue';
 import { linkedFeaturesState as state } from './linkedFeaturesState.js';
 import { useEntityCardStore } from '../ui/stores/entityCard.js';
@@ -65,11 +66,11 @@ function clearDescription() {
   >
     <template v-if="state.selected">
       <h3
-        ><button
+        ><UiButton
           v-if="state.selected.extent"
           type="button"
           @click="focusSelected"
-          >{{ state.selected.title }}</button
+          >{{ state.selected.title }}</UiButton
         ><template v-else>{{ state.selected.title }}</template></h3
       >
       <p>{{ state.selected.source }}</p>
@@ -92,12 +93,14 @@ function clearDescription() {
         rel="noopener noreferrer"
         >Original source</a
       >
-      <button type="button" @click="clearDescription">Close description</button>
-      <button
+      <UiButton type="button" @click="clearDescription"
+        >Close description</UiButton
+      >
+      <UiButton
         v-if="state.selected.sourceAction"
         type="button"
         @click="state.selected.sourceAction()"
-        >Open original source</button
+        >Open original source</UiButton
       >
     </template>
     <template v-else>
@@ -136,8 +139,8 @@ function clearDescription() {
           <dd>{{ fact.value }}</dd>
         </template>
       </dl>
-      <button type="button" @click="state.open?.(state.hover.descriptor)"
-        >Open description in left pane</button
+      <UiButton type="button" @click="state.open?.(state.hover.descriptor)"
+        >Open description in left pane</UiButton
       >
     </section>
   </Teleport>

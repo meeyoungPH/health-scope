@@ -392,6 +392,22 @@ export function normalizePilot(payload) {
   return { ...payload, sources: payload.sources ?? {}, records };
 }
 
+/**
+ * When a pilot source's data was last retrieved, in epoch milliseconds: the
+ * source's own `retrievedAt`, else the snapshot's date, else null.
+ */
+export function sourceUpdatedAt(snapshot, sourceId) {
+  for (const value of [
+    snapshot?.sources?.[sourceId]?.retrievedAt,
+    snapshot?.retrievedAt,
+    snapshot?.snapshotDate,
+  ]) {
+    const time = typeof value === 'string' ? Date.parse(value) : NaN;
+    if (Number.isFinite(time)) return time;
+  }
+  return null;
+}
+
 export function filterEvents(
   records,
   {

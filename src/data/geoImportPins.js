@@ -102,8 +102,9 @@ export function createImportedDrawing(viewer, features) {
 
   const meta = (feature) => ({
     name: feature.name,
+    // HealthScope's feature details are English-only, like its dashboard.
     healthScopeFeature: {
-      title: feature.name || 'Unnamed imported feature',
+      title: feature.name || 'Unnamed imported feature', // i18n-ignore
       source: 'Imported local file',
       description: `${feature.kind} geometry supplied by the imported file. Source validation is not established.`,
       extent: featureExtent([

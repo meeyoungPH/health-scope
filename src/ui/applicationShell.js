@@ -197,7 +197,10 @@ export class StyleManager extends ShellFacade {
         this._dataManager?.setEnabled(id, enabled, { origin: 'user' }),
       ...(placeSearch?.suggestLocalPlace && {
         suggestLocalPlace: async (query, options) => {
-          const suggestion = await placeSearch.suggestLocalPlace(query, options);
+          const suggestion = await placeSearch.suggestLocalPlace(
+            query,
+            options,
+          );
           if (!options?.signal?.aborted && suggestion)
             registerBundledPlaceCredit(this.viewer, suggestion.source);
           return suggestion;

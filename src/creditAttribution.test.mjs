@@ -272,9 +272,11 @@ const DOCKED_RAIL = 'body.context-docked #right-context-rail';
 // The desktop Omnibar layout: the scope its stylesheet nests every rule in.
 // It applies on the desktop shell (above the 720px phone breakpoint) while
 // the Omnibar and the voice control share the dock; outside it the legacy
-// layout below governs.
+// layout below governs. The HealthScope dashboard (body.healthscope-local)
+// lays out its own search and is outside the scope; the modelled page is not
+// that dashboard, so the scope applies to it.
 const OMNIBAR_SCOPE =
-  'body:not(.mobile-shell):not(.cockpit-mode):not(.scene-playback-mode):not(.ui-clean-view):not(.recording-mode):where(.has-omnibar.dock-has-voice *)';
+  'body:not(.mobile-shell):not(.cockpit-mode):not(.scene-playback-mode):not(.ui-clean-view):not(.recording-mode):where(:not(.healthscope-local)):where(.has-omnibar.dock-has-voice *)';
 const OMNIBAR = Object.freeze({
   dock: `${OMNIBAR_SCOPE} #command-dock`,
   credit: `${OMNIBAR_SCOPE} :is(#cesium-credits, #gev-credits)`,

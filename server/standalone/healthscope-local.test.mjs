@@ -1,11 +1,20 @@
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 import test from 'node:test';
 import { healthScopeLocalPilotPlugin } from './healthscope-local.js';
 import { apiNotFoundPlugin } from './api-not-found.js';
 
 const path = '/api/healthscope/local-pilot';
 
-test('local route serves the pinned 2026 WAHIS collection with independent activity states', async () => {
+// The pinned projection is built locally into .gev-cache and never committed,
+// so a fresh checkout has nothing for this route to serve.
+const projectionCached = existsSync(
+  new URL('../../.gev-cache/healthscope/wahis-2026-pilot.json', import.meta.url),
+);
+
+test('local route serves the pinned 2026 WAHIS collection with independent activity states', {
+  skip: !projectionCached && 'no local WAHIS projection in .gev-cache',
+}, async () => {
   const [handler] = setup({ enabled: true, bind: '127.0.0.1' });
   let status;
   let headers;

@@ -276,8 +276,8 @@ if (props.part === 'buttons') {
             <UiIcon :name="category === c.key ? 'radio_button_checked' : 'radio_button_unchecked'" :size="null" />{{ c.label }}
           </UiButton>
         </span>
-        <span v-if="topics.length" role="group" aria-label="Topic">
-          <span class="layer-finder__menu-head" aria-hidden="true">Topic</span>
+        <span v-if="topics.length" role="group" :aria-label="t('Topic')">
+          <span class="layer-finder__menu-head" aria-hidden="true">{{ t('Topic') }}</span>
           <UiButton v-for="item in topics" :key="item.id" :pressed="topic === item.id" pressed-class="active" @click="topic = topic === item.id ? '' : item.id">
             <UiIcon :name="topic === item.id ? 'radio_button_checked' : 'radio_button_unchecked'" :size="null" />{{ item.label }}
           </UiButton>

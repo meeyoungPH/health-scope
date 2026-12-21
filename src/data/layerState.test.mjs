@@ -208,7 +208,10 @@ test('State Department boundaries default off and round-trip in links and saved 
   const params = new URLSearchParams(encode(state));
   assert.equal(params.get('l'), '06');
   assert.deepEqual(decodeLayerStateParams(params).enabledLayerIds, [id]);
-  assert.deepEqual(parseStoredLayerState(serializeStoredLayerState(state)).enabledLayerIds, [id]);
+  assert.deepEqual(
+    parseStoredLayerState(serializeStoredLayerState(state)).enabledLayerIds,
+    [id],
+  );
 });
 
 test('production registry is exact, canonical, and rejects incomplete contracts', async () => {
