@@ -166,6 +166,44 @@ export function createSelection({ state, services, parts }) {
     return typeof meta === 'string' && state._trains.has(meta) ? meta : null;
   }
 
+  function describeHealthScopePick(hit) {
+    if (!state._enabled || !hit || hit.surface) return null;
+    const overlay = hit.overlay;
+    const key = overlay
+      ? overlay.sourceId === RAIL_SELECTED_OVERLAY_SOURCE_ID
+        ? overlay.entryId
+        : null
+      : trainKeyOf(hit);
+    const entry = state._trains.get(key);
+    const feed = entry && getRegisteredRailFeed(entry.feedId);
+    if (!feed) return null;
+    const { record } = entry;
+    const getExtent = () => {
+      const current = state._trains.get(key)?.record;
+      if (!current) return null;
+      const { lat, lon } = current;
+      return { west: lon, south: lat, east: lon, north: lat };
+    };
+    const copy = buildRailSelectionCopy(
+      feed,
+      record,
+      Date.now(),
+      entry.fetchedAt,
+      entry,
+      t,
+      key === state._selectedKey ? state._trip : null,
+    );
+    return {
+      id: key,
+      title: copy.title,
+      source: feed.name,
+      isCurrent: () => state._enabled && state._trains.has(key),
+      description: copy.details.join('\n'),
+      extent: getExtent(),
+      getExtent,
+    };
+  }
+
   function installClickHandler(viewer) {
     if (state._clickSubscription) return;
     // The dispatcher maps a sensor-style click back into the pick buffer
@@ -193,6 +231,7 @@ export function createSelection({ state, services, parts }) {
   }
 
   return {
+    describeHealthScopePick,
     refreshSelectedCard,
     selectTrain,
     selectAndFocusTrain,

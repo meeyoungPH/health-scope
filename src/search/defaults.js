@@ -17,6 +17,7 @@ import { createAlpsGeocoder } from './alpsGeocoder.js';
  * `presets` is the caller's bundled place data. It is passed in rather than
  * imported so this package keeps reading no application state; with none
  * supplied there is simply no bundled-name provider.
+ * `localPlaces` can supply another bundled provider before the remote chain.
  */
 export function createDefaultPlaceSearch({
   resolveApiKey,
@@ -26,6 +27,7 @@ export function createDefaultPlaceSearch({
   providers = {},
   presets = null,
   geocoding = null,
+  localPlaces = null,
 } = {}) {
   if (geocoding && geocoding.provider !== 'nominatim')
     throw new TypeError('Unsupported geocoding provider');
@@ -46,6 +48,7 @@ export function createDefaultPlaceSearch({
       ...(selected
         ? [selected]
         : [
+            ...(localPlaces ? [localPlaces] : []),
             // Google answers through the local proxy, which holds the server
             // key: its Geocoding web service refuses referrer-restricted keys,
             // so calling it from here would force the bundled browser key to be

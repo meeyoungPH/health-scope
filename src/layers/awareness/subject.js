@@ -215,7 +215,7 @@ export function createSubject({ state: layerState, services, parts, source }) {
     if (!trackedKey) return null;
     const subjects = [
       flightsLayer.getTrackedSubject?.(),
-      militaryFlightsLayer.getTrackedSubject?.(),
+      militaryFlightsLayer?.getTrackedSubject?.(),
     ];
     return (
       subjects.find(
@@ -304,7 +304,7 @@ export function createSubject({ state: layerState, services, parts, source }) {
         subject.layerId === 'flights' ? flightsLayer : militaryFlightsLayer;
       return collectionSubjectPosition(
         subject,
-        layer.getAllPositions(1000),
+        layer?.getAllPositions(1000),
         layer,
       );
     }
@@ -399,7 +399,7 @@ export function createSubject({ state: layerState, services, parts, source }) {
     if (!parts.navigation.isFlightLayer(subject?.layerId)) return null;
     const layer =
       subject.layerId === 'flights' ? flightsLayer : militaryFlightsLayer;
-    const tracked = layer.getTrackedSubject?.();
+    const tracked = layer?.getTrackedSubject?.();
     return tracked && String(tracked.id) === String(subject.id)
       ? tracked
       : null;

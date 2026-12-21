@@ -197,13 +197,6 @@
   opacity: 0.95;
 }
 
-.hud-classification {
-  font-size: 12px;
-  letter-spacing: 2.5px;
-  font-weight: 600;
-  margin-bottom: 3px;
-}
-
 .hud-system {
   font-size: 13px;
   opacity: 0.8;
@@ -297,7 +290,6 @@
 #intel-hud[data-variant='minimal'] .hud-bottom-right,
 #intel-hud[data-variant='minimal'] .hud-left-edge,
 #intel-hud[data-variant='minimal'] .hud-right-edge,
-#intel-hud[data-variant='minimal'] .hud-classification,
 #intel-hud[data-variant='minimal'] .hud-system {
   display: none;
 }
@@ -421,7 +413,7 @@
 
 :root[data-scope-mask='off']
   #intel-hud[data-variant='minimal']
-  .hud-readout:has(> :is(.hud-classification, .hud-system)) {
+  .hud-readout:has(> .hud-system) {
   display: none;
 }
 

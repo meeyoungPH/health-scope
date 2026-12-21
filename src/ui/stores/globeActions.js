@@ -64,6 +64,18 @@ export const useGlobeActionsStore = defineStore('gev-globe-actions', () => {
     camera.value = { tilted, heading: state.heading };
   }
 
+  /**
+   * Whether the map is flat (true) or the globe (false); null while no owner
+   * offers a flat map, which hides its button.
+   * @type {import('vue').Ref<boolean | null>}
+   */
+  const flatMap = ref(null);
+
+  /** @param {boolean | null} flat */
+  function publishFlatMap(flat) {
+    flatMap.value = flat == null ? null : Boolean(flat);
+  }
+
   /** @param {Record<string, Function>} actions */
   function connect(actions) {
     const token = owners.connect(actions);
@@ -89,6 +101,8 @@ export const useGlobeActionsStore = defineStore('gev-globe-actions', () => {
     publishResetting,
     camera,
     publishCamera,
+    flatMap,
+    publishFlatMap,
     connect,
     detach,
     act,

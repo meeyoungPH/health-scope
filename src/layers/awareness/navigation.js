@@ -104,7 +104,7 @@ export function createNavigation({
             .filter((item) => aircraftClassMatchesFilter(item, aircraftClass));
 
     const military =
-      targetLayer === 'flights'
+      targetLayer === 'flights' || !militaryFlightsLayer
         ? []
         : militaryFlightsLayer
             .getNearby(
@@ -149,7 +149,7 @@ export function createNavigation({
               id: String(item.icao24),
               item,
             }))),
-      ...(targetLayer === 'flights'
+      ...(targetLayer === 'flights' || !militaryFlightsLayer
         ? []
         : militaryFlightsLayer
             .getNearby(layerState.subject.position, radiusM, 5000, {

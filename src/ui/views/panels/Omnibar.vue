@@ -142,7 +142,8 @@ watch(query, (value) => {
   // part that names it: never private text, a question, a sentence, a
   // command, a switch, coordinates or an aircraft code (see placeQuery).
   // Nothing is looked up for a field hidden under voice.
-  const asked = suggester.enabled && !voiceOn.value ? reader.value.placeQuery(text) : null;
+  const suggestLocalPlace = controls.value?.suggestLocalPlace;
+  const asked = (suggestLocalPlace || suggester.enabled) && !voiceOn.value ? reader.value.placeQuery(text) : null;
   if (!asked) {
     places.value = [];
     placesFor.value = '';
@@ -152,9 +153,10 @@ watch(query, (value) => {
     const controller = new AbortController();
     placesAbort = controller;
     try {
-      const found = await suggester.suggest(asked, {
-        signal: controller.signal,
-      });
+      const options = { signal: controller.signal };
+      const local = reader.value.countRequest(text) ? null : await suggestLocalPlace?.(asked, options);
+      if (controller.signal.aborted) return;
+      const found = local ? [local] : await suggester.suggest(asked, options);
       if (controller.signal.aborted) return;
       places.value = found.slice(0, 3);
       placesFor.value = text;
@@ -231,7 +233,7 @@ const stripPlace = computed(() => {
     return { kind: 'preset', name: preset.name, city: preset, latitude: first.lat, longitude: first.lon };
   }
   const [best] = placesFor.value === query.value.trim() ? places.value : [];
-  if (!best) return null;
+  if (!best || best.searchQuery) return null;
   return {
     kind: REGION_TYPES.has(best.type) ? 'region' : 'place',
     type: best.type,
@@ -473,7 +475,7 @@ const countQuery = computed(() => {
   const { layer, minMagnitude: minMag } = asked;
   // A count is about an area: a country, state or city beats a building
   // that merely has the name in it.
-  const found_ = placesFor.value === text ? places.value : [];
+  const found_ = placesFor.value === text ? places.value.filter((place) => !place.searchQuery) : [];
   const AREA_TYPES = ['country', 'state', 'province', 'region', 'county', 'city', 'town'];
   const best = found_.find((place) => AREA_TYPES.includes(place.type)) || found_[0];
   if (!best) return null;
@@ -626,7 +628,7 @@ const open = computed(() => focused.value && !dismissed.value && !voiceOn.value 
 const photonShown = computed(
   () =>
     open.value &&
-    ((placesFor.value === query.value.trim() && places.value.length > 0) ||
+    ((placesFor.value === query.value.trim() && places.value.some((place) => !place.searchQuery)) ||
       Boolean(strip.value?.chips.some((chip) => chip.source === 'photon'))),
 );
 watch(

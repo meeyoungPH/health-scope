@@ -173,6 +173,8 @@ export function createMapillaryProvider({ source, photoViewer = null }) {
         },
 
         coverageStats: () => parts.coverage.stats(),
+        imageForPick: parts.sequences.imageForPick,
+        sequenceForPick: parts.coverage.sequenceForPick,
 
         /** A line selects its sequence; a cone opens its image. */
         handlePick(pickId) {

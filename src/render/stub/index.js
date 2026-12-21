@@ -1898,6 +1898,16 @@ export function createStubRenderer(options = {}) {
       },
     };
   }
+  if (capabilities.has('flatMap')) {
+    let flat = false;
+    globe.isFlat = () => flat;
+    globe.setFlat = (next) => {
+      log('globe', 'setFlat', [next]);
+      if (Boolean(next) === flat) return;
+      flat = Boolean(next);
+      requestRender('base');
+    };
+  }
   if (capabilities.has('globeVisibility'))
     globe.isGlobeVisible = () => globeVisible;
   if (capabilities.has('surfaceIdentity'))

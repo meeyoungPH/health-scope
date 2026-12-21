@@ -372,6 +372,8 @@ test('a navigated share runs the start-up restore pipeline and supersedes the de
   const { tab, timers, manager, owner, restores, layerCalls } =
     restorationHarness(t, SHARE_A);
   assert.equal(timers.size, 1, 'start-up restore waits for its delayed flight');
+  let ready;
+  void owner.initialViewReadyPromise.then((result) => (ready = result));
 
   tab.navigate(SHARE_B);
   assert.equal(timers.size, 0, 'the delayed start-up restore never runs');
@@ -380,9 +382,11 @@ test('a navigated share runs the start-up restore pipeline and supersedes the de
   assert.equal(restores[0].state.style, 'normal');
   assert.equal(restores[0].state.mapStack, 'photoreal');
   assert.deepEqual(layerCalls[0].shareLayerState.enabledLayerIds, ['flights']);
+  assert.equal(ready, undefined, 'the replacement view has not been applied');
 
   restores[0].gate.resolve();
   await flush();
+  assert.equal(ready.status, 'superseded');
   assert.equal(manager._initialRestorePending, false);
 });
 

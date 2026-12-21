@@ -198,6 +198,7 @@ function fixture(
     entries,
     flights,
     items,
+    draw,
     click,
     clickHandlers,
     fake,
@@ -1286,7 +1287,7 @@ test("a slower Local read for the area just left never replaces the current area
 });
 
 test('a click on a marker selects its report, on a beacon chooses its hotspot, on the map clears', async (t) => {
-  const { layer, items, click, clickHandlers, flights } = fixture(t, {
+  const { layer, items, draw, click, clickHandlers, flights } = fixture(t, {
     height: 500_000,
   });
   layer.enable();
@@ -1296,6 +1297,16 @@ test('a click on a marker selects its report, on a beacon chooses its hotspot, o
     String(item.id).startsWith('news:report:major~'),
   );
   assert.ok(marker, 'the report has a marker');
+  const set = [...draw.sets.values()].find((entry) =>
+    entry.items.has(marker.id),
+  );
+  const hit = { set: set.spec.id, id: marker.id, surface: false };
+  const description = layer.describeHealthScopePick(hit);
+  assert.match(description.id, /news:report:major/);
+  assert.ok(description.title);
+  assert.ok(Number.isFinite(description.extent.west));
+  assert.equal(layer.describeHealthScopePick({ ...hit, set: 'foreign' }), null);
+  assert.equal(layer.describeHealthScopePick(null), null);
   // Drawn over terrain, clamped to the ground, at an ECEF position.
   assert.equal(marker.height, 'clampGround');
   assert.equal(marker.disableDepthTest, Number.POSITIVE_INFINITY);

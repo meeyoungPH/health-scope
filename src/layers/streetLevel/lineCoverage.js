@@ -6,6 +6,7 @@ import { msg } from '../../i18n/index.js';
 import { fromDegrees } from '../../geo/ellipsoid.js';
 import { cssColor } from '../../render/color.js';
 import { findCamera, findDraw } from '../../render/rendererOf.js';
+import { featureExtent } from '../../library/extent.js';
 
 /** Line parts per draw set: smaller batches build, and show, sooner. */
 const SEQUENCE_PRIMITIVE_BATCH = 120;
@@ -596,7 +597,54 @@ export function createLineCoverage({
     };
   }
 
+  /** Look up the drawn sequence using the actual set and part the pointer hit. */
+  function sequenceForPick(hit) {
+    const id = sequenceIdFromPick(hit?.meta?.pick, pickPrefix);
+    if (!id || hit.meta.sequenceId !== id) return null;
+    const highlight = state.coverage.highlight;
+    const highlightedPick =
+      highlight?.sequenceId === id && hit.set === highlight.set.id;
+    let sequence = null;
+    for (const entry of state.coverage.tiles.values()) {
+      if (highlightedPick) {
+        const candidate = entry.sequenceList.find(
+          ({ id: candidateId }) => candidateId === id,
+        );
+        if (candidate && passes(candidate, filter())) {
+          sequence = candidate;
+          break;
+        }
+      } else if (
+        entry.parts
+          .get(id)
+          ?.some(
+            ({ set, item }) =>
+              set.id === hit.set && item.id === hit.id && item.show !== false,
+          )
+      ) {
+        sequence = entry.sequences.get(id);
+        break;
+      }
+    }
+    if (!sequence) return null;
+    // Include each visible tile segment of this sequence so the description
+    // pane can frame the line a user sees.
+    const paths = [];
+    for (const entry of state.coverage.tiles.values()) {
+      const part = highlightedPick
+        ? entry.sequenceList.find(({ id: candidateId }) => candidateId === id)
+        : entry.sequences.get(id);
+      if (part && (!highlightedPick || passes(part, filter())))
+        paths.push(...part.parts);
+    }
+    return {
+      id,
+      extent: featureExtent([{ geometry: { coordinates: paths } }]),
+    };
+  }
+
   return {
+    sequenceForPick,
     attach,
     detach,
     refresh,

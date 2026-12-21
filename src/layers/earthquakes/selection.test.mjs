@@ -176,6 +176,23 @@ test('clicking a quake disc shows its detail card; empty map clears it', async (
   await h.layer.update(h.viewer);
   assert.equal(h.cards.length, 0, 'no card before a click');
 
+  const hit = { set: h.discs().spec.id, id: 'earthquake:ak2' };
+  const description = h.layer.describeHealthScopePick(hit);
+  assert.equal(description.title, 'M4.1 · Light');
+  assert.equal(description.isCurrent(), true);
+  assert.deepEqual(description.extent, {
+    west: -153.3,
+    south: 60,
+    east: -153.3,
+    north: 60,
+  });
+  assert.equal(
+    h.layer.describeHealthScopePick({ ...hit, set: 'foreign' }),
+    null,
+  );
+  assert.equal(h.layer.describeHealthScopePick(null), null);
+  assert.equal(h.cards.length, 0, 'describing a hit does not show a card');
+
   h.clickDisc('ak2');
   const [card] = h.lastCard();
   assert.equal(card.id, 'earthquake-card:ak2');

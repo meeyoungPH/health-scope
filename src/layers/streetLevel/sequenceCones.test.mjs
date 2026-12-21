@@ -195,12 +195,16 @@ test('clearSelection cancels the lookup and drops the highlight', async () => {
 });
 
 test('cones are clamped to the ground and turned to their compass angle', async () => {
-  const { source, sequences, cones } = setup();
+  const { source, sequences, cones, state } = setup();
   sequences.select('A');
   source.last('A').resolve(records('A', 2));
   await settle();
   const items = cones();
   assert.equal(items.length, 2);
+  const hit = { set: state.sequence.set.id, id: items[0].id };
+  assert.equal(sequences.imageForPick(hit)?.id, 'A-0');
+  assert.equal(sequences.imageForPick({ ...hit, set: 'foreign' }), null);
+  assert.equal(sequences.imageForPick(null), null);
   for (const cone of items) {
     assert.equal(cone.height, 'clampGround');
     assert.equal(cone.rotationMode, 'course');

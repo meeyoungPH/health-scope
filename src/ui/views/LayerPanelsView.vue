@@ -17,6 +17,8 @@ import StreetLevelPanel from './panels/StreetLevelPanel.vue';
 import StreetLevelPhotoViewer from './panels/StreetLevelPhotoViewer.vue';
 import DrawControls from './panels/DrawControls.vue';
 import GeoImport from './panels/GeoImport.vue';
+import { geoFileImportOutlet } from '../geoFileImportOutlet.js';
+import { mapLayerPanelOutlet } from '../mapLayerPanelOutlet.js';
 import UiSelect from '../kit/UiSelect.js';
 import LayerSectionIndex from './panels/LayerSectionIndex.vue';
 import LayerFinder from './panels/LayerFinder.vue';
@@ -79,10 +81,16 @@ onBeforeUnmount(() => stopOpenClass?.());
   <div id="left-panel-stack" ref="stack" class="ui-scroll">
   <!-- Data Layer Toggle Panel -->
   <RailPanel id="data-panel" start-collapsed class="active" :title="t('DATA LAYERS')">
-    <template #actions><LayerFinder part="buttons" /></template>
-    <LayerFinder part="bar" />
-    <div id="data-toggles" class="data-toggle-list ui-scroll"></div>
-    <LayerSectionIndex />
+    <template #actions>
+      <Teleport :to="mapLayerPanelOutlet.actions ?? 'body'" :disabled="!mapLayerPanelOutlet.actions">
+        <LayerFinder part="buttons" />
+      </Teleport>
+    </template>
+    <Teleport :to="mapLayerPanelOutlet.content ?? 'body'" :disabled="!mapLayerPanelOutlet.content">
+      <LayerFinder part="bar" />
+      <div id="data-toggles" class="data-toggle-list ui-scroll"></div>
+      <LayerSectionIndex />
+    </Teleport>
     <!-- Data Library: Browse and its dialog (src/ui/libraryBrowser.js). -->
     <DataLibraryBrowse />
   </RailPanel>
@@ -90,7 +98,7 @@ onBeforeUnmount(() => stopOpenClass?.());
   <!-- Utilities: Directions (LayerPanel renders its row here), Draw, Import -->
   <RailPanel id="utilities-panel" start-collapsed :title="t('UTILITIES')" :hint="t('Directions, drawing and your own files')" scroll>
     <div id="utilities-toggles" class="data-toggle-list utilities-list"></div>
-    <div class="utilities-tools"><DrawControls /><GeoImport /></div>
+    <div class="utilities-tools"><DrawControls /><Teleport :to="geoFileImportOutlet ?? 'body'" :disabled="!geoFileImportOutlet"><GeoImport :map-drop-hint="Boolean(geoFileImportOutlet)" /></Teleport></div>
   </RailPanel>
 
   <!-- CCTV Coverage Panel -->

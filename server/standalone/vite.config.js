@@ -7,6 +7,10 @@ import { localMcpPlugin } from '../mcp/plugin.js';
 import { apiNotFoundPlugin } from './api-not-found.js';
 import { conformanceReferencesPlugin } from './conformance-references.js';
 import { googleTokenUnavailablePlugin } from './google-token-unavailable.js';
+import { healthScopeLocalPilotPlugin } from './healthscope-local.js';
+import { healthScopeFraRailPlugin } from './healthscope-fra-rail.js';
+import { healthScopeTravelNoticesPlugin } from './healthscope-travel-notices.js';
+import { healthScopeStateBoundaryPlugin } from './healthscope-state-boundaries.js';
 import { standaloneVoiceTools } from './voiceTools.js';
 import { unwatchedRuntimeDirsPlugin } from './unwatched-cache.js';
 
@@ -32,6 +36,12 @@ export function standaloneConfig(
       localMcpPlugin(),
       googleTokenUnavailablePlugin(),
       conformanceReferencesPlugin(),
+      healthScopeLocalPilotPlugin({
+        enabled: process.env.HEALTHSCOPE_LOCAL_PILOT === '1',
+      }),
+      healthScopeFraRailPlugin({ enabled: process.env.HEALTHSCOPE_LOCAL_PILOT === '1' }),
+      healthScopeTravelNoticesPlugin({ enabled: process.env.HEALTHSCOPE_LOCAL_PILOT === '1' }),
+      healthScopeStateBoundaryPlugin({ enabled: process.env.HEALTHSCOPE_LOCAL_PILOT === '1' }),
       apiNotFoundPlugin(),
       unwatchedRuntimeDirsPlugin(),
     ],

@@ -360,6 +360,14 @@ export interface GlobePort {
    * drawn.
    */
   isGlobeVisible?(): boolean;
+  /** `flatMap`: whether the world is drawn as a flat map now. */
+  isFlat?(): boolean;
+  /**
+   * `flatMap`: draw the world as a flat map (true), showing all of it, or
+   * as the globe again (false), over the place the flat map was centred
+   * on. The same value again changes nothing.
+   */
+  setFlat?(flat: boolean): void;
   /**
    * `surfaceIdentity`: a number that changes whenever what heights answer
    * against changes (base, terrain or photoreal route swapped, the globe

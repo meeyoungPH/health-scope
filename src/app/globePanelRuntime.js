@@ -1,5 +1,5 @@
 /**
- * The God's Eye View panel's script, run inside the panel page a host shows.
+ * The HealthScope panel's script, run inside the panel page a host shows.
  * It is sent as source text (see src/tools/globePanel.js), so it must not use
  * imports or anything outside the function.
  *
@@ -459,7 +459,7 @@ export function panelRuntime(config) {
   }
 
   /**
-   * Load God's Eye View into this page from the app's panel build, in
+   * Load HealthScope into this page from the app's panel build, in
    * inline embed mode, starting at the first view as its link would.
    */
   async function startApp(url, view, fresh = false) {
@@ -545,9 +545,9 @@ export function panelRuntime(config) {
         notice.id = 'status';
         notice.textContent =
           // i18n-ignore: host-panel script, no app catalogs
-          "This panel lost its 3D graphics, likely because other God's Eye " +
-          "View panels in this conversation hold them. Use Open in God's " +
-          'Eye View above, or show it in a new conversation.';
+          "This panel lost its 3D graphics, likely because other HealthScope " +
+          'panels in this conversation hold them. Use Open in HealthScope ' +
+          'above, or show it in a new conversation.';
         document.body.appendChild(notice);
       },
       { capture: true, once: true },
@@ -586,18 +586,18 @@ export function panelRuntime(config) {
     if (started) return;
     started = true;
     // i18n-ignore: host-panel script, no app catalogs
-    say("Loading God's Eye View…");
+    say("Loading HealthScope…");
     startApp(url, view, fresh).catch((error) =>
       // i18n-ignore: host-panel script, no app catalogs
-      say(`God's Eye View could not load here: ${error?.message || error}.`),
+      say(`HealthScope could not load here: ${error?.message || error}.`),
     );
     setTimeout(() => {
       if (!ready)
         say(
           // i18n-ignore: see above
-          "God's Eye View did not load here" +
+          "HealthScope did not load here" +
             (blocked ? ` (${blocked})` : '') +
-            ". Use Open in God's Eye View above.",
+            ". Use Open in HealthScope above.",
         );
     }, config.loadTimeoutMs);
   }
@@ -662,7 +662,7 @@ export function panelRuntime(config) {
     appInfo: {
       name: 'gods-eye-view',
       // i18n-ignore: product name sent to the MCP host
-      title: "God's Eye View",
+      title: "HealthScope",
       version: '1.0.0',
     },
     protocolVersion: config.protocolVersion,
@@ -678,7 +678,7 @@ export function panelRuntime(config) {
     (error) =>
       say(
         // i18n-ignore: host-panel script, no app catalogs
-        "This client did not accept the God's Eye View panel" +
+        "This client did not accept the HealthScope panel" +
           (error?.message ? `: ${error.message}` : '.'),
       ),
   );

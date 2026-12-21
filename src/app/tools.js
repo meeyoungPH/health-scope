@@ -67,6 +67,7 @@ export function createApplicationTools({
   placeSearch,
   voice = {},
   startChrome,
+  storiesAvailable = true,
   onSceneDirector,
   sceneDataPacks,
   drawMarkActions = [],
@@ -102,7 +103,7 @@ export function createApplicationTools({
   let voiceCommands;
   const stories = bootStories({
     // Inline in a host page, the URL and history are the host's.
-    available: !isEmbeddedInline(),
+    available: storiesAvailable && !isEmbeddedInline(),
     viewer,
     director: sceneDirector,
     store: storiesStore,

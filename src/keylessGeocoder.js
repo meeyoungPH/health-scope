@@ -389,14 +389,15 @@ export async function geocodeKeylessWithOutcome(
     return { place: cached.place, answered: true };
   cache.delete(memoKey);
 
+  // The biased and unbiased passes share a deadline so the next provider
+  // still has time to answer when Photon stalls.
+  const deadline = AbortSignal.timeout(PHOTON_TIMEOUT_MS);
+  const requestSignal = signal ? AbortSignal.any([signal, deadline]) : deadline;
+
   /** One request: the feature array Photon returned, or null if it did not answer. */
   const ask = async (url) => {
     try {
-      signal?.throwIfAborted();
-      const deadline = AbortSignal.timeout(PHOTON_TIMEOUT_MS);
-      const requestSignal = signal
-        ? AbortSignal.any([signal, deadline])
-        : deadline;
+      requestSignal.throwIfAborted();
       const response = await fetchImpl(url, { signal: requestSignal });
       if (!response.ok) return null;
       const data = await response.json();

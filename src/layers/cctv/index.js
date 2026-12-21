@@ -101,6 +101,7 @@ export function createCctvLayer({ services, source }) {
         parts.geometry.clearProbeClampOnDeactivation,
       cctvRecordNeedsActivation: parts.model.cctvRecordNeedsActivation,
       bindCctvWorldClickGesture: parts.selection.bindCctvWorldClickGesture,
+      describeHealthScopePick: parts.selection.describeHealthScopePick,
       setActiveCamera: parts.selection.setActiveCamera,
       deactivateActiveCamera: parts.selection.deactivateActiveCamera,
       cctvEmptyClickDeselects: parts.selection.cctvEmptyClickDeselects,

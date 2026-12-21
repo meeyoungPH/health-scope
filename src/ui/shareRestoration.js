@@ -213,6 +213,11 @@ export class ShareRestoration {
           this._resolveInitialShareRestore = resolve;
         })
       : Promise.resolve({ status: 'not-requested', share: null, layers: [] });
+    this._initialViewReadyPromise = savedState
+      ? new Promise((resolve) => {
+          this._resolveInitialViewReady = resolve;
+        })
+      : this._initialShareRestorePromise;
     if (savedState) {
       this._hasShareState = true;
       applySharedWorldTime(savedState);
@@ -303,11 +308,20 @@ export class ShareRestoration {
         applyCamera,
         navigationToken,
       });
-      const layers = await (layersPromise || Promise.resolve([]));
+      if (!current()) return;
+      // A share opened during startup owns the visible view, but does not
+      // qualify for the startup opening animation.
+      if (!this._resolveInitialShareRestore) {
+        this._settleInitialViewReady({ status: 'superseded' });
+      }
+      const layers = await this._waitForShareWork(layersPromise || [], current);
       if (!current()) return;
       const tracking =
         share.camera === 'applied'
-          ? await this._layerStateCoordinator?.restoreShareTrackingSelection?.()
+          ? await this._waitForShareWork(
+              this._layerStateCoordinator?.restoreShareTrackingSelection?.(),
+              current,
+            )
           : {
               status: 'superseded',
               cleared:
@@ -346,11 +360,23 @@ export class ShareRestoration {
     }
   }
 
+  // Once the view is ready, release the cover if this work is still pending.
+  // Fulfilled work keeps the opening decision on the normal terminal result.
+  async _waitForShareWork(work, current) {
+    if (!this._resolveInitialViewReady) return work;
+    const pending = Symbol();
+    const result = await Promise.race([work, pending]);
+    if (result !== pending) return result;
+    if (current()) this._settleInitialViewReady({ status: 'ready' });
+    return work;
+  }
+
   /** Restore a share opened in this tab after start-up, superseding any other. */
   _restoreNavigatedShare(state) {
     if (this._disposed || !state) return;
     this._shareRestoreGeneration += 1;
     const settle = (result) => {
+      this._settleInitialViewReady(result);
       this._navigatedShareRestoreActive = false;
       window.dispatchEvent(
         new CustomEvent('gev:share-navigation-restore-settled', {
@@ -537,6 +563,9 @@ export class ShareRestoration {
       Promise.resolve({ status: 'not-requested' })
     );
   }
+  get initialViewReadyPromise() {
+    return this._initialViewReadyPromise || this.initialRestorePromise;
+  }
   _handleShareTrackingRestoreStatus(result) {
     if (!result || this._disposed) return;
     const trackingKey = `${result.layerId || ''}:${result.targetId ?? ''}`;
@@ -650,6 +679,7 @@ export class ShareRestoration {
     showAfterStartupCover();
   }
   _settleInitialShareRestore(result) {
+    if (result.status !== 'superseded') this._settleInitialViewReady(result);
     if (!this._resolveInitialShareRestore) return;
     const resolve = this._resolveInitialShareRestore;
     this._resolveInitialShareRestore = null;
@@ -657,6 +687,11 @@ export class ShareRestoration {
     window.dispatchEvent(
       new CustomEvent('gev:initial-share-restore-settled', { detail: result }),
     );
+  }
+  _settleInitialViewReady(result) {
+    const resolve = this._resolveInitialViewReady;
+    this._resolveInitialViewReady = null;
+    resolve?.(result);
   }
   destroy() {
     if (this._disposed) return;

@@ -203,6 +203,7 @@ export function createRailLayer({
     parts.controls.methods,
     parts.cockpit.methods,
     {
+      describeHealthScopePick: parts.selection.describeHealthScopePick,
       /** Test seams: this instance's own state and parts. */
       _railStateForTest: () => state,
       _railPartsForTest: () => parts,

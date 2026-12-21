@@ -21,8 +21,9 @@ export function createFocus({ state: layerState, services, parts, source }) {
     }
     if (layerId === 'military') {
       return (
-        militaryFlightsLayer.refocusTrackedById?.(id, { origin }) ||
-        militaryFlightsLayer.trackById(id, { origin })
+        militaryFlightsLayer?.refocusTrackedById?.(id, { origin }) ||
+        militaryFlightsLayer?.trackById(id, { origin }) ||
+        false
       );
     }
     if (layerId === 'military-installations') {
@@ -149,9 +150,10 @@ export function createFocus({ state: layerState, services, parts, source }) {
       return false;
 
     const nearestFlight = closestToCurrentView([
-      ...militaryFlightsLayer
-        .getAllPositions(800)
-        .map((item) => ({ ...item, layerId: 'military' })),
+      ...(militaryFlightsLayer?.getAllPositions(800) ?? []).map((item) => ({
+        ...item,
+        layerId: 'military',
+      })),
       ...flightsLayer
         .getAllPositions(1000)
         .map((item) => ({ ...item, layerId: 'flights' })),

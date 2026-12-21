@@ -1,4 +1,5 @@
 import { fromDegrees } from '../../geo/ellipsoid.js';
+import { featureExtent } from '../../library/extent.js';
 import { hexColor } from '../../render/color.js';
 import { drawOf } from '../../render/rendererOf.js';
 import { PERIMETER_OVERLAY_SOURCE_ID, buildIncidentCard } from './cards.js';
@@ -59,6 +60,27 @@ const validLine = (line, min) =>
   );
 const validAnchor = (anchor) =>
   Number.isFinite(anchor?.lon) && Number.isFinite(anchor?.lat);
+
+function incidentExtent(pieces, anchor) {
+  const paths = [];
+  for (const piece of pieces ?? []) {
+    for (const rings of Array.isArray(piece.polygons) ? piece.polygons : []) {
+      if (
+        Array.isArray(rings) &&
+        rings.length &&
+        rings.every((ring) => validLine(ring, 3))
+      )
+        paths.push(rings[0]);
+    }
+    for (const line of Array.isArray(piece.outline) ? piece.outline : []) {
+      if (validLine(line, 2)) paths.push(line);
+    }
+  }
+  return (
+    featureExtent([{ geometry: { coordinates: paths } }]) ??
+    featureExtent([{ geometry: { coordinates: [anchor.lon, anchor.lat] } }])
+  );
+}
 
 /**
  * The draw sets the perimeters are drawn in start with this; each layer has
@@ -177,6 +199,8 @@ export function createFirePerimetersLayer({
   let _indexFetchedAt = 0;
   let _indexFetchInFlight = false;
   let _fireById = new Map();
+  let _piecesByFireId = new Map();
+  const _extentByFireId = new Map();
   const shownAt = () => _at ?? Date.now();
   const _linkPublications = new Map();
   // Retry failed pages on reselection or when a read finds the card linkless.
@@ -682,6 +706,34 @@ export function createFirePerimetersLayer({
     source: 'NIFC WFIGS',
     updateInterval: 300000,
 
+    describeHealthScopePick(hit) {
+      if (!_enabled || !canSelect() || !hit || hit.surface) return null;
+      const overlay = hit.overlay;
+      const id = overlay
+        ? overlay.sourceId === PERIMETER_OVERLAY_SOURCE_ID &&
+          overlay.entryId === _selectedCardId
+          ? _selectedId
+          : null
+        : pickedIncidentId(hit);
+      const incident = _fireById.get(id);
+      if (!incident) return null;
+      let extent = _extentByFireId.get(id);
+      if (!extent) {
+        extent = incidentExtent(_piecesByFireId.get(id), incident.anchor);
+        _extentByFireId.set(id, extent);
+      }
+      const copy = buildIncidentCard(incident, shownAt());
+      return {
+        id,
+        title: copy.title,
+        source: layer.source,
+        description: copy.details.join('\n'),
+        url: id === _selectedId ? _selectedLink : null,
+        extent,
+        isCurrent: () => _enabled && _fireById.has(id),
+      };
+    },
+
     init(viewer) {
       if (_viewer)
         throw new Error('Fire perimeter layer is already initialized');
@@ -766,6 +818,13 @@ export function createFirePerimetersLayer({
         )
           keys = null;
         _fireById = fires;
+        _piecesByFireId = new Map();
+        _extentByFireId.clear();
+        for (const piece of pieces) {
+          const group = _piecesByFireId.get(piece.fireId);
+          if (group) group.push(piece);
+          else _piecesByFireId.set(piece.fireId, [piece]);
+        }
         _bandsAt = atMs;
         try {
           if (keys) {
@@ -818,6 +877,8 @@ export function createFirePerimetersLayer({
       removeClickHandler();
       clearSelection();
       _fireById = new Map();
+      _piecesByFireId.clear();
+      _extentByFireId.clear();
       dropChunks();
       _byPieceId = null;
       _drawnKey = null;

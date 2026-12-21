@@ -146,7 +146,7 @@ export function createControls({ state: layerState, services, parts, source }) {
       layerState.pendingSelectionKey = preservedSelectionKey;
       try {
         flightsLayer.stopTracking?.({ origin });
-        militaryFlightsLayer.stopTracking?.({ origin });
+        militaryFlightsLayer?.stopTracking?.({ origin });
         if (!preserveVesselSelection) aisLiveVesselsLayer.clearSelection?.();
       } finally {
         if (layerState.pendingSelectionKey === preservedSelectionKey) {

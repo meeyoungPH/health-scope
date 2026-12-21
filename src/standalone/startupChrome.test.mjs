@@ -47,7 +47,7 @@ function fixture({
     hasShareState,
     viewer: 'viewer',
     shareLinkManager: shareLink,
-    initialRestorePromise: new Promise((resolve) => {
+    initialViewReadyPromise: new Promise((resolve) => {
       restored = resolve;
     }),
   };
@@ -226,6 +226,25 @@ test('a link to only a view opens with the opening, ending at that view', async 
   f.fire(1000);
   await flush();
   assert.equal(opening.calls.length, 1);
+  await f.stop();
+});
+
+test('a ready view reveals the map while layer work is pending, with no later opening', async () => {
+  const opening = openingStub([]);
+  const f = fixture({ playOpening: opening.play, hasShareState: true });
+  const fullRestore = Promise.withResolvers();
+  f.styleManager.initialRestorePromise = fullRestore.promise;
+  f.fire(1000);
+  await flush();
+  assert.deepEqual(f.events, []);
+  f.restored({ status: 'ready' });
+  await flush();
+  assert.deepEqual(f.events, ['hidden']);
+  f.fire(900);
+  assert.deepEqual(f.events, ['hidden', 'welcome']);
+  fullRestore.resolve(VIEW_ONLY);
+  await flush();
+  assert.equal(opening.calls.length, 0);
   await f.stop();
 });
 

@@ -311,6 +311,16 @@ test('a click on a storm card or lead-hour label selects that storm without pick
   assert.equal(layer.getDiagnostics().selectedId, 'ep152026');
   const click = { position: { x: 10, y: 20 } };
   overlayHit = { sourceId: 'weather-cyclones', entryId: 'storm:ep162026' };
+  const description = layer.describeHealthScopePick({ overlay: overlayHit });
+  assert.equal(description.id, 'ep162026');
+  assert.equal(description.source, 'NOAA NHC / CPHC');
+  assert.equal(description.isCurrent(), true);
+  assert.equal(
+    layer.describeHealthScopePick({
+      overlay: { ...overlayHit, sourceId: 'foreign' },
+    }),
+    null,
+  );
   handlers[0].click(click);
   assert.equal(layer.getDiagnostics().selectedId, 'ep162026');
   assert.equal(layer.getDiagnostics().selectionIntent, 'user');

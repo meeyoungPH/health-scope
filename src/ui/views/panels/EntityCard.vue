@@ -24,6 +24,7 @@ import { countryName, nearestCity } from '../../../data/wikidataCities.js';
 const props = defineProps({
   /** Contacts follows this same aircraft, and its list sits inside the card. */
   withContacts: Boolean,
+  interactiveTitle: Boolean,
 });
 const store = useEntityCardStore();
 const { card, lost, tick, away, finding, located } = storeToRefs(store);
@@ -405,7 +406,7 @@ watch(
         <UiIcon class="entity-card__icon" :name="card.icon" :size="null" />
         <div class="entity-card__name">
           <span class="entity-card__kind">{{ kindLine }}</span>
-          <h3 class="entity-card__title">{{ shownTitle }}</h3>
+          <h3 class="entity-card__title"><button v-if="interactiveTitle && Number.isFinite(card.lat) && Number.isFinite(card.lon)" type="button" @click="store.flyTo()">{{ shownTitle }}</button><template v-else>{{ shownTitle }}</template></h3>
           <span v-if="subtitle" class="entity-card__subtitle">{{ subtitle }}</span>
         </div>
         <UiButton v-if="away && card.moving" class="entity-card__find" data-entity-find :label="t('Find it')" :title="t('Find it')" :disabled="finding === 'finding'" @click="store.locate()"><UiIcon name="my_location" :size="null" /></UiButton>

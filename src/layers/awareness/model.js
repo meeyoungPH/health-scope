@@ -246,7 +246,7 @@ export function createModel({ state: layerState, services, parts, source }) {
 
   function releaseAircraftTracking() {
     flightsLayer.stopTracking?.();
-    militaryFlightsLayer.stopTracking?.();
+    militaryFlightsLayer?.stopTracking?.();
   }
   return {
     contextTargetFlyToAllowed,

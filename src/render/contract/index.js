@@ -57,6 +57,7 @@ export const CAPABILITIES = Object.freeze([
   'pointVisibility',
   'keepEarthFramed',
   'holdChanges',
+  'flatMap',
 ]);
 
 /** @type {readonly import('./frame').FrameStep[]} */
@@ -155,6 +156,8 @@ export const PORTS = deepFreeze({
       'on',
     ),
     ['isGlobeVisible', 'globeVisibility'],
+    ['isFlat', 'flatMap'],
+    ['setFlat', 'flatMap'],
     ['surfaceVersion', 'surfaceIdentity'],
     ['setSurfaceShading', 'surfaceShading'],
     ['imagery.getSplit', 'splitSwipe'],

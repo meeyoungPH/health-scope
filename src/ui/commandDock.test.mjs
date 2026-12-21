@@ -588,6 +588,33 @@ test('omnibar preserves ambiguous and disambiguated place queries, including IME
   assert.deepEqual(mutations, []);
 });
 
+test('omnibar selects a bundled city by the qualified query so the map can frame it', async (t) => {
+  const searched = [];
+  const { pinia, type, option } = omnibarFixture(t, (query) => {
+    searched.push(query);
+    return true;
+  });
+  const omnibar = useOmnibarStore(pinia);
+  omnibar.connect({
+    ...omnibar.controls,
+    suggestLocalPlace: async (query) => ({
+      name: 'Tucker',
+      detail: 'Georgia, United States',
+      searchQuery: query,
+      source: 'us-census',
+    }),
+  });
+  await type('Tucker, GA');
+  await new Promise((resolve) => setTimeout(resolve, 270));
+  await nextTick();
+  const row = option('place');
+  assert.match(row.textContent, /Go to Tucker/);
+  assert.match(row.textContent, /Georgia, United States/);
+  row.click();
+  await nextTick();
+  assert.deepEqual(searched, ['Tucker, GA']);
+});
+
 test('omnibar executes explicit commands and click selections, while guides and unknown commands do not mutate', async (t) => {
   const {
     $,

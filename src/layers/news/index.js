@@ -1484,6 +1484,107 @@ export function createNewsLayer({
     source: 'GEV news',
     updateInterval: 120_000,
 
+    describeHealthScopePick(hit) {
+      if (!enabled || destroyed || !hit || hit.surface) return null;
+      const overlay = hit.overlay;
+      let id;
+      if (overlay) {
+        if (overlay.sourceId !== NEWS_OVERLAY_SOURCE_ID) return null;
+        const card = /^(?:selected-report|event-card):(.+)$/.exec(
+          overlay.entryId,
+        );
+        if (!card) return null;
+        const reportId = card[1];
+        id = `${REPORT_PREFIX}${reportId}~${reportId === selectedId ? selectedPin : 0}`;
+      } else {
+        if (!sets || !Object.values(sets).some((set) => set.id === hit.set))
+          return null;
+        id = resolvePickId(hit);
+      }
+      if (typeof id !== 'string') return null;
+      const pointExtent = ({ lat, lon }) => ({
+        west: lon,
+        south: lat,
+        east: lon,
+        north: lat,
+      });
+      if (id.startsWith(REPORT_PREFIX)) {
+        const [reportId, pinIndex] = id.slice(REPORT_PREFIX.length).split('~');
+        const report = findReport(reportId);
+        const pin = report?.pins[Number(pinIndex) || 0];
+        if (!pin) return null;
+        return {
+          id: `${REPORT_PREFIX}${reportId}~${Number(pinIndex) || 0}`,
+          title: report.titleEn || report.title,
+          source: report.publisher || layer.source,
+          facts: [
+            { label: t('Place'), value: pin.place },
+            { label: t('Category'), value: categoryLabel(report.category) },
+            { label: t('Published'), value: report.publishedAt },
+          ],
+          url: report.url,
+          extent: pointExtent(pin),
+          isCurrent: () => {
+            const current = findReport(reportId);
+            return (
+              enabled &&
+              Boolean(current && (selectedId === reportId || onMap(current)))
+            );
+          },
+        };
+      }
+      if (id.startsWith(COUNTRY_PREFIX)) {
+        const key = id.slice(COUNTRY_PREFIX.length);
+        const group = countryBadges.get(key);
+        return group
+          ? {
+              id,
+              title: group.place || t('Country news'),
+              source: layer.source,
+              facts: [{ label: t('Reports'), value: group.count }],
+              extent: pointExtent(group),
+            }
+          : null;
+      }
+      if (id.startsWith(HOTSPOT_PREFIX)) {
+        const hotspotId = id.slice(HOTSPOT_PREFIX.length).split('~')[0];
+        const hotspot = hotspots.find((item) => item.id === hotspotId);
+        if (!hotspot) return null;
+        const [west, south, east, north] = hotspot.bbox;
+        return {
+          id: `${HOTSPOT_PREFIX}${hotspotId}`,
+          title: hotspotLabel(hotspot),
+          source: layer.source,
+          facts: [{ label: t('Reports today'), value: hotspot.last24h }],
+          extent: { west, south, east: east < west ? east + 360 : east, north },
+          isCurrent: () =>
+            enabled && hotspots.some((item) => item.id === hotspotId),
+        };
+      }
+      if (id.startsWith(DEVELOPING_PREFIX)) {
+        const [hotspotId, key] = id
+          .slice(DEVELOPING_PREFIX.length)
+          .split('~')[0]
+          .split(':');
+        const developing = () =>
+          hotspots
+            .find((item) => item.id === hotspotId)
+            ?.developing?.find((item) => item.key === key);
+        const item = developing();
+        return item
+          ? {
+              id: `${DEVELOPING_PREFIX}${hotspotId}:${key}`,
+              title: t('Developing: {name}', { name: item.name }),
+              source: layer.source,
+              facts: [{ label: t('Reports'), value: item.reports }],
+              extent: pointExtent(item.focus),
+              isCurrent: () => enabled && Boolean(developing()),
+            }
+          : null;
+      }
+      return null;
+    },
+
     init(nextViewer) {
       viewer = nextViewer;
       // A scene with no renderer to draw with draws nothing.

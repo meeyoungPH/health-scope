@@ -35,6 +35,7 @@ test('capabilities follow what the scene supports', () => {
     'surfaceIdentity',
     'surfaceShading',
     'vectorBase',
+    'flatMap',
   ];
   const globe = { show: true };
   const draw = [

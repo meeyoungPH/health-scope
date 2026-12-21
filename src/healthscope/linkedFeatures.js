@@ -1,0 +1,221 @@
+import { inputFor, isPointerFree } from '../input/dispatcher.js';
+import { canvasOf, findCamera, findQuery } from '../render/rendererOf.js';
+import { resolvePickedContext } from '../data/pickedContext.js';
+import { clickCard } from '../data/pickRegistry.js';
+import { isTrackingSelectionGesture } from '../data/trackingClickGesture.js';
+import { isTrackingClickGesture } from '../data/trackingClickGesture.js';
+import { hitTestWorldOverlay } from '../overlays/worldOverlay.js';
+import { applicationPinia } from '../ui/vueRuntime.js';
+import { useEntityCardStore } from '../ui/stores/entityCard.js';
+import { linkedFeaturesState as state } from './linkedFeaturesState.js';
+
+/** Resolve only enabled source features, never a raster pixel or guessed position. */
+export function describeLinkedFeature(
+  hit,
+  position,
+  dataManager,
+  eventMap,
+  clickEvent,
+) {
+  const imported =
+    hit?.set?.startsWith('geo-import:') && hit.meta?.healthScopeFeature;
+  if (imported && imported.isCurrent?.())
+    return { ...imported, id: `${hit.set}:${hit.id}` };
+  const event = eventMap?.describeHealthScopePick?.(hit, position);
+  if (event) return { ...event, dedicated: true };
+  for (const [layerId, layer] of dataManager?.layers ?? []) {
+    if (!dataManager.isEnabled(layerId)) continue;
+    const descriptor = layer.module?.describeHealthScopePick?.(
+      hit,
+      position,
+      clickEvent,
+    );
+    if (descriptor)
+      return { ...descriptor, layerId, dedicated: Boolean(descriptor.open) };
+  }
+  let identity;
+  const overlay = hit?.overlay;
+  if (
+    overlay?.sourceId === 'ais-live-vessels' &&
+    overlay.entryId?.startsWith('vessel:') &&
+    !overlay.entryId.startsWith('vessel:unkeyed:')
+  ) {
+    identity = {
+      layerId: 'ais-live-vessels',
+      id: overlay.entryId.slice(7),
+      label: overlay.entry?.title,
+    };
+  } else if (overlay?.sourceId === 'tracked') {
+    const separator = overlay.entryId?.indexOf(':') ?? -1;
+    const layerId = separator > 0 ? overlay.entryId.slice(0, separator) : null;
+    if (layerId && dataManager?.layers.has(layerId))
+      identity = {
+        layerId,
+        id: overlay.entryId.slice(separator + 1),
+        label: overlay.entry?.title,
+      };
+  }
+  identity ??= resolvePickedContext(hit, { dataManager });
+  if (!identity && overlay?.entry?.interactive) {
+    const layerId = {
+      'bhote-koshi-locator-callout': 'bhote-koshi-locator',
+      'bhote-koshi-witnesses': 'bhote-koshi-2026',
+    }[overlay.sourceId];
+    if (layerId && dataManager.isEnabled(layerId))
+      return {
+        id: overlay.entryId,
+        layerId,
+        title: overlay.entry.title,
+        source: dataManager.layers.get(layerId)?.name || layerId,
+        description: overlay.entry.details?.join(' · '),
+        sourceAction: overlay.entry.activate,
+      };
+  }
+  if (identity && !dataManager?.isEnabled(identity.layerId)) return null;
+  if (!identity || identity.layerId === 'healthscope-source-points')
+    return null;
+  const layer = dataManager?.layers.get(identity.layerId);
+  return {
+    id: identity.id,
+    title: identity.label,
+    source: layer?.name ?? identity.layerId,
+    layerId: identity.layerId,
+    identity,
+  };
+}
+
+export function installLinkedFeatures(viewer, dataManager, eventMap) {
+  const input = inputFor(viewer),
+    query = findQuery(viewer),
+    canvas = canvasOf(viewer);
+  const store = useEntityCardStore(applicationPinia());
+  let timer, expireTimer, hoverHit, hoverPosition;
+  state.hosted = true;
+  function clearHover() {
+    clearTimeout(timer);
+    clearTimeout(expireTimer);
+    state.hover = null;
+  }
+  function resolve(hit, position, clickEvent) {
+    const overlay =
+      (clickEvent && clickCard(clickEvent)) ??
+      hitTestWorldOverlay(position?.x, position?.y);
+    return describeLinkedFeature(
+      overlay ? { id: overlay.entryId, meta: overlay.entry, overlay } : hit,
+      position,
+      dataManager,
+      eventMap,
+      clickEvent,
+    );
+  }
+  function open(descriptor) {
+    if (state.hover?.descriptor === descriptor)
+      descriptor = resolve(hoverHit, hoverPosition);
+    clearHover();
+    if (
+      !descriptor ||
+      (descriptor.layerId && !dataManager.isEnabled(descriptor.layerId))
+    )
+      return;
+    if (descriptor.identity) {
+      state.selected = null;
+      store.select(descriptor.identity, { follow: false });
+    } else if (descriptor.dedicated) {
+      state.selected = null;
+      store.clear();
+      descriptor.open?.();
+    } else {
+      store.clear();
+      state.selected = descriptor;
+    }
+    state.revision++;
+  }
+  state.open = open;
+  const off = [
+    input.onPointer('move', ({ endPosition, pickPosition }) => {
+      clearTimeout(timer);
+      if (!isPointerFree()) return clearHover();
+      timer = setTimeout(() => {
+        let descriptor, candidateHit;
+        try {
+          candidateHit = query?.pick(pickPosition.x, pickPosition.y, {
+            purpose: 'hover',
+          });
+          descriptor = resolve(candidateHit, endPosition);
+        } catch {
+          descriptor = null;
+        }
+        if (!descriptor) {
+          // Give the pointer time to cross the small gap into the interactive card.
+          clearTimeout(expireTimer);
+          expireTimer = setTimeout(() => {
+            const popup = document.querySelector('.hs-feature-popover');
+            if (
+              !popup ||
+              (!popup.contains(document.activeElement) &&
+                !popup.matches(':hover'))
+            )
+              state.hover = null;
+          }, 350);
+          return;
+        }
+        clearTimeout(expireTimer);
+        hoverHit = candidateHit;
+        hoverPosition = endPosition;
+        const rect = canvas.getBoundingClientRect();
+        state.hover = {
+          descriptor,
+          x: endPosition.x + rect.left,
+          y: endPosition.y + rect.top,
+        };
+      }, 120);
+    }),
+    input.onClick((event) => {
+      clearHover();
+      if (document.body.classList.contains('cockpit-mode')) return;
+      if (!isTrackingSelectionGesture(event.gesture)) return;
+      const descriptor = resolve(
+        event.hit ?? event.drawHit,
+        event.screenPosition,
+        event,
+      );
+      // Dedicated layers already select and handle overlap choices themselves.
+      if (descriptor && !descriptor.dedicated) open(descriptor);
+      else if (descriptor?.dedicated) {
+        store.clear();
+        state.selected = null;
+      } else if (event.surface && isTrackingClickGesture(event.gesture)) {
+        store.clear();
+        state.selected = null;
+      }
+    }),
+    findCamera(viewer)?.on('moveStart', clearHover),
+  ];
+  const escape = (event) => {
+    if (event.key === 'Escape') clearHover();
+  };
+  document.addEventListener('keydown', escape);
+  const check = setInterval(() => {
+    if (state.hover) {
+      const descriptor = resolve(hoverHit, hoverPosition);
+      state.hover = descriptor ? { ...state.hover, descriptor } : null;
+    }
+    for (const key of ['hover', 'selected']) {
+      const value = key === 'hover' ? state.hover?.descriptor : state.selected;
+      if (
+        (value?.layerId && !dataManager.isEnabled(value.layerId)) ||
+        value?.isCurrent?.() === false
+      )
+        state[key] = null;
+    }
+  }, 500);
+  return () => {
+    clearHover();
+    clearInterval(check);
+    off.forEach((fn) => fn?.());
+    document.removeEventListener('keydown', escape);
+    state.selected = null;
+    state.hosted = false;
+    state.open = null;
+  };
+}

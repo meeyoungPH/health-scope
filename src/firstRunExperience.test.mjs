@@ -773,7 +773,7 @@ test('markup, startup ordering and accessibility remain pinned', async () => {
     /<input type="checkbox" class="ui-checkbox__input" data-first-run-suppress\s*\/?>/,
   );
 
-  assert.match(startup, /styleManager\.initialRestorePromise/);
+  assert.match(startup, /styleManager\.initialViewReadyPromise/);
   assert.match(
     startup,
     /loadingScreen\.classList\.add\('hidden'\);\s*revealAfterCover\(\);/,

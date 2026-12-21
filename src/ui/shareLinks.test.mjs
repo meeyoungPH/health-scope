@@ -283,6 +283,7 @@ test('a /share/<code> address opens its place view through the start-up restore'
   assert.equal(page.manager._initialRestorePending, true);
   const result = await restore(page);
   assert.equal(result.status, 'settled');
+  assert.equal(await page.owner.initialViewReadyPromise, result);
   assert.equal(result.share.camera, 'applied');
   assert.equal(result.thing, false, 'a view, not a thing');
   assert.equal(page.restores[0].style, 'noir');
@@ -297,6 +298,73 @@ test('a /share/<code> address opens its place view through the start-up restore'
   );
   assert.equal(page.manager._initialRestorePending, false);
   assert.deepEqual(page.notices, []);
+});
+
+test('the shared view is ready after camera and map restore while layers and tracking remain pending', async (t) => {
+  const map = Promise.withResolvers();
+  const layers = Promise.withResolvers();
+  const page = openPage(t, `http://localhost/share/${aircraftCode()}`, {
+    managerOptions: { onRestore: () => map.promise },
+    tracking: () => ({ status: 'restored' }),
+  });
+  page.owner._layerStateRestorePromise = layers.promise;
+  page.viewer.camera.flyTo = (options) => page.viewer.flights.push(options);
+  let ready;
+  let full;
+  void page.owner.initialViewReadyPromise.then((result) => (ready = result));
+  void page.owner.initialRestorePromise.then((result) => (full = result));
+
+  page.runAll();
+  await flush();
+  assert.equal(ready, undefined, 'the map stack has not finished');
+  map.resolve();
+  await flush();
+  assert.equal(ready, undefined, 'the camera has not landed');
+  page.viewer.flights[0].complete();
+  await flush();
+  assert.equal(ready.status, 'ready');
+  assert.equal(full, undefined);
+  assert.equal(page.manager._initialRestorePending, true);
+
+  layers.resolve([]);
+  const result = await page.owner.initialRestorePromise;
+  assert.equal(result.status, 'settled');
+  assert.equal(result.share.camera, 'applied');
+  assert.equal(result.tracking.status, 'restored');
+  assert.equal(page.manager._initialRestorePending, false);
+});
+
+test('a pending shared Follow does not keep a ready view covered', async (t) => {
+  const tracking = Promise.withResolvers();
+  const page = openPage(t, `http://localhost/share/${aircraftCode()}`, {
+    tracking: () => tracking.promise,
+  });
+  page.runAll();
+  const ready = await page.owner.initialViewReadyPromise;
+  assert.equal(ready.status, 'ready');
+  assert.equal(page.manager._initialRestorePending, true);
+  tracking.resolve({ status: 'restored' });
+  assert.equal(
+    (await page.owner.initialRestorePromise).tracking.status,
+    'restored',
+  );
+  assert.equal(page.manager._initialRestorePending, false);
+});
+
+test('a failed shared map restore releases readiness and settles restoration', async (t) => {
+  const page = openPage(t, `http://localhost/share/${PLACE_CODE}`, {
+    managerOptions: {
+      onRestore: async () => {
+        throw new Error('map unavailable');
+      },
+    },
+  });
+  page.runAll();
+  const ready = await page.owner.initialViewReadyPromise;
+  assert.equal(ready.status, 'failed');
+  assert.equal(ready.error, 'map unavailable');
+  assert.equal(await page.owner.initialRestorePromise, ready);
+  assert.equal(page.manager._initialRestorePending, false);
 });
 
 test('after a restore the address becomes the app root and the long hash, with no new history entry', async (t) => {

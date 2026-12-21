@@ -116,6 +116,10 @@ export function createSelection({
     if (!screenPosition) return null;
     const record = layerState._standIn?.hitTest(screenPosition);
     if (!record) return null;
+    return shownFire(fireDetectionKey(record));
+  }
+
+  function shownFire(key) {
     if (keyed.fires !== layerState._fires)
       keyed = {
         fires: layerState._fires,
@@ -123,7 +127,38 @@ export function createSelection({
           layerState._fires.map((fire) => [fireDetectionKey(fire), fire]),
         ),
       };
-    return keyed.byKey.get(fireDetectionKey(record)) ?? null;
+    return keyed.byKey.get(key) ?? null;
+  }
+
+  function describeHealthScopePick(hit, screenPosition, event) {
+    if (!layerState._enabled) return null;
+    const overlay = hit?.overlay;
+    let fire;
+    if (overlay) {
+      if (overlay.sourceId !== FIRMS_OVERLAY_SOURCE_ID) return null;
+      fire = layerState._fireByCardId.get(overlay.entryId);
+    } else if (layerState._standIn) {
+      const pickedId = resolvePickId(event?.topHit ?? hit);
+      if (pickedId && isOwnedByOtherLayer(id, pickedId)) return null;
+      fire = standInFire(event?.position ?? screenPosition);
+    } else {
+      fire = pickedFire(event?.drawHit ?? hit);
+    }
+    if (!fire) return null;
+    const { lat, lon } = fire;
+    const copy = components.model.selectedFireCopy(
+      fire,
+      components.model.ageReferenceMs(),
+    );
+    const key = fireDetectionKey(fire);
+    return {
+      id: key,
+      title: copy.title,
+      source: config.source || 'NASA FIRMS',
+      description: copy.details.join('\n'),
+      isCurrent: () => layerState._enabled && Boolean(shownFire(key)),
+      extent: { west: lon, south: lat, east: lon, north: lat },
+    };
   }
 
   /**
@@ -258,6 +293,7 @@ export function createSelection({
     return top;
   }
   return {
+    describeHealthScopePick,
     installClickHandler,
     removeClickHandler,
     selectAndFocusFire,

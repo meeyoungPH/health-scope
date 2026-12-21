@@ -1,7 +1,7 @@
 import { initFirstRunExperience } from '../firstRunExperience.js';
 
 /**
- * Reveal welcome controls only after restoration and the loading transition.
+ * Reveal welcome controls after the startup view and loading transition.
  * `playOpening` plays the opening (src/app/openingIntro.js) on a bare address
  * or a share of only a view.
  */
@@ -40,7 +40,7 @@ export function startApplicationChrome({
     });
     revealTimer = setTimeout(revealFirstRun, 900);
   };
-  void Promise.all([styleManager.initialRestorePromise, minimumDelay])
+  void Promise.all([styleManager.initialViewReadyPromise, minimumDelay])
     .catch(() => {
       /* Restoration reports its own outcome through the controls. */
     })

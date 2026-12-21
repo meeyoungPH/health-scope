@@ -79,6 +79,18 @@ test('stations drawn close together on screen stand behind one cluster dot', asy
         cluster.meta.stationIds,
         stations.slice(0, 3).map((s) => s.id),
       );
+      const hit = { set: clusters.spec.id, id: cluster.id };
+      const description = radioLayer.describeHealthScopePick(hit);
+      assert.equal(description.facts[0].value, 3);
+      assert.ok(Math.abs(description.extent.west + 97) < 1e-9);
+      assert.ok(Math.abs(description.extent.east + 96.98) < 1e-9);
+      assert.equal(description.extent.south, 29.98);
+      assert.equal(description.extent.north, 30);
+      assert.equal(
+        radioLayer.describeHealthScopePick({ ...hit, set: 'foreign' }),
+        null,
+      );
+      assert.equal(radioLayer.describeHealthScopePick(null), null);
       // At the mean of its stations, sized by its count, news blue.
       const { lon, lat } = toLonLatH(cluster.pos, WGS84);
       assert.ok(
@@ -109,6 +121,7 @@ test('stations drawn close together on screen stand behind one cluster dot', asy
       for (const cb of flat.listeners) cb();
       assert.equal(clusters.items.size, 0);
       assert.equal(shown().length, 4);
+      assert.equal(radioLayer.describeHealthScopePick(hit), null);
     },
   );
 });

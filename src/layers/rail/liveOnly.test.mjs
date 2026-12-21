@@ -149,6 +149,18 @@ test('trains a failing feed drew are never moved on by its timetable; they age o
   app.run(RAIL_POLL_MS);
   await app.poll();
   assert.deepEqual(feedKeys(app), [LIVE_V1]);
+  const hit = { set: app.state()._icons.id, id: LIVE_V1 };
+  const description = app.layer.describeHealthScopePick(hit);
+  assert.equal(description.id, LIVE_V1);
+  assert.match(description.title, /PAO/);
+  assert.match(description.description, /9512/);
+  assert.equal(description.extent.south, LAT);
+  assert.equal(
+    app.layer.describeHealthScopePick({ ...hit, set: 'foreign' }),
+    null,
+  );
+  assert.equal(app.layer.describeHealthScopePick(null), null);
+  assert.equal(app.state()._selectedKey, null);
   // A selected live train reads its stops from the schedule pack.
   app.parts().selection.selectTrain(LIVE_V1);
   await app.settle();
@@ -167,6 +179,7 @@ test('trains a failing feed drew are never moved on by its timetable; they age o
       assert.equal(app.entry(LIVE_V1).record, lastReport, 'never moved on');
   }
   assert.deepEqual(feedKeys(app), [], 'gone as its report aged');
+  assert.equal(description.isCurrent(), false);
   assert.equal(app.state()._selectedKey, null);
   assert.match(feedStatus(app).error, /unavailable/);
   assert.deepEqual(app.requestedSchedules, [FEED], 'asked for once, for stops');

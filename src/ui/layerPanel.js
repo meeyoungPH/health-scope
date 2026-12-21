@@ -1,4 +1,4 @@
-import { h, render as renderVue } from 'vue';
+import { h, render as renderVue, watch } from 'vue';
 import LayerRows from './layerPanel/LayerRows.vue';
 import { layerFeedState } from '../data/feedState.js';
 export { layerFeedState } from '../data/feedState.js';
@@ -7,11 +7,13 @@ import { keyGuidanceText, keyRequirementText } from './keyGuidance.js';
 import {
   LAYER_NAME_KEYS,
   PANEL_LABEL_KEYS as PANEL_LABELS,
+  ROAD_CONTEXT_NAME,
   sourceLabel,
 } from './layerNames.js';
 export { localizeLayerName } from './layerNames.js';
 import { createWeatherPanel } from './weatherPanel.js';
 import { createNewsPanel } from './newsPanel.js';
+import { mapLayerPanelOutlet } from './mapLayerPanelOutlet.js';
 import {
   translateFeedError,
   translateStatusLine,
@@ -62,6 +64,10 @@ const PANEL_GROUPS = [
     ids: ['cctv', 'recent-imagery', 'street-level'],
   },
   {
+    label: msg('Geography'),
+    ids: ['state-boundaries'],
+  },
+  {
     label: msg('Infrastructure'),
     ids: [
       'alpr-cameras',
@@ -69,6 +75,8 @@ const PANEL_GROUPS = [
       'drone-airspace',
       'local-datacenters',
       'telegeography-submarine-cables',
+      'fra-rail-lines',
+      'fra-rail-yards',
       'local-dams',
       'sea-marks',
       'ski-pistes',
@@ -77,6 +85,7 @@ const PANEL_GROUPS = [
   {
     label: msg('Events'),
     ids: [
+      'cdc-travel-notices',
       'rocket-launches',
       'earthquakes',
       'local-firms',
@@ -132,12 +141,25 @@ const panelGroup = (layer) =>
     : (PANEL_ORDER[PANEL_POSITIONS.get(layer.id)]?.label ??
       msg('Other layers'));
 
+function pilotPresentation(layer, groups) {
+  const index = layer.libraryEntryId
+    ? groups.findIndex(({ library }) => library)
+    : groups.findIndex(({ ids }) => ids.includes(layer.id));
+  const groupIndex =
+    index < 0 ? groups.findIndex(({ fallback }) => fallback) : index;
+  const group = groups[groupIndex];
+  const position = index < 0 ? group.ids.length : group.ids.indexOf(layer.id);
+  return { group, groupIndex, position };
+}
+
 function englishPanelLabel(layer) {
+  if (layer.name === ROAD_CONTEXT_NAME) return layer.name;
   return PANEL_LABELS[layer.id] || LAYER_NAME_KEYS[layer.id] || layer.name;
 }
 
 // PANEL_LABELS win over layer-name keys; otherwise the module's own name.
 function panelLabel(layer) {
+  if (layer.name === ROAD_CONTEXT_NAME) return t(layer.name);
   if (PANEL_LABELS[layer.id]) return t(PANEL_LABELS[layer.id]);
   const key = LAYER_NAME_KEYS[layer.id];
   return key ? t(key) : layer.name;
@@ -308,6 +330,7 @@ export class LayerPanel {
   mount(container) {
     if (this._destroyed) return;
     this._releaseBindings();
+    this._stopPilotLayout?.();
     if (this._toggleContainer && this._toggleContainer !== container)
       renderVue(null, this._toggleContainer);
     for (const element of this._groupContainers.values())
@@ -339,6 +362,11 @@ export class LayerPanel {
     });
     this._mountRecentImagery();
     this._renderToggles();
+    this._stopPilotLayout = watch(
+      () => [mapLayerPanelOutlet.grouping, mapLayerPanelOutlet.eventSources],
+      ([layout], [previous]) =>
+        layout === previous ? this._paint() : this._renderToggles(),
+    );
   }
   /**
    * Host the Recent Imagery readout in its rail body, like the weather
@@ -369,6 +397,7 @@ export class LayerPanel {
   destroy() {
     if (this._destroyed) return;
     this._destroyed = true;
+    this._stopPilotLayout?.();
     this._releaseBindings();
     this._weatherPanel?.destroy();
     this._weatherPanel = null;
@@ -393,15 +422,38 @@ export class LayerPanel {
     // The rows are fixed here, in panel order under their group headings;
     // refreshes repaint them. A layer whose row is a rail readout keeps only
     // its toggle and metadata.
-    const layers = this.getAll()
-      .slice()
-      .sort((a, b) => panelPosition(a) - panelPosition(b));
+    const pilot = mapLayerPanelOutlet.grouping;
+    const layers = [...this.getAll()];
+    if (pilot) {
+      for (const source of mapLayerPanelOutlet.eventSources ?? []) {
+        layers.push({
+          id: source.id,
+          showInTogglePanel: true,
+          pilotSource: true,
+        });
+      }
+    }
+    const presentations = new Map(
+      layers.map((layer) => [
+        layer.id,
+        pilot && pilotPresentation(layer, pilot.groups),
+      ]),
+    );
+    layers.sort((a, b) => {
+      if (!pilot) return panelPosition(a) - panelPosition(b);
+      const left = presentations.get(a.id);
+      const right = presentations.get(b.id);
+      return (
+        left.groupIndex - right.groupIndex || left.position - right.position
+      );
+    });
     this._rows = [];
     this._rowViews = new Map();
     let previousGroup = '';
     for (const layer of layers) {
       if (!layer.showInTogglePanel) continue;
-      const group = panelGroup(layer);
+      const group =
+        presentations.get(layer.id)?.group.label ?? panelGroup(layer);
       const containerId =
         PANEL_ORDER[PANEL_POSITIONS.get(layer.id)]?.containerId;
       const container = this._groupContainers.has(containerId)
@@ -411,8 +463,9 @@ export class LayerPanel {
       if (!container && group && group !== previousGroup)
         this._rows.push({ key: `group:${group}`, heading: group });
       previousGroup = container ? '' : group;
-      const readout = Boolean(this._rowControlsFor(layer.id)?.readout);
-      const controls = this.hasRowControls(layer.id);
+      const readout =
+        !layer.pilotSource && Boolean(this._rowControlsFor(layer.id)?.readout);
+      const controls = !layer.pilotSource && this.hasRowControls(layer.id);
       if (controls) {
         // A layer whose controls settle asynchronously (a chunked catalog load
         // that can also fail) pushes a re-render through this; nothing else
@@ -428,6 +481,7 @@ export class LayerPanel {
         container,
         count: !readout,
         controls: controls && !readout,
+        pilotSource: layer.pilotSource,
         info: false,
       });
     }
@@ -448,13 +502,32 @@ export class LayerPanel {
   _paint() {
     if (this._destroyed || !this._toggleContainer) return;
     const layers = new Map(this.getAll().map((layer) => [layer.id, layer]));
+    const sources = new Map(
+      mapLayerPanelOutlet.eventSources?.map((source) => [source.id, source]),
+    );
     // Each list renders its own rows: Data Layers, and any group's own list.
     const lists = new Map([[null, []]]);
     for (const id of this._groupContainers.keys()) lists.set(id, []);
     for (const row of this._rows) {
       let item;
       if (row.heading) item = { key: row.key, heading: t(row.heading) };
-      else {
+      else if (row.pilotSource) {
+        const source = sources.get(row.id);
+        if (source) {
+          item = this._presentRow(row, {
+            id: source.id,
+            name: source.id,
+            enabled: source.enabled,
+            stats: {
+              count: source.count,
+              loading: source.loading,
+              error: source.error,
+              source: source.coverage,
+            },
+          });
+          item.toggleSource = source.toggle;
+        }
+      } else {
         const layer = layers.get(row.id);
         if (layer) this._rowViews.set(row.id, this._presentRow(row, layer));
         item = this._rowViews.get(row.id);
@@ -489,6 +562,7 @@ export class LayerPanel {
       toggle.ariaDisabled = true;
       toggle.ariaBusy = true;
     }
+    const grouping = mapLayerPanelOutlet.grouping;
     return {
       key: layer.id,
       id: layer.id,
@@ -496,6 +570,10 @@ export class LayerPanel {
       englishName: englishPanelLabel(layer),
       libraryEntry: layer.libraryEntryId || null,
       icon: layer.icon,
+      glyph: grouping?.glyphFor(layer.id),
+      glyphComponent: grouping?.glyphComponent,
+      topics: grouping?.topicsFor(layer.id),
+      secondary: grouping?.isSecondary?.(layer.id),
       name: panelLabel(layer),
       count: row.count ? presentLayerCount(layer.stats) : null,
       toggle,
@@ -738,6 +816,19 @@ export class LayerPanel {
     const presentedError = translateFeedError(
       stats.error || stats.lastError || stats.managerRefreshError,
     );
+    if (
+      layer.id === 'traffic' &&
+      stats.mode === 'static' &&
+      stats.statusMessage
+    ) {
+      return [
+        source,
+        ...(feedState === 'partial' || feedState === 'unavailable'
+          ? [stateLabel]
+          : []),
+        translateStatusMessage(stats.statusMessage),
+      ].join(' · ');
+    }
     if (presentedError) {
       if (typeof stats.retryInSec === 'number' && stats.retryInSec > 0) {
         return t('{state} · {source} · {detail} · retry {seconds}s', {

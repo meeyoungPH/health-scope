@@ -11,9 +11,11 @@ import UiIcon from '../../kit/UiIcon.vue';
 // through the store and publishes a clear under way, which keeps the button
 // focusable and marks it busy, and the camera's tilt and heading. The heading
 // changes on every frame a rotating camera draws, so only the compass reads
-// it; the bar renders again only when the tilt changes.
+// it; the bar renders again only when the tilt changes. An owner that offers a
+// flat map shows its button; a flat map is always north up and straight down,
+// so tilt and the compass leave while it shows, and reset returns to the globe.
 const globe = useGlobeActionsStore();
-const { clearBusy, resetBusy, camera } = storeToRefs(globe);
+const { clearBusy, resetBusy, camera, flatMap } = storeToRefs(globe);
 const { act } = globe;
 const tilted = computed(() => Boolean(camera.value?.tilted));
 </script>
@@ -26,11 +28,14 @@ const tilted = computed(() => Boolean(camera.value?.tilted));
   <UiButton id="share-btn" :aria-label="t('Copy share link')" :title="t('Copy share link')" @click="act('share')">
     <span class="share-icon" aria-hidden="true">&#x1F517;</span>
   </UiButton>
-  <UiButton id="tilt-map-view" :aria-label="tilted ? t('Return map to straight-down view') : t('Tilt map to oblique view')" :pressed="tilted" :title="t('Toggle straight-down and tilted map views')" @click="act('tilt')">
+  <UiButton v-if="flatMap !== null" id="flat-map-view" :aria-label="flatMap ? t('Show the map as a globe') : t('Show the whole world as a flat map')" :pressed="flatMap" :title="flatMap ? t('Globe') : t('Flat map')" @click="act('flat')">
+    <UiIcon name="map" :size="null" />
+  </UiButton>
+  <UiButton v-if="!flatMap" id="tilt-map-view" :aria-label="tilted ? t('Return map to straight-down view') : t('Tilt map to oblique view')" :pressed="tilted" :title="t('Toggle straight-down and tilted map views')" @click="act('tilt')">
     <UiIcon name="view_in_ar" :size="null" />
   </UiButton>
-  <GlobeCompass @click="act('northUp')" />
-  <UiButton id="reset-globe-view" :aria-label="resetBusy ? t('Resetting to full globe view') : t('Reset to full globe view')" :title="t('Reset camera and return to full globe view')" @click="act('reset')">
+  <GlobeCompass v-if="!flatMap" @click="act('northUp')" />
+  <UiButton id="reset-globe-view" :aria-label="resetBusy ? t('Resetting to full globe view') : t('Reset to full globe view')" :title="t('Reset camera and return to full globe view')" @click="act(flatMap ? 'flat' : 'reset')">
     <UiIcon name="public" :size="null" />
   </UiButton>
 </nav>

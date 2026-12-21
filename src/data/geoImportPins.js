@@ -10,6 +10,7 @@ import {
   boundedImport,
 } from './geoImportShared.js';
 import { msg } from '../i18n/marker.js';
+import { featureExtent } from '../library/extent.js';
 import { fromDegrees, toLonLatH } from '../geo/ellipsoid.js';
 import { heightsOf } from '../queries/heights.js';
 import {
@@ -99,7 +100,18 @@ export function createImportedDrawing(viewer, features) {
   let probed;
   let ellipsoid = false;
 
-  const meta = (feature) => (feature.name ? { name: feature.name } : undefined);
+  const meta = (feature) => ({
+    name: feature.name,
+    healthScopeFeature: {
+      title: feature.name || 'Unnamed imported feature',
+      source: 'Imported local file',
+      description: `${feature.kind} geometry supplied by the imported file. Source validation is not established.`,
+      extent: featureExtent([
+        { geometry: { coordinates: footprintOf(feature) } },
+      ]),
+      isCurrent: () => show && !destroyed,
+    },
+  });
   const pos = ([lon, lat, height]) => ({ lon, lat, height });
   const ecef = ([lon, lat, height]) => fromDegrees(lon, lat, height);
 

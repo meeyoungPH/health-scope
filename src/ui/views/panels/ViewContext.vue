@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { storeToRefs } from 'pinia';
 import { contextNeedle, contextSearchText, matchesContextSearch } from '../../contextSearch.js';
-import { formatNumber, t, tn } from '../../../i18n/index.js';
+import { formatNumber, t, tn, translateKnown } from '../../../i18n/index.js';
 import { citiesAround, countryName, nearestCity } from '../../../data/wikidataCities.js';
 import { useEntityCardStore } from '../../stores/entityCard.js';
 import { useOmnibarStore } from '../../stores/omnibar.js';
@@ -211,13 +211,16 @@ const liveLayers = computed(() => {
   const now = Date.now();
   return store.liveLayers().map((row) => {
     const stats = row.stats || {};
+    const roadContext = row.id === 'traffic' && stats.mode === 'static';
     const state = stats.error
       ? { tone: 'error', text: t('Error') }
       : stats.loading && !stats.count
         ? { tone: 'loading', text: t('Loading') }
         : stats.stale
           ? { tone: 'stale', text: t('Stale') }
-          : { tone: 'live', text: t('Live') };
+          : roadContext
+            ? { tone: 'static', text: t('ON') }
+            : { tone: 'live', text: t('Live') };
     const age = Number.isFinite(stats.lastUpdate) ? Math.max(0, Math.round((now - stats.lastUpdate) / 1000)) : null;
     const updated =
       age === null ? '' : age < 60 ? t('{n} s ago', { n: age }) : age < 3600 ? t('{n} min ago', { n: Math.round(age / 60) }) : t('{n} h ago', { n: Math.round(age / 3600) });
@@ -226,6 +229,7 @@ const liveLayers = computed(() => {
       icon: row.icon || '',
       name: shownLayerName(row.name, row.id),
       state,
+      contextStatus: roadContext ? stats.statusMessage?.split(' · ').map(translateKnown).join(' · ') : '',
       total: Number.isFinite(stats.count) ? stats.count : null,
       inView: inViewCount[row.id] ?? 0,
       updated,
@@ -328,7 +332,8 @@ const distance = (km) =>
           <span class="view-context__live-main">
             <span class="view-context__live-name">{{ layer.name }}</span>
             <span class="view-context__live-meta">
-              <template v-if="layer.total !== null">{{ t('{n} loaded', { n: formatNumber(layer.total) }) }} · </template>{{ t('{n} in view', { n: layer.inView }) }}<template v-if="layer.updated"> · {{ layer.updated }}</template>
+              <template v-if="layer.contextStatus">{{ layer.contextStatus }}</template>
+              <template v-else><template v-if="layer.total !== null">{{ t('{n} loaded', { n: formatNumber(layer.total) }) }} · </template>{{ t('{n} in view', { n: layer.inView }) }}<template v-if="layer.updated"> · {{ layer.updated }}</template></template>
             </span>
           </span>
           <span class="view-context__live-state" :class="`view-context__live-state--${layer.state.tone}`">{{ layer.state.text }}</span>

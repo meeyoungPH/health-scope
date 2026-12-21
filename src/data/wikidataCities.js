@@ -8,6 +8,7 @@
  */
 
 import { createRetryableLoader } from './retryableLoad.js';
+import { loadBundledJson } from './bundledJson.js';
 
 const CELL_DEG = 1;
 
@@ -138,14 +139,20 @@ function countryNames(rows) {
 
 let loading = null;
 /** The indexed pack; a failed load is retried on the next call. */
-export function loadCities(fetchImpl = (...args) => globalThis.fetch(...args)) {
-  loading ??= fetchImpl(
-    new URL('./local_data/wikidata_cities/cities.json', import.meta.url),
+export function loadCities(fetchImpl) {
+  const url = new URL(
+    './local_data/wikidata_cities/cities.json',
+    import.meta.url,
+  );
+  loading ??= (
+    fetchImpl
+      ? fetchImpl(url).then((response) => {
+          if (!response.ok)
+            throw new Error(`cities pack: HTTP ${response.status}`);
+          return response.json();
+        })
+      : loadBundledJson(url)
   )
-    .then((response) => {
-      if (!response.ok) throw new Error(`cities pack: HTTP ${response.status}`);
-      return response.json();
-    })
     .then((pack) => ({
       meta: pack.meta,
       rows: pack.rows,

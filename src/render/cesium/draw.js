@@ -1556,13 +1556,14 @@ export function createCesiumDraw({
     cullOverlayLines();
     for (const record of sets.values()) {
       if (!record.spec.horizonCull || !record.placed.length) continue;
+      // With no horizon (2D) every point shows as it was asked to, also one
+      // the globe last hid past its horizon.
       const horizon = horizonNow();
-      if (!horizon) return;
       for (const placed of record.placed) {
         const show =
           placed.shown &&
           !placed.clustered &&
-          horizon.isPointVisible(placed.position);
+          (!horizon || horizon.isPointVisible(placed.position));
         if (placed.primitive.show !== show) placed.primitive.show = show;
       }
     }
@@ -1962,6 +1963,34 @@ export function createCesiumDraw({
     return image?.canvas ?? image?.blob ?? image;
   }
 
+  /**
+   * An icon's height reference in the scene's mode. Cesium keeps a clamped
+   * billboard's ground position in earth coordinates, which a flat map (2D)
+   * draws in the wrong place, so there icons sit on the map unclamped.
+   */
+  function iconHeightReference(record, item) {
+    return scene.mode === Cesium.SceneMode.SCENE2D
+      ? Cesium.HeightReference.NONE
+      : heightReferenceOf(item.height, record.spec.clampTo);
+  }
+
+  /** The scene mode the icons' height references were last set for. */
+  let iconMode = scene.mode;
+  /** Each frame: icons follow a change between the globe and a flat map. */
+  function followSceneMode() {
+    const mode = scene.mode;
+    if (mode === iconMode || mode === Cesium.SceneMode.MORPHING) return;
+    iconMode = mode;
+    for (const record of sets.values()) {
+      if (!record.billboards) continue;
+      for (const [id, drawn] of record.billboards) {
+        const item = record.items.get(id);
+        if (item && drawn.billboard && !drawn.billboard.isDestroyed?.())
+          drawn.billboard.heightReference = iconHeightReference(record, item);
+      }
+    }
+  }
+
   /** How a billboard draws an icon item at `position`, but its image and id. */
   function iconLook(record, item, position) {
     const look = {
@@ -1975,7 +2004,7 @@ export function createCesiumDraw({
       ),
       verticalOrigin: ANCHORS[item.anchor ?? 'center'],
       disableDepthTestDistance: item.disableDepthTest ?? 0,
-      heightReference: heightReferenceOf(item.height, record.spec.clampTo),
+      heightReference: iconHeightReference(record, item),
       // An empty range shows it nowhere.
       show: item.show !== false && displayable(item.displayRange),
       scaleByDistance: nearFarOf(item.scaleByDistance),
@@ -6414,6 +6443,7 @@ export function createCesiumDraw({
     /** Each frame, before it draws: the horizon cull. */
     beforeRender() {
       pulsing = runPulses();
+      followSceneMode();
       cullHorizon();
       clusterIcons();
       runFlows();

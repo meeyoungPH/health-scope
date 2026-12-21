@@ -77,6 +77,7 @@ export function createRadioLayer({ services, source }) {
       radioViewIsGlobal: parts.navigation.radioViewIsGlobal,
       radioRequestIsCurrent: parts.model.radioRequestIsCurrent,
       radioStationIdFromPick: parts.rendering.radioStationIdFromPick,
+      describeHealthScopePick: parts.rendering.describeHealthScopePick,
       radioStationCameraPlan: parts.navigation.radioStationCameraPlan,
       radioGlobeNeedsRecentering: parts.navigation.radioGlobeNeedsRecentering,
       radioGlobeRecenterHeight: parts.navigation.radioGlobeRecenterHeight,

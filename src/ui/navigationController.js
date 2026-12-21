@@ -69,12 +69,12 @@ export class NavigationController {
         /* best effort */
       }
       try {
-        militaryFlightsLayer.cancelPendingTrackingRestore?.();
+        militaryFlightsLayer?.cancelPendingTrackingRestore?.();
       } catch {
         /* best effort */
       }
       try {
-        satellitesLayer.cancelPendingTrackingRestore?.();
+        satellitesLayer?.cancelPendingTrackingRestore?.();
       } catch {
         /* best effort */
       }
@@ -91,6 +91,7 @@ export class NavigationController {
       }
       if (
         !passivelyClearedShareSelection &&
+        militaryFlightsLayer &&
         !militaryFlightsLayer.getTrackedInfo?.()
       ) {
         this.getDataManager()?.setLayerParams(
@@ -103,6 +104,7 @@ export class NavigationController {
       }
       if (
         !passivelyClearedShareSelection &&
+        satellitesLayer &&
         !satellitesLayer.getTrackedInfo?.()
       ) {
         this.getDataManager()?.setLayerParams(
@@ -155,7 +157,7 @@ export class NavigationController {
         /* best-effort release */
       }
       try {
-        militaryFlightsLayer.stopTracking?.({ origin: trackingOrigin });
+        militaryFlightsLayer?.stopTracking?.({ origin: trackingOrigin });
       } catch {
         /* best-effort release */
       }
@@ -168,12 +170,12 @@ export class NavigationController {
       }
     }
     try {
-      satellitesLayer.stopTracking?.({ origin: trackingOrigin });
+      satellitesLayer?.stopTracking?.({ origin: trackingOrigin });
     } catch {
       /* best-effort release */
     }
     try {
-      rocketLaunchesLayer.releaseCameraOwnership?.();
+      rocketLaunchesLayer?.releaseCameraOwnership?.();
     } catch {
       /* best-effort release */
     }

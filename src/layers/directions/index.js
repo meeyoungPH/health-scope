@@ -1627,6 +1627,51 @@ export function createDirectionsLayer({ services, source }) {
     source: 'OSM routing',
     updateInterval: 0,
 
+    describeHealthScopePick(hit) {
+      if (!_enabled || !hit || hit.surface) return null;
+      const overlay = hit.overlay;
+      const stepMatch =
+        overlay?.sourceId === DIRECTIONS_STEP_OVERLAY_SOURCE_ID
+          ? /^directions-step-(\d+)$/.exec(overlay.entryId)
+          : null;
+      const index = overlay
+        ? stepMatch
+          ? Number(stepMatch[1])
+          : null
+        : stepIndexFromHit(hit);
+      if (index !== null) {
+        const steps = _route?.steps;
+        const step = steps?.[index];
+        if (!step) return null;
+        const { lat, lon } = step;
+        const copy = directionsStepCopy(steps, index);
+        return {
+          id: `directions:step:${index}`,
+          title: copy.title,
+          source: directionsLayer.source,
+          description: copy.details.join('\n'),
+          isCurrent: () => _enabled && _route?.steps === steps,
+          extent: { west: lon, south: lat, east: lon, north: lat },
+        };
+      }
+      const endpoint =
+        overlay?.sourceId === DIRECTIONS_MARKER_OVERLAY_SOURCE_ID
+          ? /^directions-marker-([ab])$/.exec(overlay.entryId)?.[1]
+          : !overlay && hit.set === _sets?.markers.id
+            ? /^directions:marker:([AB])$/.exec(hit.id)?.[1]?.toLowerCase()
+            : null;
+      const point = endpoint === 'a' ? _a : endpoint === 'b' ? _b : null;
+      if (!point) return null;
+      const { lat, lon } = point;
+      return {
+        id: `directions:marker:${endpoint.toUpperCase()}`,
+        title: endpoint === 'a' ? t('Start') : t('Destination'),
+        source: directionsLayer.source,
+        isCurrent: () => _enabled && (endpoint === 'a' ? _a : _b) === point,
+        extent: { west: lon, south: lat, east: lon, north: lat },
+      };
+    },
+
     /**
      * Make the layer's draw sets on the viewer's renderer. Called once at
      * bootstrap.
