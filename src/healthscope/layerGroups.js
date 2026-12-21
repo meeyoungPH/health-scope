@@ -1,5 +1,20 @@
 import { eventGlyph, eventTopic, EVENT_TOPICS } from './topics.js';
 
+/** Data Library entries the dashboard lists without a trip to Browse. */
+export const PILOT_LIBRARY_ENTRIES = Object.freeze([
+  'wfigs-incident-locations',
+  'nws-heatrisk-today',
+  'epa-airnow-aqi',
+  'nws-river-flood-gauges',
+  'epa-radnet-monitors',
+  'fema-open-shelters',
+  'hrsa-cms-hospitals',
+  'hrsa-cms-nursing-homes',
+  'fema-dialysis-centers',
+  'cdc-svi-2022-county',
+  'hhs-empower-county',
+]);
+
 export const PILOT_LAYER_GROUPS = [
   {
     label: 'Events',
@@ -9,6 +24,7 @@ export const PILOT_LAYER_GROUPS = [
       'earthquakes',
       'local-firms',
       'fire-perimeters',
+      'lib-wfigs-incident-locations',
       'rocket-launches',
       'shipwrecks',
       'news',
@@ -19,6 +35,7 @@ export const PILOT_LAYER_GROUPS = [
     ids: [
       'cdc-travel-notices',
       'weather-cyclones',
+      'lib-nws-heatrisk-today',
       'wind',
       'gnss-integrity',
       'drone-airspace',
@@ -28,6 +45,9 @@ export const PILOT_LAYER_GROUPS = [
     label: 'Observations & activity',
     ids: [
       'air-quality',
+      'lib-epa-airnow-aqi',
+      'lib-nws-river-flood-gauges',
+      'lib-epa-radnet-monitors',
       'weather-radar',
       'weather-satellite',
       'weather-lightning',
@@ -47,6 +67,17 @@ export const PILOT_LAYER_GROUPS = [
       'radio',
     ],
     fallback: true,
+  },
+  {
+    label: 'Health care & vulnerability',
+    ids: [
+      'lib-fema-open-shelters',
+      'lib-hrsa-cms-hospitals',
+      'lib-hrsa-cms-nursing-homes',
+      'lib-fema-dialysis-centers',
+      'lib-cdc-svi-2022-county',
+      'lib-hhs-empower-county',
+    ],
   },
   {
     label: 'Infrastructure',
@@ -83,6 +114,10 @@ const PRIMARY_LAYER_IDS = new Set([
   'air-quality',
   'weather-radar',
   'state-boundaries',
+  'lib-nws-heatrisk-today',
+  'lib-epa-airnow-aqi',
+  'lib-nws-river-flood-gauges',
+  'lib-fema-open-shelters',
 ]);
 export const isSecondaryLayer = (id) => !PRIMARY_LAYER_IDS.has(id);
 
@@ -107,6 +142,10 @@ const layerTypes = new Map([
   ['shipwrecks', 'Vessel'],
   ['sea-marks', 'Maritime'],
   ['bikeshare', 'Transport'],
+  ['lib-wfigs-incident-locations', 'Wildfire'],
+  ['lib-nws-heatrisk-today', 'Weather'],
+  ['lib-epa-airnow-aqi', 'Weather'],
+  ['lib-nws-river-flood-gauges', 'Flood'],
 ]);
 
 export function layerTopics(layerId) {
@@ -116,7 +155,12 @@ export function layerTopics(layerId) {
   return title ? [eventTopic({ title })] : [];
 }
 
+const CARE = 'M12 5v14M5 12h14';
 const neutralGlyphs = new Map([
+  ['lib-fema-open-shelters', 'M4 19 12 5l8 14H4Zm8-6v6'],
+  ['lib-hrsa-cms-hospitals', CARE],
+  ['lib-hrsa-cms-nursing-homes', CARE],
+  ['lib-fema-dialysis-centers', CARE],
   ['cctv', 'M4 7h12v10H4zM16 11l4-3v8l-4-3'],
   ['alpr-cameras', 'M4 7h12v10H4zM16 11l4-3v8l-4-3'],
   ['street-level', 'M4 7h12v10H4zM16 11l4-3v8l-4-3'],

@@ -51,6 +51,7 @@ Approved for the local dashboard. The dashboard is the default on the local deve
 - Events opens with search, the result count, and its uncertainty and list-only warnings. Filters sit behind one button, and each filter in force is named beside the results with its own remove control.
 - Sources are switched only in Layers. Events names the active sources and links there.
 - Layers lists public-health events, hazards, advisories, and reference boundaries first. The rest sit behind More layers, stay searchable, and are always listed while on.
+- Data Library health and hazard layers sit in the same groups, with a Health care & vulnerability group for facilities, shelters, SVI and emPOWER. HeatRisk, air quality, river gauges and open shelters are listed first; the rest are behind More layers.
 - The map key explains only the symbols on the map now.
 - About these results holds source coverage, methods, and terms. Do not move uncertainty or list-only warnings into it.
 - Text sizes: 0.75, 0.875, 1, and 1.25rem. Buttons are filled without borders; fields keep one. Layer switches show state by knob position as well as color.

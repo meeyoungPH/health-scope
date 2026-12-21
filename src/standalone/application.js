@@ -14,6 +14,7 @@ import {
 } from '../i18n/page.js';
 import { mountApplicationViews } from '../ui/views/index.js';
 import { createGoogleTokenSource } from '../maps/googleTokens.js';
+import { PILOT_LIBRARY_ENTRIES } from '../healthscope/layerGroups.js';
 import {
   installSlowLayerDemo,
   slowLayerDemoRequested,
@@ -130,6 +131,9 @@ export function createStandaloneApplication({
         placeSearch,
         voice,
         quietStartup,
+        library: healthScopePilot
+          ? { defaultEntries: PILOT_LIBRARY_ENTRIES }
+          : undefined,
       }),
   });
 }

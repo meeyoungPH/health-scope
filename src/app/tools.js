@@ -55,6 +55,7 @@ import { overlayHost } from './layers/overlayHost.js';
  * and proxied datasets in place of the defaults (`createLibrarySource`).
  * `library.fetchImpl` asks the library server (its catalog) in place of the
  * page's fetch, for a server that wants the application's own credentials.
+ * `library.defaultEntries` are listed once, switched off, in each browser.
  * `library.requireCatalog` offers only what the server's library catalog
  * names, and nothing while it does not answer. `library: false` leaves the
  * Data Library out: no catalog is asked, and no Browse button is drawn.
@@ -178,6 +179,7 @@ export function createApplicationTools({
       fetchTile: library.fetchTile ?? null,
       fetchData: library.fetchData ?? null,
       requireCatalog: library.requireCatalog === true,
+      defaultEntries: library.defaultEntries ?? [],
       // Zoom to layer: an immediate navigation, so Cockpit can refuse it and
       // the current follow owner is released first (as for imported files).
       zoomTo: (extent) =>

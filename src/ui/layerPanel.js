@@ -153,11 +153,13 @@ const panelGroup = (layer) =>
       msg('Other layers'));
 
 function pilotPresentation(layer, groups) {
-  const index = layer.libraryEntryId
-    ? groups.findIndex(({ library }) => library)
-    : groups.findIndex(({ ids }) => ids.includes(layer.id));
+  const index = groups.findIndex(({ ids }) => ids.includes(layer.id));
   const groupIndex =
-    index < 0 ? groups.findIndex(({ fallback }) => fallback) : index;
+    index < 0
+      ? groups.findIndex(({ library, fallback }) =>
+          layer.libraryEntryId ? library : fallback,
+        )
+      : index;
   const group = groups[groupIndex];
   const position = index < 0 ? group.ids.length : group.ids.indexOf(layer.id);
   return { group, groupIndex, position };

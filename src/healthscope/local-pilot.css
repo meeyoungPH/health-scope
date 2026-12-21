@@ -524,7 +524,8 @@
   letter-spacing: normal;
 }
 
-.hs-map-layer-content :deep(:is(.data-toggle-meta, .data-count)) {
+.hs-map-layer-content
+  :deep(:is(.data-toggle-meta, .data-count, .data-toggle-legend-item)) {
   color: var(--hs-muted);
   font-family: var(--font-sans);
   font-size: 0.75rem;

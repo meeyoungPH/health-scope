@@ -77,6 +77,8 @@
   "application": {
     "exports": ["./application"],
     "modules": [
+      "src/healthscope/linkedFeaturesState.js",
+      "src/library/extent.js",
       "src/app/application.js",
       "src/ui/vueRuntime.js",
       "src/ui/views/index.js",
@@ -1353,6 +1355,8 @@
   "ui-shell": {
     "exports": ["./ui/shell"],
     "modules": [
+      "src/healthscope/linkedFeaturesState.js",
+      "src/library/extent.js",
       "src/data/headingDegrees.js",
       "src/data/distanceFormat.js",
       "src/i18n/marker.js",
@@ -3579,6 +3583,7 @@
       "./layers/street-level/panoramax"
     ],
     "modules": [
+      "src/library/extent.js",
       "src/layers/streetLevel/index.js",
       "src/render/cesium/credits.js",
       "src/render/cesium/iconSetPrimitive.js",
@@ -3799,6 +3804,7 @@
   "radio-layer": {
     "exports": ["./layers/radio"],
     "modules": [
+      "src/library/extent.js",
       "src/data/iconOrientation.js",
       "src/data/screenRotation.js",
       "src/render/camera/poseSignature.js",
@@ -4245,6 +4251,16 @@
       "./standalone/catalog"
     ],
     "modules": [
+      "src/healthscope/travelNoticesLayer.js",
+      "src/healthscope/travelNoticesModel.js",
+      "src/healthscope/travelNoticesState.js",
+      "src/healthscope/travelNoticesFlag.js",
+      "src/healthscope/stateBoundariesLayer.js",
+      "src/healthscope/stateBoundariesModel.js",
+      "src/healthscope/fraRailLayer.js",
+      "src/healthscope/fraRailState.js",
+      "src/healthscope/linkedFeaturesState.js",
+      "src/healthscope/stateBoundariesState.js",
       "src/ui/mapLayerPanelOutlet.js",
       "src/data/units.js",
       "src/data/vesselSprites.js",
@@ -5708,6 +5724,16 @@
   "application-layer-construction": {
     "exports": ["./application/layers"],
     "modules": [
+      "src/healthscope/travelNoticesLayer.js",
+      "src/healthscope/travelNoticesModel.js",
+      "src/healthscope/fraRailLayer.js",
+      "src/healthscope/travelNoticesFlag.js",
+      "src/healthscope/travelNoticesState.js",
+      "src/healthscope/stateBoundariesLayer.js",
+      "src/healthscope/stateBoundariesModel.js",
+      "src/library/extent.js",
+      "src/healthscope/fraRailState.js",
+      "src/healthscope/stateBoundariesState.js",
       "src/data/units.js",
       "src/data/vesselSprites.js",
       "src/data/rotorFrames.js",
@@ -7890,6 +7916,7 @@
   "perimeters": {
     "exports": ["./layers/perimeters"],
     "modules": [
+      "src/library/extent.js",
       "src/layers/perimeters/index.js",
       "src/render/color.js",
       "src/geo/ellipsoid.js",
@@ -8015,6 +8042,7 @@
   "ghostmaps": {
     "exports": ["./layers/ghostmaps"],
     "modules": [
+      "src/library/extent.js",
       "src/layers/ghostMaps/index.js",
       "src/render/color.js",
       "src/geo/index.js",

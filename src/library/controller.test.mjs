@@ -890,3 +890,33 @@ test("the library asks its catalog with the application's own fetch", async (t) 
     ['night-lights'],
   );
 });
+
+test('default entries are listed off once, and removing one lasts', async (t) => {
+  const storage = memoryStorage();
+  const open = async () => {
+    const library = createDataLibrary({
+      entries,
+      ledger,
+      dataManager: sealedManager(t),
+      services: {},
+      storage,
+      source: source({}),
+      defaultEntries: ['night-lights', 'sea-marks'],
+    });
+    await library.start();
+    return library;
+  };
+  const added = (library) =>
+    library
+      .list()
+      .filter((row) => row.added)
+      .map((row) => row.entry.id);
+
+  const first = await open();
+  assert.deepEqual(added(first), ['night-lights', 'sea-marks']);
+  assert.ok(first.list().every((row) => !row.on));
+  assert.equal(await first.remove('sea-marks'), true);
+  first.destroy();
+
+  assert.deepEqual(added(await open()), ['night-lights']);
+});
