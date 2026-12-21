@@ -45,6 +45,9 @@
       }
     }
   },
+  "freshness": {
+    "cadence": "daily"
+  },
   "licence": {
     "name": "NASA data: U.S. public domain; no endorsement implied",
     "url": "https://www.nasa.gov/nasa-brand-center/images-and-media/"

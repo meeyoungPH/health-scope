@@ -28,6 +28,7 @@ import {
   registerDynamicCredit,
 } from '../data/dataCredits.js';
 import { loadCountryOutlines, outlineRings } from './outlines.js';
+import { newestFeatureTime } from './formats.js';
 import { NO_IMAGERY_HOST, resolveImageryHost } from '../maps/imageryHost.js';
 import { msg, t } from '../i18n/index.js';
 import { libraryLayerId } from './manifest.js';
@@ -156,6 +157,30 @@ export function libraryCredit(entry) {
 }
 
 /**
+ * What a row says about how current an entry's data is: the provider's
+ * publishing cadence, the newest feature time (`dataAsOf`) and STALE once
+ * that time is older than the manifest's `staleAfterHours`. Fetch time
+ * (`lastUpdate`) is when the app asked; this is when the provider measured.
+ * @param {object} entry
+ * @param {number|null} dataAsOf Epoch ms, or null when unknown.
+ * @param {number} [nowMs]
+ */
+export function libraryFreshnessStats(entry, dataAsOf, nowMs = Date.now()) {
+  const freshness = entry?.freshness;
+  if (!freshness) return {};
+  const stats = { cadence: freshness.cadence };
+  if (Number.isFinite(dataAsOf)) {
+    stats.dataAsOf = dataAsOf;
+    if (
+      Number.isFinite(freshness.staleAfterHours) &&
+      nowMs - dataAsOf > freshness.staleAfterHours * 3_600_000
+    )
+      stats.stale = true;
+  }
+  return stats;
+}
+
+/**
  * A dataset entry as a manager layer.
  * @param {object} entry Validated dataset entry.
  * @param {{ services: object, source: ReturnType<import('./source.js').createLibrarySource> }} options
@@ -169,6 +194,8 @@ export function createLibraryDatasetLayer(
   let extent = null;
   let rowListener = null;
   let legendCounts = null;
+  /** The newest feature time the provider stamped, when the entry names one. */
+  let dataAsOf = null;
   // Live data: features older than the source's cacheSeconds are loaded
   // again, on the next enable and on the manager's refresh tick while the
   // layer is on. Their age counts from when they were requested, and a tick
@@ -186,6 +213,8 @@ export function createLibraryDatasetLayer(
     truncated = result.truncated;
     loaded = result.features.length;
     extent = featureExtent(result.features);
+    if (entry.freshness?.field)
+      dataAsOf = newestFeatureTime(result.features, entry.freshness.field);
     if (colorBy) legendCounts = countColorKeys(result.features);
     rowListener?.();
   }
@@ -267,7 +296,10 @@ export function createLibraryDatasetLayer(
       return destroy(viewer, ...rest);
     },
     getStats() {
-      const stats = getStats();
+      const stats = {
+        ...getStats(),
+        ...(loadedAt ? libraryFreshnessStats(entry, dataAsOf) : {}),
+      };
       // A capped dataset reads PARTIAL ("incomplete snapshot"), never as
       // the whole upstream set.
       return truncated && !stats.error
@@ -651,6 +683,7 @@ export function createLibraryTileLayer(
         count: 1,
         // A drape has no feature count; say what the row's ON means.
         countLabel: t('DRAPED'),
+        ...libraryFreshnessStats(entry, null),
         lastUpdate,
         error: tileErrors >= TILE_ERROR_LIMIT ? TILES_UNAVAILABLE : null,
       };
@@ -988,7 +1021,13 @@ export function createLibraryViewLayer(
           status: 'zoom-in',
           statusMessage: ZOOM_IN_HINT,
         };
-      const stats = { count, lastUpdate, loading, error };
+      const stats = {
+        count,
+        lastUpdate,
+        loading,
+        error,
+        ...libraryFreshnessStats(entry, null),
+      };
       // One page per view: a dense view reads PARTIAL, never complete.
       return truncated && !error
         ? { ...stats, partial: true, acceptedRowCount: count }

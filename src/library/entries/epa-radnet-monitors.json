@@ -1,0 +1,44 @@
+{
+  "id": "epa-radnet-monitors",
+  "kind": "dataset",
+  "family": "environment",
+  "title": "Radiation air monitors (EPA RadNet)",
+  "provider": "EPA RadNet",
+  "description": "Locations of EPA RadNet near-real-time radiation air monitors, each linked to its readings page on epa.gov.",
+  "icon": "☢",
+  "maintainer": "github:parkmee",
+  "coverage": {
+    "countries": ["US"],
+    "bbox": [-180, 13, -64, 72]
+  },
+  "source": {
+    "format": "arcgis",
+    "url": "https://services.arcgis.com/XG15cJAlne2vxtgt/arcgis/rest/services/EPA_Radiation_Air_Monitors/FeatureServer/0",
+    "query": {
+      "where": "1=1",
+      "outFields": "name,city,state,type,url"
+    },
+    "fetch": "browser-direct",
+    "cacheSeconds": 86400,
+    "maxFeatures": 500,
+    "maxPages": 1
+  },
+  "display": {
+    "color": "#f6e05e",
+    "label": "name",
+    "fields": ["type", "url"]
+  },
+  "freshness": {
+    "cadence": "static"
+  },
+  "licence": {
+    "name": "EPA data: U.S. public domain",
+    "url": "https://www.epa.gov/web-policies-and-procedures/epa-disclaimers"
+  },
+  "attribution": {
+    "text": "U.S. EPA RadNet",
+    "url": "https://www.epa.gov/radnet"
+  },
+  "status": "community",
+  "reviewed": "2026-12-21"
+}

@@ -4548,5 +4548,22 @@
   "1–3 days": "1–3 dias",
   "Older or unknown": "Mais antigo ou desconhecido",
   "Colour shows the age of each area.": "A cor indica a idade de cada área.",
-  "Age counts from WFIGS mapping time, else the record's last edit. Perimeters simplified to ~100 m.": "Idade a partir do mapeamento do WFIGS ou, na falta dele, da última edição do registro. Perímetros simplificados a ~100 m."
+  "Age counts from WFIGS mapping time, else the record's last edit. Perimeters simplified to ~100 m.": "Idade a partir do mapeamento do WFIGS ou, na falta dele, da última edição do registro. Perímetros simplificados a ~100 m.",
+  "updates live": "atualiza ao vivo",
+  "updates hourly": "atualiza a cada hora",
+  "updates daily": "atualiza diariamente",
+  "updates weekly": "atualiza semanalmente",
+  "updates monthly": "atualiza mensalmente",
+  "updates yearly": "atualiza anualmente",
+  "reference data": "dados de referência",
+  "data {ago}": "dados {ago}",
+  "{count}d ago": "há {count} d",
+  "Health": "Saúde",
+  "Live (minutes)": "Ao vivo (minutos)",
+  "Hourly": "De hora em hora",
+  "Daily": "Diária",
+  "Weekly": "Semanal",
+  "Monthly": "Mensal",
+  "Yearly": "Anual",
+  "Reference (rarely)": "Referência (raramente)"
 }

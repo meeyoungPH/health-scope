@@ -138,7 +138,25 @@ export const LIBRARY_FAMILIES = Object.freeze([
   'environment',
   'imagery',
   'demographics',
+  'health',
 ]);
+
+/**
+ * How often a provider publishes new data, as a viewer reads it. `live` is
+ * minutes; `static` is a reference set that changes rarely, if ever.
+ */
+export const FRESHNESS_CADENCES = Object.freeze([
+  'live',
+  'hourly',
+  'daily',
+  'weekly',
+  'monthly',
+  'yearly',
+  'static',
+]);
+/** The staleness threshold an entry may set, in hours (15 min to a year). */
+export const MIN_STALE_AFTER_HOURS = 0.25;
+export const MAX_STALE_AFTER_HOURS = 8760;
 
 /** Host layers a `pack` entry may extend, with the env switch grammar. */
 export const PACK_HOSTS = Object.freeze(['cctv']);
@@ -176,6 +194,7 @@ const TOP_LEVEL_KEYS = new Set([
   'regionsServed',
   'reviewed',
   'imagery',
+  'freshness',
 ]);
 const SOURCE_KEYS = new Set([
   'format',
@@ -484,6 +503,73 @@ function checkSource(entry, errors) {
   }
 }
 
+/**
+ * `colorBy.breaks`: ascending class lower bounds for a numeric field (AQI
+ * 0, 51, 101 …). Each break is a colour key, spelled as the number.
+ */
+function validBreaks(colorBy) {
+  const { breaks } = colorBy;
+  return (
+    Array.isArray(breaks) &&
+    breaks.length > 0 &&
+    breaks.length <= 12 &&
+    breaks.every(
+      (value, index) =>
+        Number.isFinite(value) && (index === 0 || value > breaks[index - 1]),
+    ) &&
+    Object.keys(colorBy.colors || {}).every((key) =>
+      breaks.some((value) => String(value) === key),
+    )
+  );
+}
+
+/**
+ * `freshness`: how current the data is, for the panel row. `field` names a
+ * per-feature timestamp (the newest is the data's "as of"), `cadence` how
+ * often the provider publishes, `staleAfterHours` when the row reads STALE,
+ * and `latestOnly` keeps only the features stamped with the newest time (a
+ * feed that serves the last 24 hourly readings of every monitor).
+ */
+function checkFreshness(entry, errors) {
+  const { freshness, kind } = entry;
+  if (!isObject(freshness)) {
+    errors.push('freshness must be an object');
+    return;
+  }
+  for (const key of Object.keys(freshness))
+    if (!['field', 'cadence', 'staleAfterHours', 'latestOnly'].includes(key))
+      errors.push(`freshness.${key} is not a known field`);
+  if (!FRESHNESS_CADENCES.includes(freshness.cadence))
+    errors.push(
+      `freshness.cadence must be one of ${FRESHNESS_CADENCES.join(', ')}`,
+    );
+  if (freshness.field !== undefined) {
+    if (!FIELD_PATTERN.test(freshness.field))
+      errors.push('freshness.field must be a property name');
+    if (kind !== 'dataset')
+      errors.push('freshness.field applies to datasets only');
+  }
+  if (
+    freshness.staleAfterHours !== undefined &&
+    !(
+      Number.isFinite(freshness.staleAfterHours) &&
+      freshness.staleAfterHours >= MIN_STALE_AFTER_HOURS &&
+      freshness.staleAfterHours <= MAX_STALE_AFTER_HOURS
+    )
+  )
+    errors.push(
+      `freshness.staleAfterHours must be ${MIN_STALE_AFTER_HOURS}–${MAX_STALE_AFTER_HOURS}`,
+    );
+  if (freshness.staleAfterHours !== undefined && !freshness.field)
+    errors.push('freshness.staleAfterHours needs freshness.field');
+  if (
+    freshness.latestOnly !== undefined &&
+    (typeof freshness.latestOnly !== 'boolean' || !freshness.field)
+  )
+    errors.push('freshness.latestOnly is a boolean and needs freshness.field');
+  if (kind === 'pack') errors.push('freshness applies to datasets and tiles');
+}
+
 function checkDisplay(entry, errors) {
   const { display, kind } = entry;
   if (display === undefined) return;
@@ -523,8 +609,9 @@ function checkDisplay(entry, errors) {
     const valid =
       isObject(colorBy) &&
       Object.keys(colorBy).every((key) =>
-        ['field', 'colors', 'labels'].includes(key),
+        ['field', 'colors', 'labels', 'breaks'].includes(key),
       ) &&
+      (colorBy.breaks === undefined || validBreaks(colorBy)) &&
       (colorBy.labels === undefined ||
         (isObject(colorBy.labels) &&
           Object.entries(colorBy.labels).every(
@@ -536,11 +623,11 @@ function checkDisplay(entry, errors) {
       colors.length <= 32 &&
       colors.every(
         ([value, color]) =>
-          value.length > 0 && value.length <= 24 && COLOR_PATTERN.test(color),
+          value.length > 0 && value.length <= 48 && COLOR_PATTERN.test(color),
       );
     if (!valid)
       errors.push(
-        'display.colorBy needs a field and up to 32 value → #rrggbb colours',
+        'display.colorBy needs a field and up to 32 value → #rrggbb colours (with breaks, one key per break)',
       );
     // A legend groups values by label; it must stay readable.
     const groups = new Set(
@@ -704,6 +791,7 @@ export function validateLibraryManifest(raw) {
   if (LIBRARY_KINDS.includes(raw.kind)) checkSource(raw, errors);
   checkDisplay(raw, errors);
   if (raw.imagery !== undefined) checkImagery(raw, errors);
+  if (raw.freshness !== undefined) checkFreshness(raw, errors);
   if (raw.kind === 'pack') {
     const pack = raw.pack;
     if (
@@ -768,6 +856,7 @@ function freezeEntry(raw) {
   entry.display ??= {};
   entry.licence.operatorOptIn ??= false;
   entry.regionsServed ??= null;
+  entry.freshness ??= null;
   entry.icon ??= entry.kind === 'tiles' ? '▦' : '◆';
   return deepFreeze(entry);
 }

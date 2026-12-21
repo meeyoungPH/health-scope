@@ -91,5 +91,16 @@
   ["kartverket-topo", "2h"],
   ["kartverket-toporaster", "2i"],
   ["mapterhorn-terrain", "2j"],
-  ["amsterdam-traffic-cameras", "2k"]
+  ["amsterdam-traffic-cameras", "2k"],
+  ["hrsa-cms-hospitals", "2l"],
+  ["hrsa-cms-nursing-homes", "2m"],
+  ["cdc-svi-2022-county", "2n"],
+  ["hhs-empower-county", "2o"],
+  ["epa-airnow-aqi", "2p"],
+  ["nws-river-flood-gauges", "2q"],
+  ["nws-heatrisk-today", "2r"],
+  ["fema-open-shelters", "2s"],
+  ["fema-dialysis-centers", "2t"],
+  ["wfigs-incident-locations", "2u"],
+  ["epa-radnet-monitors", "2v"]
 ]

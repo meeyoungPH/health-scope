@@ -1,0 +1,59 @@
+{
+  "id": "nws-heatrisk-today",
+  "kind": "tiles",
+  "family": "weather",
+  "title": "HeatRisk today (NWS, experimental)",
+  "provider": "NWS",
+  "description": "NWS HeatRisk for day 1: the risk of heat-related health impacts over 24 hours, 0 (little or none) to 4 (extreme), using CDC heat-health data. Contiguous US.",
+  "icon": "☀",
+  "maintainer": "github:parkmee",
+  "coverage": {
+    "countries": ["US"],
+    "bbox": [-128.7, 21.7, -63.3, 51.7]
+  },
+  "source": {
+    "format": "bbox",
+    "url": "https://mapservices.weather.noaa.gov/experimental/rest/services/NWS_HeatRisk/ImageServer/exportImage?bbox={bbox-epsg-3857}&bboxSR=3857&imageSR=3857&size=256,256&format=png32&transparent=true&f=image&mosaicRule=%7B%22mosaicMethod%22%3A%22esriMosaicNone%22%2C%22where%22%3A%22name%3D%27HeatRisk_1_Mercator%27%22%7D&renderingRule=%7B%22rasterFunction%22%3A%22heatrisk.rft%22%7D",
+    "fetch": "browser-direct",
+    "cacheSeconds": 3600,
+    "maxZoom": 10
+  },
+  "display": {
+    "opacity": 0.55,
+    "legend": [
+      {
+        "label": "Little to no risk",
+        "color": "#e8f9e7"
+      },
+      {
+        "label": "Minor risk",
+        "color": "#f4f257"
+      },
+      {
+        "label": "Moderate risk",
+        "color": "#f69632"
+      },
+      {
+        "label": "Major risk",
+        "color": "#e22f33"
+      },
+      {
+        "label": "Extreme risk",
+        "color": "#7a0e7f"
+      }
+    ]
+  },
+  "freshness": {
+    "cadence": "daily"
+  },
+  "licence": {
+    "name": "NWS data: U.S. public domain",
+    "url": "https://www.weather.gov/disclaimer"
+  },
+  "attribution": {
+    "text": "NOAA National Weather Service HeatRisk",
+    "url": "https://www.wpc.ncep.noaa.gov/heatrisk/"
+  },
+  "status": "community",
+  "reviewed": "2026-12-21"
+}

@@ -43,6 +43,9 @@
       }
     }
   },
+  "freshness": {
+    "cadence": "live"
+  },
   "licence": {
     "name": "GDACS terms of use (free, attribution required)",
     "url": "https://www.gdacs.org/About/termofuse.aspx"
