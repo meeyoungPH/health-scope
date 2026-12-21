@@ -4858,5 +4858,22 @@
   "1–3 days": "1–3 أيام",
   "Older or unknown": "أقدم أو غير معروف",
   "Colour shows the age of each area.": "يبيّن اللون عمر كل منطقة.",
-  "Age counts from WFIGS mapping time, else the record's last edit. Perimeters simplified to ~100 m.": "يُحسب العمر من وقت رسم WFIGS للحدود، وإلا فمن آخر تعديل للسجل. الحدود مبسّطة إلى نحو 100 م."
+  "Age counts from WFIGS mapping time, else the record's last edit. Perimeters simplified to ~100 m.": "يُحسب العمر من وقت رسم WFIGS للحدود، وإلا فمن آخر تعديل للسجل. الحدود مبسّطة إلى نحو 100 م.",
+  "updates live": "يُحدَّث مباشرة",
+  "updates hourly": "يُحدَّث كل ساعة",
+  "updates daily": "يُحدَّث يوميًا",
+  "updates weekly": "يُحدَّث أسبوعيًا",
+  "updates monthly": "يُحدَّث شهريًا",
+  "updates yearly": "يُحدَّث سنويًا",
+  "reference data": "بيانات مرجعية",
+  "data {ago}": "البيانات {ago}",
+  "{count}d ago": "منذ {count} ي",
+  "Health": "الصحة",
+  "Live (minutes)": "مباشر (دقائق)",
+  "Hourly": "كل ساعة",
+  "Daily": "يومي",
+  "Weekly": "أسبوعي",
+  "Monthly": "شهري",
+  "Yearly": "سنوي",
+  "Reference (rarely)": "مرجعي (نادرًا)"
 }

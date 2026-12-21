@@ -1,0 +1,52 @@
+{
+  "id": "fema-open-shelters",
+  "kind": "dataset",
+  "family": "health",
+  "title": "Open emergency shelters (FEMA & Red Cross NSS)",
+  "provider": "FEMA NSS",
+  "description": "Shelters currently open in the National Shelter System, with population and capacity. Empty when no shelters are open.",
+  "icon": "⛺",
+  "maintainer": "github:parkmee",
+  "coverage": {
+    "countries": ["US"],
+    "bbox": [-180, 13, -64, 72]
+  },
+  "source": {
+    "format": "arcgis",
+    "url": "https://gis.fema.gov/arcgis/rest/services/NSS/FEMA_NSS/FeatureServer/0",
+    "query": {
+      "where": "1=1",
+      "outFields": "shelter_name,city,state,org_organization_name,total_population,medical_needs_population,evacuation_capacity,post_impact_capacity,wheelchair_accessible,generator_onsite,pet_accommodations_desc,shelter_open_date"
+    },
+    "fetch": "browser-direct",
+    "cacheSeconds": 600,
+    "maxFeatures": 5000,
+    "maxPages": 3
+  },
+  "display": {
+    "color": "#3ddc97",
+    "label": "shelter_name",
+    "fields": [
+      "total_population",
+      "evacuation_capacity",
+      "medical_needs_population"
+    ],
+    "rank": {
+      "field": "total_population",
+      "order": "desc"
+    }
+  },
+  "freshness": {
+    "cadence": "live"
+  },
+  "licence": {
+    "name": "FEMA data: U.S. government public data",
+    "url": "https://www.fema.gov/about/openfema/terms-conditions"
+  },
+  "attribution": {
+    "text": "FEMA / American Red Cross National Shelter System",
+    "url": "https://gis.fema.gov/"
+  },
+  "status": "community",
+  "reviewed": "2026-12-21"
+}

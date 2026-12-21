@@ -4434,5 +4434,22 @@
   "1–3 days": "1–3 Tage",
   "Older or unknown": "Älter oder unbekannt",
   "Colour shows the age of each area.": "Die Farbe zeigt das Alter jeder Fläche.",
-  "Age counts from WFIGS mapping time, else the record's last edit. Perimeters simplified to ~100 m.": "Alter ab der Kartierung durch WFIGS, sonst ab der letzten Änderung des Datensatzes. Brandgrenzen auf ca. 100 m vereinfacht."
+  "Age counts from WFIGS mapping time, else the record's last edit. Perimeters simplified to ~100 m.": "Alter ab der Kartierung durch WFIGS, sonst ab der letzten Änderung des Datensatzes. Brandgrenzen auf ca. 100 m vereinfacht.",
+  "updates live": "live aktualisiert",
+  "updates hourly": "stündlich aktualisiert",
+  "updates daily": "täglich aktualisiert",
+  "updates weekly": "wöchentlich aktualisiert",
+  "updates monthly": "monatlich aktualisiert",
+  "updates yearly": "jährlich aktualisiert",
+  "reference data": "Referenzdaten",
+  "data {ago}": "Daten {ago}",
+  "{count}d ago": "vor {count} T",
+  "Health": "Gesundheit",
+  "Live (minutes)": "Live (Minuten)",
+  "Hourly": "Stündlich",
+  "Daily": "Täglich",
+  "Weekly": "Wöchentlich",
+  "Monthly": "Monatlich",
+  "Yearly": "Jährlich",
+  "Reference (rarely)": "Referenz (selten)"
 }

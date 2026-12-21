@@ -43,6 +43,10 @@
       }
     }
   },
+  "freshness": {
+    "field": "sent",
+    "cadence": "live"
+  },
   "licence": {
     "name": "NWS data: U.S. public domain",
     "url": "https://www.weather.gov/disclaimer"

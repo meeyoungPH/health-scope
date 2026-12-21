@@ -1,0 +1,50 @@
+{
+  "id": "wfigs-incident-locations",
+  "kind": "dataset",
+  "family": "events",
+  "title": "Active wildfire incidents (NIFC WFIGS)",
+  "provider": "NIFC WFIGS",
+  "description": "Current interagency wildfire incident points with name, size, containment and personnel, from IRWIN. Pairs with the Fire Perimeters layer.",
+  "icon": "♨",
+  "maintainer": "github:parkmee",
+  "coverage": {
+    "countries": ["US"],
+    "bbox": [-180, 13, -64, 72]
+  },
+  "source": {
+    "format": "arcgis",
+    "url": "https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/WFIGS_Incident_Locations_Current/FeatureServer/0",
+    "query": {
+      "where": "IncidentTypeCategory = 'WF'",
+      "outFields": "IncidentName,IncidentSize,PercentContained,TotalIncidentPersonnel,POOState,FireDiscoveryDateTime,ModifiedOnDateTime_dt"
+    },
+    "fetch": "browser-direct",
+    "cacheSeconds": 900,
+    "maxFeatures": 5000,
+    "maxPages": 3
+  },
+  "display": {
+    "color": "#ff7b3d",
+    "label": "IncidentName",
+    "fields": ["IncidentSize", "PercentContained"],
+    "rank": {
+      "field": "IncidentSize",
+      "order": "desc"
+    }
+  },
+  "freshness": {
+    "field": "ModifiedOnDateTime_dt",
+    "cadence": "live",
+    "staleAfterHours": 24
+  },
+  "licence": {
+    "name": "NIFC open data: U.S. public domain",
+    "url": "https://data-nifc.opendata.arcgis.com/"
+  },
+  "attribution": {
+    "text": "National Interagency Fire Center (WFIGS / IRWIN)",
+    "url": "https://data-nifc.opendata.arcgis.com/"
+  },
+  "status": "community",
+  "reviewed": "2026-12-21"
+}

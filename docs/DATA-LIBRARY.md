@@ -95,7 +95,7 @@ Unknown fields are errors, so a typo cannot silently drop a cap or a licence.
 
 | Field | Required | Notes |
 | --- | --- | --- |
-| `id`, `kind`, `family`, `title` (≤ 60), `provider` (≤ 32), `description` (≤ 240), `maintainer`, `status` | yes | `family` is one of movement, cameras, infrastructure, events, weather, environment, imagery. `provider` is the short name the panel row shows. |
+| `id`, `kind`, `family`, `title` (≤ 60), `provider` (≤ 32), `description` (≤ 240), `maintainer`, `status` | yes | `family` is one of movement, cameras, infrastructure, events, weather, environment, imagery, demographics, health. `provider` is the short name the panel row shows. |
 | `coverage` | yes | `global: true`, ISO 3166-1 alpha-2 `countries`, and/or a `bbox` `[west, south, east, north]`. |
 | `source.url` | yes | https, a real hostname, no credentials or fragment. |
 | `source.format` | yes | Datasets: `geojson`, `geojsonl`, `csv`, `json`, `arcgis`, `geoparquet`. Tiles: `xyz` (`{z}`, `{x}` and `{y}` or `{reverseY}`) or `bbox` (one `{bbox-epsg-3857}`, filled with the tile's Web Mercator bounds in metres, as MapLibre does). Packs: `host`. |
@@ -117,6 +117,8 @@ Unknown fields are errors, so a typo cannot silently drop a cap or a licence.
 | `display.color`, `display.label`, `display.fields` (≤ 4, two shown) | no | Datasets only, except `opacity`. |
 | `display.rank` | no | `{ "field": "…", "order": "desc" \| "asc" }`. Keeps the most important features when capped and lets the map prefer them at global zoom. Numbers or ISO dates. Without it, a zoomed-out view shows whichever features come first. |
 | `display.colorBy` | no | View-bounded datasets: `{ "field": "…", "colors": { "<value>": "#rrggbb" }, "labels": { "<value>": "…" } }`, up to 12 values. Colours each feature by value; the row legend lists each label with the count in view. |
+| `display.colorBy.breaks` | no | Numeric classes instead of exact values: ascending lower bounds such as `[0, 51, 101, 151, 201, 301]` (AQI). A feature takes the largest break at or below its value; each `colors` key is a break spelled as the number (`"51"`). Values below the first break, or not numbers, draw in the entry's colour as Other. |
+| `freshness` | no | How current the data is, shown on the DATA LAYERS row and the Browse card. `cadence` (required): `live`, `hourly`, `daily`, `weekly`, `monthly`, `yearly` or `static`, how often the provider publishes. Datasets may add `field`, a per-feature timestamp (ArcGIS epoch ms, epoch seconds or an ISO string; a string without a zone is read as UTC): the row then reads "data 40m ago", the provider's time, not the fetch time. `staleAfterHours` (0.25–8760, needs `field`) turns the row STALE when the newest feature is older. `latestOnly: true` (needs `field`) keeps only the features at the newest time, for feeds that serve every station's last day of readings. |
 | `display.legend` | no | `[{ "label": "…", "color": "#rrggbb" }]`, up to 12: a static legend, such as a tile layer's colour scale. Take the colours from the provider's own legend or colour map. |
 | `display.outline` | no | Tiles: `countries` outlines every part of each covered country, `coverage` only the parts inside `coverage.bbox`, `bbox` the bbox rectangle itself (a state, county or city inside a country). Use it for aerial imagery so its edge shows. |
 | `display.aerial` | no | Tiles: `true` for aerial or satellite photography. It drapes above every other imagery layer, including core overlays, and stays there when another layer is switched on. Pair it with `source.bounded`. |

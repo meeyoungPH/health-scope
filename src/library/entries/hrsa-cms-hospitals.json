@@ -1,0 +1,69 @@
+{
+  "id": "hrsa-cms-hospitals",
+  "kind": "dataset",
+  "family": "health",
+  "title": "US hospitals, Medicare-certified (CMS via HRSA)",
+  "provider": "HRSA",
+  "description": "Medicare-certified hospitals from the CMS Provider of Services file, with type and bed counts, served by HRSA's Data Warehouse.",
+  "icon": "✚",
+  "maintainer": "github:parkmee",
+  "coverage": {
+    "countries": ["US"],
+    "bbox": [-180, 13, -64, 72]
+  },
+  "source": {
+    "format": "arcgis",
+    "url": "https://gisportal.hrsa.gov/server/rest/services/HealthCareFacilities/HealthCareFacilities/MapServer/1",
+    "query": {
+      "where": "1=1",
+      "outFields": "FACILITY_NM,CMS_PROVIDER_CITY,CMS_PROVIDER_STATE_ABBR,CMS_PROVIDER_CAT_SUB_TYP_DESC,TOT_BED_CT,CERTIFIED_BED_CT,PHONE_NUM"
+    },
+    "fetch": "browser-direct",
+    "cacheSeconds": 86400,
+    "maxFeatures": 8000,
+    "maxPages": 5
+  },
+  "display": {
+    "color": "#e8eef5",
+    "label": "FACILITY_NM",
+    "fields": ["CMS_PROVIDER_CAT_SUB_TYP_DESC", "TOT_BED_CT"],
+    "rank": {
+      "field": "TOT_BED_CT",
+      "order": "desc"
+    },
+    "colorBy": {
+      "field": "CMS_PROVIDER_CAT_SUB_TYP_DESC",
+      "colors": {
+        "Short Term": "#4fa3ff",
+        "Critical Access Hospitals": "#ffc23d",
+        "Childrens": "#ff7eb6",
+        "Psychiatric": "#b38cff",
+        "Long Term": "#5fd3a5",
+        "Rehabilitation": "#5fd3a5",
+        "Rural Emergency Hospital": "#ff6b4a"
+      },
+      "labels": {
+        "Short Term": "Acute care",
+        "Critical Access Hospitals": "Critical access",
+        "Childrens": "Children's",
+        "Psychiatric": "Psychiatric",
+        "Long Term": "Long-term / rehab",
+        "Rehabilitation": "Long-term / rehab",
+        "Rural Emergency Hospital": "Rural emergency"
+      }
+    }
+  },
+  "freshness": {
+    "cadence": "monthly"
+  },
+  "licence": {
+    "name": "HRSA Data Warehouse: U.S. government public data",
+    "url": "https://data.hrsa.gov/about"
+  },
+  "attribution": {
+    "text": "HRSA Data Warehouse (CMS Provider of Services)",
+    "url": "https://data.hrsa.gov/"
+  },
+  "status": "community",
+  "reviewed": "2026-12-21"
+}

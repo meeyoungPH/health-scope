@@ -1,0 +1,61 @@
+{
+  "id": "nws-river-flood-gauges",
+  "kind": "dataset",
+  "family": "weather",
+  "title": "US river gauges at or above action stage (NWS)",
+  "provider": "NWS NWPS",
+  "description": "National Water Prediction Service gauges currently at action stage or minor, moderate or major flooding, with the latest observed stage.",
+  "icon": "≈",
+  "maintainer": "github:parkmee",
+  "coverage": {
+    "countries": ["US"],
+    "bbox": [-180, 13, -64, 72]
+  },
+  "source": {
+    "format": "arcgis",
+    "url": "https://mapservices.weather.noaa.gov/eventdriven/rest/services/water/riv_gauges/MapServer/0",
+    "query": {
+      "where": "status IN ('action','minor','moderate','major')",
+      "outFields": "location,waterbody,state,status,observed,units,obstime,url"
+    },
+    "fetch": "browser-direct",
+    "cacheSeconds": 900,
+    "maxFeatures": 5000,
+    "maxPages": 3
+  },
+  "display": {
+    "color": "#a0aec0",
+    "label": "location",
+    "fields": ["status", "observed"],
+    "colorBy": {
+      "field": "status",
+      "colors": {
+        "action": "#ffff00",
+        "minor": "#ff9900",
+        "moderate": "#ff0000",
+        "major": "#cc33ff"
+      },
+      "labels": {
+        "action": "Action stage",
+        "minor": "Minor flooding",
+        "moderate": "Moderate flooding",
+        "major": "Major flooding"
+      }
+    }
+  },
+  "freshness": {
+    "field": "obstime",
+    "cadence": "live",
+    "staleAfterHours": 6
+  },
+  "licence": {
+    "name": "NWS data: U.S. public domain",
+    "url": "https://www.weather.gov/disclaimer"
+  },
+  "attribution": {
+    "text": "NOAA National Water Prediction Service",
+    "url": "https://water.noaa.gov/"
+  },
+  "status": "community",
+  "reviewed": "2026-12-21"
+}

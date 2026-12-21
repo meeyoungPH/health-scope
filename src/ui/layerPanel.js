@@ -37,6 +37,17 @@ const FEED_STATE_LABEL_KEYS = Object.freeze({
   unavailable: msg('UNAVAILABLE'),
 });
 
+/** How often a provider publishes, as a row says it (manifest freshness). */
+const CADENCE_LABEL_KEYS = Object.freeze({
+  live: msg('updates live'),
+  hourly: msg('updates hourly'),
+  daily: msg('updates daily'),
+  weekly: msg('updates weekly'),
+  monthly: msg('updates monthly'),
+  yearly: msg('updates yearly'),
+  static: msg('reference data'),
+});
+
 function lifecycleStateLabel(lifecycleState) {
   return t(lifecycleState === 'enabling' ? msg('ENABLING') : msg('DISABLING'));
 }
@@ -806,9 +817,13 @@ export class LayerPanel {
       // A layer drawing cached upstream data (Traffic's proxy tiles) dates the
       // row by the oldest of it, not by the load that re-served it.
       const dataAgo =
-        Number(stats.oldestTileAt) > 0
-          ? this._timeAgo(stats.oldestTileAt, stats.atMs)
-          : ago;
+        Number(stats.dataAsOf) > 0
+          ? t('data {ago}', {
+              ago: this._timeAgo(stats.dataAsOf, stats.atMs),
+            })
+          : Number(stats.oldestTileAt) > 0
+            ? this._timeAgo(stats.oldestTileAt, stats.atMs)
+            : ago;
       if (typeof stats.retryInSec === 'number' && stats.retryInSec > 0) {
         return t('{state} · {source} · {ago} · retrying in {seconds}s', {
           state: stateLabel,
@@ -829,7 +844,23 @@ export class LayerPanel {
         loadingLabel: translateStatusLine(stats.loadingLabel.trim()),
       });
     }
-    return t('{source} · {ago}', { source, ago });
+    return this._withFreshness(t('{source} · {ago}', { source, ago }), stats);
+  }
+
+  /**
+   * Add what a provider's own clock says to a nominal row: when its newest
+   * data was measured (not when the app fetched it) and how often it
+   * publishes, so weekly surveillance never reads as live.
+   */
+  _withFreshness(line, stats) {
+    const parts = [line];
+    if (Number(stats.dataAsOf) > 0)
+      parts.push(
+        t('data {ago}', { ago: this._timeAgo(stats.dataAsOf, stats.atMs) }),
+      );
+    const cadence = CADENCE_LABEL_KEYS[stats.cadence];
+    if (cadence) parts.push(t(cadence));
+    return parts.join(' · ');
   }
 
   /** How long before `nowMs` (the layer's world time, else the wall clock). */
@@ -840,6 +871,8 @@ export class LayerPanel {
     if (diff < 5) return t('just now');
     if (diff < 60) return t('{count}s ago', { count: diff });
     if (diff < 3600) return t('{count}m ago', { count: Math.floor(diff / 60) });
-    return t('{count}h ago', { count: Math.floor(diff / 3600) });
+    if (diff < 172800)
+      return t('{count}h ago', { count: Math.floor(diff / 3600) });
+    return t('{count}d ago', { count: Math.floor(diff / 86400) });
   }
 }

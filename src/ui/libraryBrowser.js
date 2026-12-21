@@ -31,6 +31,18 @@ const FAMILY_LABELS = Object.freeze({
   environment: msg('Environment'),
   imagery: msg('Imagery'),
   demographics: msg('Demographics'),
+  health: msg('Health'),
+});
+
+/** How often a provider publishes, for an entry's card (manifest freshness). */
+const CADENCE_LABELS = Object.freeze({
+  live: msg('Live (minutes)'),
+  hourly: msg('Hourly'),
+  daily: msg('Daily'),
+  weekly: msg('Weekly'),
+  monthly: msg('Monthly'),
+  yearly: msg('Yearly'),
+  static: msg('Reference (rarely)'),
 });
 
 const KIND_LABELS = Object.freeze({
@@ -182,7 +194,10 @@ const IMAGERY_TYPE_LABELS = Object.freeze({
  */
 export function imagerySpecs(entry) {
   const imagery = entry?.imagery;
-  if (!imagery) return [];
+  const cadence = entry?.freshness && CADENCE_LABELS[entry.freshness.cadence];
+  // A data entry's card says how often its provider publishes.
+  if (!imagery)
+    return cadence ? [{ label: t('Updates'), value: t(cadence) }] : [];
   const type =
     imagery.type === 'ortho' && imagery.trueOrtho
       ? t('True orthophoto')
