@@ -67,6 +67,30 @@ export function featureExtent(features) {
   return { west, south, east, north };
 }
 
+/**
+ * The box "Zoom to layer" frames: the features inside the manifest's
+ * `coverage.bbox` when it declares one, so a few far-off members (Guam in a
+ * US set) do not centre the view on open ocean. All features otherwise.
+ * @param {object} entry
+ * @param {Array<{ geometry?: { coordinates?: unknown } }>} features
+ */
+export function datasetExtent(entry, features) {
+  const bbox = entry?.coverage?.bbox;
+  if (!Array.isArray(bbox) || bbox.length !== 4) return featureExtent(features);
+  const [west, south, east, north] = bbox;
+  const inside = features.filter((feature) => {
+    const box = featureExtent([feature]);
+    return (
+      box &&
+      box.west >= west &&
+      box.south >= south &&
+      box.east <= east &&
+      box.north <= north
+    );
+  });
+  return featureExtent(inside.length ? inside : features);
+}
+
 /** A manifest's declared coverage as an extent (the world when global). */
 export function coverageExtent(entry) {
   const bbox = entry?.coverage?.bbox;

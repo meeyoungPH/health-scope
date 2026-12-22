@@ -32,7 +32,7 @@ import { newestFeatureTime } from './formats.js';
 import { NO_IMAGERY_HOST, resolveImageryHost } from '../maps/imageryHost.js';
 import { msg, t } from '../i18n/index.js';
 import { libraryLayerId } from './manifest.js';
-import { coverageExtent, featureExtent } from './extent.js';
+import { coverageExtent, datasetExtent } from './extent.js';
 import { RELIEF_CLASSES, metresPerPixel, terrariumToRelief } from './relief.js';
 
 const DEFAULT_DATASET_COLOR = '#8ad4ff';
@@ -212,7 +212,7 @@ export function createLibraryDatasetLayer(
     loadedAt = requestedAt;
     truncated = result.truncated;
     loaded = result.features.length;
-    extent = featureExtent(result.features);
+    extent = datasetExtent(entry, result.features);
     if (entry.freshness?.field)
       dataAsOf = newestFeatureTime(result.features, entry.freshness.field);
     if (colorBy) legendCounts = countColorKeys(result.features);

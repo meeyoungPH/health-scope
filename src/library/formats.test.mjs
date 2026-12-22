@@ -301,3 +301,27 @@ test('a colorBy field, nested or not, becomes the flat colour key', () => {
   );
   assert.equal(properties.__gevColorKey, 'Wildfires');
 });
+
+test('a manifest rank orders named classes and leaves unlisted values last', () => {
+  const at = (id, size) => ({
+    type: 'Feature',
+    geometry: { type: 'Point', coordinates: [0, 0] },
+    properties: { id, size },
+  });
+  const { features } = boundLibraryFeatures(
+    [at(1, 'Minor'), at(2, null), at(3, 'Major'), at(4, 'Major')],
+    {
+      maxFeatures: 4,
+      display: { rank: { field: 'size', values: ['Major', 'Minor'] } },
+    },
+  );
+  assert.deepEqual(
+    features.map(({ properties }) => [properties.id, properties.__gevRank]),
+    [
+      [3, 600],
+      [4, 300],
+      [1, 0],
+      [2, 0],
+    ],
+  );
+});

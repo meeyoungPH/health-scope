@@ -1,0 +1,45 @@
+{
+  "id": "usgs-fire-ems-stations",
+  "kind": "dataset",
+  "family": "infrastructure",
+  "title": "US fire and EMS stations (USGS)",
+  "provider": "USGS",
+  "description": "About 52,000 fire and EMS stations from The National Map. Loads the stations in view below 50 km. Many records are several years old, so confirm a station before relying on it.",
+  "icon": "⛑",
+  "maintainer": "github:parkmee",
+  "coverage": {
+    "countries": ["US"],
+    "bbox": [-180, 13, -64, 72]
+  },
+  "source": {
+    "format": "arcgis",
+    "url": "https://carto.nationalmap.gov/arcgis/rest/services/structures/MapServer/51",
+    "query": {
+      "outFields": "NAME,ADDRESS,CITY,STATE"
+    },
+    "fetch": "browser-direct",
+    "view": {
+      "maxAltitudeM": 50000,
+      "sample": [-84.5, 33.65, -84.3, 33.85]
+    },
+    "cacheSeconds": 86400,
+    "maxBytes": 8388608,
+    "maxFeatures": 2000,
+    "maxPages": 1
+  },
+  "display": {
+    "color": "#ff6b4a",
+    "label": "name",
+    "fields": ["address", "city"]
+  },
+  "licence": {
+    "name": "USGS The National Map: U.S. public domain",
+    "url": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits"
+  },
+  "attribution": {
+    "text": "USGS The National Map — National Structures Dataset",
+    "url": "https://www.usgs.gov/programs/national-geospatial-program/national-map"
+  },
+  "status": "community",
+  "reviewed": "2026-12-22"
+}

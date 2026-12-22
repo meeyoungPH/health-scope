@@ -186,8 +186,13 @@ export function latestFeaturesOnly(features, field) {
 /** Highest importance a manifest rank can add (below the named/unnamed gap). */
 export const LIBRARY_RANK_MAX = 600;
 
-function rankValue(properties, field) {
+function rankValue(properties, { field, values }) {
   const raw = readPath(properties, field);
+  // Named classes, most important first ("Major" before "Minor").
+  if (values) {
+    const index = values.indexOf(raw);
+    return index < 0 ? null : -index;
+  }
   if (typeof raw === 'number') return Number.isFinite(raw) ? raw : null;
   if (typeof raw !== 'string' || !raw.trim()) return null;
   const number = Number(raw);
@@ -201,7 +206,7 @@ function rankValue(properties, field) {
  * so a capped dataset keeps its top features and the map's level of detail
  * can prefer them. Features without a value keep their order, last.
  * @param {object[]} features
- * @param {{ field: string, order?: 'desc'|'asc' }} rank
+ * @param {{ field: string, order?: 'desc'|'asc', values?: string[] }} rank
  * @returns {Array<{ feature: object, value: number|null }>}
  */
 function rankCandidates(features, rank) {
@@ -210,7 +215,7 @@ function rankCandidates(features, rank) {
     .map((feature, index) => ({
       feature,
       index,
-      value: rankValue(feature?.properties, rank.field),
+      value: rankValue(feature?.properties, rank),
     }))
     .sort((a, b) => {
       if (a.value === null || b.value === null)

@@ -13,6 +13,9 @@ export const PILOT_LIBRARY_ENTRIES = Object.freeze([
   'fema-dialysis-centers',
   'cdc-svi-2022-county',
   'hhs-empower-county',
+  'epa-wastewater-plants',
+  'faa-airports-heliports',
+  'usgs-fire-ems-stations',
 ]);
 
 export const PILOT_LAYER_GROUPS = [
@@ -82,6 +85,9 @@ export const PILOT_LAYER_GROUPS = [
   {
     label: 'Infrastructure',
     ids: [
+      'lib-epa-wastewater-plants',
+      'lib-faa-airports-heliports',
+      'lib-usgs-fire-ems-stations',
       'traffic',
       'fra-rail-lines',
       'fra-rail-yards',
@@ -161,6 +167,12 @@ const neutralGlyphs = new Map([
   ['lib-hrsa-cms-hospitals', CARE],
   ['lib-hrsa-cms-nursing-homes', CARE],
   ['lib-fema-dialysis-centers', CARE],
+  [
+    'lib-epa-wastewater-plants',
+    'M12 4c4 5 6 7 6 10a6 6 0 0 1-12 0c0-3 2-5 6-10Z',
+  ],
+  ['lib-faa-airports-heliports', 'M12 3v18M3 13l9-5 9 5M8 20l4-3 4 3'],
+  ['lib-usgs-fire-ems-stations', 'M12 4v16M5 8l14 8M19 8 5 16'],
   ['cctv', 'M4 7h12v10H4zM16 11l4-3v8l-4-3'],
   ['alpr-cameras', 'M4 7h12v10H4zM16 11l4-3v8l-4-3'],
   ['street-level', 'M4 7h12v10H4zM16 11l4-3v8l-4-3'],
