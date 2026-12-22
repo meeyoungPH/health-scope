@@ -27,6 +27,13 @@
     "color": "#c9a0ff",
     "label": "FACILITY_NM",
     "fields": ["TOT_BED_CT", "CMS_PROVIDER_CITY"],
+    "fieldLabels": {
+      "CMS_PROVIDER_CITY": "City",
+      "CMS_PROVIDER_STATE_ABBR": "State",
+      "TOT_BED_CT": "Total beds",
+      "CERTIFIED_BED_CT": "Certified beds",
+      "PHONE_NUM": "Phone"
+    },
     "rank": {
       "field": "TOT_BED_CT",
       "order": "desc"

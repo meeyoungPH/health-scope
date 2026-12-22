@@ -869,6 +869,23 @@ export async function findAdminCandidates(query) {
 }
 
 /**
+ * Every US county an ask's words name, largest first, for a caller that asks
+ * the user which one ("Harris County" is in Texas and Georgia). Empty when
+ * the words do not say county, parish or another county-equivalent.
+ *
+ * @param {string} query
+ * @returns {Promise<AdminArea[]>}
+ */
+export async function findCountyCandidates(query) {
+  const parsed = parseAdminQuery(query);
+  if (!parsed?.name || parsed.kind !== 'county') return [];
+  const candidates = await countyCandidates(parsed);
+  return rank(candidates, null).map((scored) =>
+    toResult(scored, candidates.length),
+  );
+}
+
+/**
  * Geocoder-confirmed lookup: the geocoder typed a country, state or
  * county, so the unit must carry one of `names` AND contain the geocoded
  * point. Ambiguity marks do not apply — the geocoder already chose.

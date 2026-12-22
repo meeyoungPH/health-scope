@@ -27,6 +27,14 @@
     "color": "#ff7b3d",
     "label": "IncidentName",
     "fields": ["IncidentSize", "PercentContained"],
+    "fieldLabels": {
+      "IncidentSize": "Size (acres)",
+      "PercentContained": "Contained (%)",
+      "TotalIncidentPersonnel": "Personnel",
+      "POOState": "State",
+      "FireDiscoveryDateTime": "Discovered",
+      "ModifiedOnDateTime_dt": "Last updated"
+    },
     "rank": {
       "field": "IncidentSize",
       "order": "desc"

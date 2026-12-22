@@ -1,5 +1,6 @@
 import { createStandalonePlaceSearch } from './standalone/placeSearch.js';
 import { createHealthScopePlaceSearch } from './healthscope/placeSearch.js';
+import { searchedAreaState } from './healthscope/searchedAreaState.js';
 // Camera-framing mode contract for fly_to_location (field test 8 + rootcause doc §3):
 // parks/lakes/campuses and streets are NOT precise POIs — flying to "Zilker Park" at
 // building range (250 m) lands on a random rooftop. Pure mapping tests, no network.
@@ -99,7 +100,7 @@ test('HealthScope resolves and frames Tucker and Los Angeles using bundled city 
   ];
   for (const [query, label, lat, lon] of expected) {
     const viewer = stubViewer();
-    const suggestion = await placeSearch.suggestLocalPlace(query);
+    const [suggestion] = await placeSearch.suggestLocalPlace(query);
     assert.equal(suggestion.searchQuery, query);
     assert.equal(suggestion.source, 'us-census');
     const result = await searchAndFlyTo(viewer, query, { placeSearch });
@@ -111,6 +112,61 @@ test('HealthScope resolves and frames Tucker and Los Angeles using bundled city 
     assert.ok(west < lon && lon < east);
     assert.ok(north - south < 1.5 && east - west < 1.5);
   }
+});
+
+test('HealthScope offers counties and states before anything else, and frames the whole area', async () => {
+  const placeSearch = createHealthScopePlaceSearch({
+    fetchImpl: async () => { assert.fail('bundled areas need no online provider'); },
+  });
+  const cases = [
+    ['Fulton County, Georgia', 'Fulton County, Georgia, United States', 33.79, -84.47],
+    ['Orleans Parish', 'Orleans Parish, Louisiana, United States', 30.07, -89.93],
+    ['Harris County', 'Harris County, Texas, United States', 29.86, -95.39],
+    ['Texas', 'Texas, United States', 31.5, -99.3],
+    ['Georgia', 'Georgia, United States', 32.7, -83.4],
+    ['Alaska', 'Alaska, United States', 65, -153],
+    ['Washington, DC', 'District of Columbia, United States', 38.9, -77.01],
+    ['Puerto Rico', 'Puerto Rico', 18.2, -66.5],
+    ['GA', 'Georgia, United States', 32.7, -83.4],
+  ];
+  for (const [query, label, lat, lon] of cases) {
+    const [first] = await placeSearch.suggestLocalPlace(query);
+    // Picking the row finds the same area as pressing Enter on the text.
+    for (const asked of [query, first.searchQuery]) {
+      const viewer = stubViewer();
+      const result = await searchAndFlyTo(viewer, asked, { placeSearch });
+      assert.equal(result.label, label, asked);
+      assert.equal(result.navigationMode, 'region-overview');
+      const { south, north, west, east, crossesAntimeridian, widthDeg } =
+        flownRectangleDegrees(viewer);
+      assert.ok(south < lat && lat < north, asked);
+      assert.ok((crossesAntimeridian || west < lon) && lon < east, asked);
+      assert.ok(widthDeg < 90, asked);
+      assert.equal(searchedAreaState.label, label);
+      assert.ok(searchedAreaState.area.polygons.length);
+    }
+  }
+});
+
+test('HealthScope lists every place a shared name could mean, each findable', async () => {
+  const placeSearch = createHealthScopePlaceSearch({
+    fetchImpl: async () => { assert.fail('bundled places need no online provider'); },
+  });
+  for (const [query, expected] of [
+    ['Harris County', ['Harris County, Texas, United States', 'Harris County, Georgia, United States']],
+    ['Georgia', ['Georgia, United States', 'Georgia']],
+    ['Washington', ['Washington, United States', 'District of Columbia, United States']],
+    ['New York', ['New York, United States', 'New York, New York, United States']],
+  ]) {
+    const rows = await placeSearch.suggestLocalPlace(query);
+    const found = [];
+    for (const { searchQuery } of rows)
+      found.push((await placeSearch.geocode(searchQuery)).place?.label);
+    assert.deepEqual(found, expected);
+  }
+  // A city outlines no county or state, so it clears the last outline.
+  await searchAndFlyTo(stubViewer(), 'Tucker, GA', { placeSearch });
+  assert.equal(searchedAreaState.area, null);
 });
 
 test('HealthScope leaves ambiguous places and addresses to its online providers', async () => {

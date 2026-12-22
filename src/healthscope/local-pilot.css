@@ -106,6 +106,16 @@
   pointer-events: none;
 }
 
+.hs-searched-area {
+  display: flex;
+  flex: none;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.4rem 1rem;
+  border-bottom: 1px solid var(--hs-border);
+}
+
 .hs-marker-preview {
   position: fixed;
   z-index: 153;

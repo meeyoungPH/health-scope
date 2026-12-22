@@ -363,6 +363,8 @@ export async function searchAndFlyTo(viewer, query, options = {}) {
     if (signal?.aborted || beforeFly?.() === false) return false;
     if (!recovered && result?.source)
       registerBundledPlaceCredit(viewer, result.source);
+    // The search may mark the area it found; a recovered landmark has none.
+    placeSearch.onArrive?.(recovered ? null : result);
     return true;
   };
 
@@ -414,8 +416,10 @@ export async function searchAndFlyTo(viewer, query, options = {}) {
     // request for the whole administrative area, so the sanity gate stands down:
     // it exists to guess what an ambiguous place name meant, and there is nothing
     // left to guess once the user has said.
+    // A place with its own outline needs no guess either: frame all of it.
     const gateFraming =
       !explicitOverview &&
+      !(result?.area && !recovered) &&
       (navigationMode === 'city-overview' ||
         navigationMode === 'region-overview');
     const framedViewport = gateFraming

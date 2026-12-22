@@ -27,6 +27,14 @@
     "color": "#a0aec0",
     "label": "location",
     "fields": ["status", "observed"],
+    "fieldLabels": {
+      "waterbody": "River or lake",
+      "state": "State",
+      "status": "Flood status",
+      "observed": "Observed level",
+      "units": "Units",
+      "obstime": "Measured"
+    },
     "colorBy": {
       "field": "status",
       "colors": {

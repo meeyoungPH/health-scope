@@ -33,6 +33,7 @@ import {
 import { travelNoticesState } from './travelNoticesState.js';
 import { fraRailState } from './fraRailState.js';
 import { linkedFeaturesState } from './linkedFeaturesState.js';
+import { searchedAreaState, showSearchedArea } from './searchedAreaState.js';
 import { stateBoundariesState } from './stateBoundariesState.js';
 import { geoFileImportOutlet } from '../ui/geoFileImportOutlet.js';
 import { mapLayerPanelOutlet } from '../ui/mapLayerPanelOutlet.js';
@@ -913,6 +914,16 @@ onUnmounted(() => {
           v-if="activeTab !== 'events' && loadStatus === 'ready'"
           class="hs-matching-context hs-muted"
           >{{ filteredCount }}</p
+        >
+      </div>
+
+      <div v-if="searchedAreaState.area" class="hs-searched-area" role="status">
+        <span
+          ><span class="hs-muted">Outlined area</span>
+          <strong>{{ searchedAreaState.label }}</strong></span
+        >
+        <UiButton type="button" class="hs-link" @click="showSearchedArea(null)"
+          >Clear<span class="hs-sr"> outlined area</span></UiButton
         >
       </div>
 

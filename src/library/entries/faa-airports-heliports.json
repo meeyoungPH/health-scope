@@ -28,6 +28,14 @@
     "color": "#a0aec0",
     "label": "ARPT_NAME",
     "fields": ["ARPT_ID", "CITY"],
+    "fieldLabels": {
+      "ARPT_ID": "Airport code",
+      "CITY": "City",
+      "STATE_CODE": "State",
+      "SITE_TYPE_CODE": "Type",
+      "ACREAGE": "Size (acres)",
+      "EFF_DATE": "FAA data date"
+    },
     "rank": {
       "field": "ACREAGE",
       "order": "desc"

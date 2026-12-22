@@ -156,9 +156,10 @@ watch(query, (value) => {
       const options = { signal: controller.signal };
       const local = reader.value.countRequest(text) ? null : await suggestLocalPlace?.(asked, options);
       if (controller.signal.aborted) return;
-      const found = local ? [local] : await suggester.suggest(asked, options);
+      // One bundled place, or each place a shared name could mean.
+      const found = local ? [local].flat() : await suggester.suggest(asked, options);
       if (controller.signal.aborted) return;
-      places.value = found.slice(0, 3);
+      places.value = found.slice(0, local ? 5 : 3);
       placesFor.value = text;
     } catch {
       if (!controller.signal.aborted) places.value = [];

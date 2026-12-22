@@ -157,6 +157,17 @@ function clearDescription() {
   font-size: 1rem;
   margin: 0 0 0.5rem;
 }
+.hs-linked-description :is(h3, :deep(.entity-card__title)) :deep(button),
+.hs-linked-description h3 button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: start;
+  cursor: pointer;
+}
 .hs-linked-description dl {
   font-size: 0.8125rem;
 }

@@ -26,7 +26,12 @@
   "display": {
     "color": "#4fd1ff",
     "label": "FacilityName",
-    "fields": ["City", "State"]
+    "fields": ["City", "State"],
+    "fieldLabels": {
+      "City": "City",
+      "State": "State",
+      "Status": "Status"
+    }
   },
   "freshness": {
     "cadence": "static"

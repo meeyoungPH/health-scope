@@ -31,6 +31,19 @@
       "evacuation_capacity",
       "medical_needs_population"
     ],
+    "fieldLabels": {
+      "city": "City",
+      "state": "State",
+      "org_organization_name": "Run by",
+      "total_population": "People sheltered",
+      "medical_needs_population": "People with medical needs",
+      "evacuation_capacity": "Evacuation capacity",
+      "post_impact_capacity": "Post-impact capacity",
+      "wheelchair_accessible": "Wheelchair accessible",
+      "generator_onsite": "Generator on site",
+      "pet_accommodations_desc": "Pets",
+      "shelter_open_date": "Opened"
+    },
     "rank": {
       "field": "total_population",
       "order": "desc"

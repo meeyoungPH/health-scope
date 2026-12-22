@@ -202,7 +202,8 @@ export class StyleManager extends ShellFacade {
             options,
           );
           if (!options?.signal?.aborted && suggestion)
-            registerBundledPlaceCredit(this.viewer, suggestion.source);
+            for (const { source } of [suggestion].flat())
+              registerBundledPlaceCredit(this.viewer, source);
           return suggestion;
         },
       }),

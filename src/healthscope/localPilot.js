@@ -1,5 +1,6 @@
 import { createApp, h, shallowRef, watch } from 'vue';
 import { createEventMap } from './countryContext.js';
+import { searchedAreaState } from './searchedAreaState.js';
 import { stateBoundariesState } from './stateBoundariesState.js';
 import LocalPilot from './LocalPilot.vue';
 import { applicationPinia } from '../ui/vueRuntime.js';
@@ -53,6 +54,7 @@ export function mountLocalPilot(application, started) {
   let stopLinkedFeatures;
   let stopBoundaryVisibility;
   let stopFlatMap;
+  let stopSearchedArea;
   // Keep the compact dashboard and status messages above the search results.
   const omnibar = document.getElementById('gev-omnibar');
   const inputEvents = new AbortController();
@@ -103,6 +105,7 @@ export function mountLocalPilot(application, started) {
       stopLinkedFeatures?.();
       stopBoundaryVisibility?.();
       stopFlatMap?.();
+      stopSearchedArea?.();
       mapContext.value?.dispose();
       host.remove();
       document.title = title;
@@ -118,6 +121,11 @@ export function mountLocalPilot(application, started) {
         () => stateBoundariesState.enabled,
         (enabled) => mapContext.value.setBoundaryOutlinesVisible(!enabled),
         { immediate: true, flush: 'sync' },
+      );
+      stopSearchedArea = watch(
+        () => searchedAreaState.area,
+        (area) => mapContext.value.setSearchedArea(area),
+        { immediate: true },
       );
       stopLinkedFeatures = installLinkedFeatures(
         scene.viewer,

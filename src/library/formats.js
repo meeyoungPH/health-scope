@@ -81,6 +81,12 @@ function readPath(properties, path) {
   return value;
 }
 
+/** A class value in the words its legend uses ("Short Term" → "Acute care"). */
+function valueLabel(field, value, { colorBy } = {}) {
+  if (colorBy?.field !== field || colorBy.breaks) return value;
+  return colorBy.labels?.[value] ?? value;
+}
+
 /**
  * Give a feature the presentation fields the map reads: `name` for its label
  * and `__gevDetails` (up to two lines) for its card. Upstream properties are
@@ -103,10 +109,18 @@ export function presentLibraryProperties(properties, display = {}) {
   const details = [];
   for (const field of display.fields || []) {
     const value = cleanValue(readPath(source, field), MAX_DETAIL_CHARS);
-    if (value) details.push(`${field.split('.').pop()}: ${value}`);
+    if (value)
+      details.push(
+        `${display.fieldLabels?.[field] ?? field.split('.').pop()}: ${valueLabel(field, value, display)}`,
+      );
     if (details.length === 2) break;
   }
   result.__gevDetails = details;
+  // How the feature's card names its fields; shared, not copied per feature.
+  if (display.fieldLabels) result.__gevFieldLabels = display.fieldLabels;
+  const { colorBy } = display;
+  if (colorBy?.labels && !colorBy.breaks)
+    result.__gevValueLabels = { [colorBy.field]: colorBy.labels };
   // The value a colorBy legend groups on, flattened so nested fields
   // (EONET's categories.0.title) colour the same in every renderer.
   if (display.colorBy)
