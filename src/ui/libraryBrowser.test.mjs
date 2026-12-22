@@ -65,13 +65,22 @@ test('library features show their manifest card lines on the map', () => {
   const copy = localInfrastructureOverlayCopy(
     {
       name: 'Grand Coulee',
-      __gevDetails: ['PrimSource: hydroelectric', 'Total_MW: 6809', 'extra'],
+      __gevDetails: [
+        'PrimSource: hydroelectric',
+        'Total_MW: 6809',
+        'Updated 26 Nov 2026',
+        'extra',
+      ],
     },
     'lib-eia-power-plants',
   );
   assert.deepEqual(copy, {
     title: 'Grand Coulee',
-    details: ['PrimSource: hydroelectric', 'Total_MW: 6809'],
+    details: [
+      'PrimSource: hydroelectric',
+      'Total_MW: 6809',
+      'Updated 26 Nov 2026',
+    ],
   });
 });
 
