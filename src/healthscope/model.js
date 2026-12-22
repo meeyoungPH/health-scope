@@ -1,6 +1,9 @@
 import { eventTopic } from './topics.js';
 
 export const PILOT_ENDPOINT = '/api/healthscope/local-pilot';
+export const GDACS_ENDPOINT = '/api/healthscope/gdacs';
+/** The server asks GDACS at most every 15 minutes; asking it more often catches up soon after sleep or a failure. */
+export const GDACS_POLL_MS = 5 * 60_000;
 export const PILOT_HEADERS = {
   Accept: 'application/json',
   'X-HealthScope-Local-Pilot': '1',
@@ -388,6 +391,35 @@ export function normalizePilot(payload) {
     ];
   });
   return { ...payload, sources: payload.sources ?? {}, records };
+}
+
+/**
+ * The snapshot with its GDACS events replaced by a live retrieval. Events that
+ * did not change keep their identity, so the map and list leave them alone.
+ */
+export function withLiveGdacs(snapshot, live) {
+  if (!Array.isArray(live?.records) || !live.source)
+    throw new Error('The server returned unexpected GDACS events.');
+  const previous = new Map(
+    snapshot.records.map((record) => [record.key, record]),
+  );
+  const { records } = normalizePilot({
+    ...snapshot,
+    records: live.records.filter((record) => record?.source === 'GDACS'),
+  });
+  return {
+    ...snapshot,
+    sources: { ...snapshot.sources, GDACS: live.source },
+    records: [
+      ...snapshot.records.filter(({ source }) => source !== 'GDACS'),
+      ...records.map((record) => {
+        const old = previous.get(record.key);
+        return old && JSON.stringify(old) === JSON.stringify(record)
+          ? old
+          : record;
+      }),
+    ],
+  };
 }
 
 /**
