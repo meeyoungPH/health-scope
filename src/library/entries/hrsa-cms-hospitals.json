@@ -27,6 +27,14 @@
     "color": "#e8eef5",
     "label": "FACILITY_NM",
     "fields": ["CMS_PROVIDER_CAT_SUB_TYP_DESC", "TOT_BED_CT"],
+    "fieldLabels": {
+      "CMS_PROVIDER_CITY": "City",
+      "CMS_PROVIDER_STATE_ABBR": "State",
+      "CMS_PROVIDER_CAT_SUB_TYP_DESC": "Hospital type",
+      "TOT_BED_CT": "Total beds",
+      "CERTIFIED_BED_CT": "Certified beds",
+      "PHONE_NUM": "Phone"
+    },
     "rank": {
       "field": "TOT_BED_CT",
       "order": "desc"

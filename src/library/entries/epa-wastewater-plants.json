@@ -28,6 +28,13 @@
     "color": "#8fa3b8",
     "label": "CWP_NAME",
     "fields": ["CWP_MAJOR_MINOR_STATUS", "CWP_PERMIT_STATUS_DESC"],
+    "fieldLabels": {
+      "CWP_CITY": "City",
+      "CWP_STATE": "State",
+      "CWP_MAJOR_MINOR_STATUS": "Plant size",
+      "CWP_PERMIT_STATUS_DESC": "Permit status",
+      "NPDES_ID": "Permit number"
+    },
     "rank": {
       "field": "CWP_MAJOR_MINOR_STATUS",
       "values": ["Major", "Minor"]

@@ -220,6 +220,7 @@ const DISPLAY_KEYS = new Set([
   'color',
   'label',
   'fields',
+  'fieldLabels',
   'rank',
   'colorBy',
   'legend',
@@ -592,6 +593,17 @@ function checkDisplay(entry, errors) {
   )
     errors.push('display.fields must list up to four property names');
   if (
+    display.fieldLabels !== undefined &&
+    !(
+      isObject(display.fieldLabels) &&
+      Object.keys(display.fieldLabels).length <= 24 &&
+      Object.entries(display.fieldLabels).every(
+        ([field, label]) => FIELD_PATTERN.test(field) && isText(label, 48),
+      )
+    )
+  )
+    errors.push('display.fieldLabels must map property names to plain names');
+  if (
     display.rank !== undefined &&
     !(
       isObject(display.rank) &&
@@ -702,10 +714,14 @@ function checkDisplay(entry, errors) {
     errors.push('display.opacity must be in (0, 1]');
   if (
     kind === 'tiles' &&
-    (display.label || display.fields || display.rank || display.colorBy)
+    (display.label ||
+      display.fields ||
+      display.fieldLabels ||
+      display.rank ||
+      display.colorBy)
   )
     errors.push(
-      'display.label, fields, rank and colorBy apply to datasets only',
+      'display.label, fields, fieldLabels, rank and colorBy apply to datasets only',
     );
 }
 

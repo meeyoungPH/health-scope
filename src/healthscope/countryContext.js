@@ -49,6 +49,7 @@ const COLORS = Object.fromEntries(
   SOURCE_LAYERS.map(({ id, color }) => [id, cssColor(color)]),
 );
 const CASING = cssColor('#0a0a0f');
+const SEARCHED_AREA = cssColor('#ffffff');
 const POINT_SET = 'healthscope-source-points';
 const MAX_CLICK_TRAVEL = 6;
 const HOVER_SETTLE_MS = 80;
@@ -265,6 +266,33 @@ export function mapLocations(
   };
 }
 
+/** Outline of a searched country, state or county: solid white on black. */
+function searchedAreaItems(area) {
+  return area.polygons.flat().flatMap((ring, index) => {
+    if (ring.length < 3) return [];
+    const base = {
+      positions: [...ring, ring[0]].map(([lon, lat]) => fromDegrees(lon, lat)),
+      mode: 'draped',
+      clampTo: 'both',
+      pickable: false,
+    };
+    return [
+      {
+        ...base,
+        id: `searched:${index}:casing`,
+        widthPx: 6,
+        style: { kind: 'solid', color: CASING },
+      },
+      {
+        ...base,
+        id: `searched:${index}`,
+        widthPx: 3,
+        style: { kind: 'solid', color: SEARCHED_AREA },
+      },
+    ];
+  });
+}
+
 function outlineItems(boundaries) {
   const outlines = [];
   const rings = [];
@@ -313,6 +341,7 @@ function outlineItems(boundaries) {
 export function createEventMap(viewer, styleManager) {
   const draw = drawOf(viewer);
   const lines = draw.lines({ id: 'healthscope-boundaries', pickable: false });
+  let searchedLines = null;
   const icons = draw.icons({
     id: POINT_SET,
     horizonCull: true,
@@ -639,6 +668,16 @@ export function createEventMap(viewer, styleManager) {
       lines.show = visible;
       governorRequestRender('healthscope-event-outlines');
     },
+    setSearchedArea(area) {
+      if (disposed || (!area && !searchedLines)) return;
+      searchedLines ||= draw.lines({
+        id: 'healthscope-searched-area',
+        pickable: false,
+      });
+      searchedLines.clear();
+      if (area) searchedLines.set(searchedAreaItems(area));
+      governorRequestRender('healthscope-searched-area');
+    },
     setSelection(key, outbreakId = null) {
       if (
         disposed ||
@@ -686,6 +725,7 @@ export function createEventMap(viewer, styleManager) {
       unregisterPickOwner(POINT_SET);
       icons.dispose();
       lines.dispose();
+      searchedLines?.dispose();
       governorRequestRender('healthscope-layer-dashboard');
     },
   };

@@ -30,7 +30,12 @@
   "display": {
     "color": "#ff6b4a",
     "label": "name",
-    "fields": ["address", "city"]
+    "fields": ["address", "city"],
+    "fieldLabels": {
+      "address": "Address",
+      "city": "City",
+      "state": "State"
+    }
   },
   "licence": {
     "name": "USGS The National Map: U.S. public domain",

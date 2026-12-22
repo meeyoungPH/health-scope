@@ -30,6 +30,11 @@
     "color": "#8a94a6",
     "label": "LOCATION",
     "fields": ["RPL_THEMES", "E_TOTPOP"],
+    "fieldLabels": {
+      "RPL_THEMES": "Vulnerability rank (0 low to 1 high)",
+      "E_TOTPOP": "Population",
+      "E_AGE65": "People aged 65 or older"
+    },
     "colorBy": {
       "field": "RPL_THEMES",
       "breaks": [0, 0.25, 0.5, 0.75],

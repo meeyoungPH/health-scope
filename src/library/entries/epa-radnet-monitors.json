@@ -26,7 +26,13 @@
   "display": {
     "color": "#f6e05e",
     "label": "name",
-    "fields": ["type", "url"]
+    "fields": ["type", "url"],
+    "fieldLabels": {
+      "city": "City",
+      "state": "State",
+      "type": "Monitor type",
+      "url": "Web page"
+    }
   },
   "freshness": {
     "cadence": "static"
