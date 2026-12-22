@@ -20,16 +20,26 @@ const FACT_DATE = Object.freeze({
   timeZone: 'UTC',
 });
 
+const FACT_DATE_TIME = Object.freeze({
+  ...FACT_DATE,
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+  timeZoneName: 'short',
+});
+
 /**
  * Words from entityContext (a fact's, an insight's or a warning's `words`) in
  * the active language, or `fallback` (its English as given) when it has none.
- * @param {?{text?: string, values?: object, context?: string, fixed?: number, date?: number}} words
+ * @param {?{text?: string, values?: object, context?: string, fixed?: number, date?: number, dateTime?: number}} words
  * @param {string} [fallback]
  * @returns {string}
  */
 export function sayWords(words, fallback = '') {
   if (!words) return fallback;
   if (words.date !== undefined) return formatDate(words.date, FACT_DATE);
+  if (words.dateTime !== undefined)
+    return formatDate(words.dateTime, FACT_DATE_TIME);
   const digits =
     words.fixed === undefined
       ? { maximumFractionDigits: 2 }

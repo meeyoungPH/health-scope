@@ -28,7 +28,7 @@ import {
   registerDynamicCredit,
 } from '../data/dataCredits.js';
 import { loadCountryOutlines, outlineRings } from './outlines.js';
-import { newestFeatureTime } from './formats.js';
+import { libraryFeatureTime, newestFeatureTime } from './formats.js';
 import { NO_IMAGERY_HOST, resolveImageryHost } from '../maps/imageryHost.js';
 import { msg, t } from '../i18n/index.js';
 import { libraryLayerId } from './manifest.js';
@@ -159,23 +159,41 @@ export function libraryCredit(entry) {
 /**
  * What a row says about how current an entry's data is: the provider's
  * publishing cadence, the newest feature time (`dataAsOf`) and STALE once
- * that time is older than the manifest's `staleAfterHours`. Fetch time
+ * that time is older than the manifest's `staleAfterHours`. One new record
+ * must not vouch for the rest, so a layer whose newest record is recent still
+ * counts the ones past the threshold (`staleRecords`). Fetch time
  * (`lastUpdate`) is when the app asked; this is when the provider measured.
  * @param {object} entry
  * @param {number|null} dataAsOf Epoch ms, or null when unknown.
  * @param {number} [nowMs]
+ * @param {Array<number|null>} [recordTimes] Each loaded record's time, null
+ *   when it has none.
  */
-export function libraryFreshnessStats(entry, dataAsOf, nowMs = Date.now()) {
+export function libraryFreshnessStats(
+  entry,
+  dataAsOf,
+  nowMs = Date.now(),
+  recordTimes = [],
+) {
   const freshness = entry?.freshness;
   if (!freshness) return {};
   const stats = { cadence: freshness.cadence };
   if (Number.isFinite(dataAsOf)) {
     stats.dataAsOf = dataAsOf;
-    if (
-      Number.isFinite(freshness.staleAfterHours) &&
-      nowMs - dataAsOf > freshness.staleAfterHours * 3_600_000
-    )
-      stats.stale = true;
+    if (Number.isFinite(freshness.staleAfterHours)) {
+      const staleBefore = nowMs - freshness.staleAfterHours * 3_600_000;
+      if (dataAsOf < staleBefore) stats.stale = true;
+      else {
+        const old = recordTimes.filter(
+          (time) => time !== null && time < staleBefore,
+        ).length;
+        if (old) {
+          stats.staleRecords = old;
+          stats.recordCount = recordTimes.length;
+          stats.staleAfterHours = freshness.staleAfterHours;
+        }
+      }
+    }
   }
   return stats;
 }
@@ -196,6 +214,7 @@ export function createLibraryDatasetLayer(
   let legendCounts = null;
   /** The newest feature time the provider stamped, when the entry names one. */
   let dataAsOf = null;
+  let recordTimes = [];
   // Live data: features older than the source's cacheSeconds are loaded
   // again, on the next enable and on the manager's refresh tick while the
   // layer is on. Their age counts from when they were requested, and a tick
@@ -213,8 +232,12 @@ export function createLibraryDatasetLayer(
     truncated = result.truncated;
     loaded = result.features.length;
     extent = datasetExtent(entry, result.features);
-    if (entry.freshness?.field)
+    if (entry.freshness?.field) {
       dataAsOf = newestFeatureTime(result.features, entry.freshness.field);
+      recordTimes = result.features.map(({ properties }) =>
+        libraryFeatureTime(properties, entry.freshness.field),
+      );
+    }
     if (colorBy) legendCounts = countColorKeys(result.features);
     rowListener?.();
   }
@@ -298,7 +321,9 @@ export function createLibraryDatasetLayer(
     getStats() {
       const stats = {
         ...getStats(),
-        ...(loadedAt ? libraryFreshnessStats(entry, dataAsOf) : {}),
+        ...(loadedAt
+          ? libraryFreshnessStats(entry, dataAsOf, Date.now(), recordTimes)
+          : {}),
       };
       // A capped dataset reads PARTIAL ("incomplete snapshot"), never as
       // the whole upstream set.

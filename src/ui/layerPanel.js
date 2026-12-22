@@ -48,6 +48,7 @@ const CADENCE_LABEL_KEYS = Object.freeze({
   monthly: msg('updates monthly'),
   yearly: msg('updates yearly'),
   static: msg('reference data'),
+  unknown: msg('update time unknown'),
 });
 
 function lifecycleStateLabel(lifecycleState) {
@@ -938,19 +939,39 @@ export class LayerPanel {
         loadingLabel: translateStatusLine(stats.loadingLabel.trim()),
       });
     }
-    return this._withFreshness(t('{source} · {ago}', { source, ago }), stats);
+    return this._withFreshness(
+      t('{source} · {ago}', {
+        source,
+        // Beside an unknown data time, a bare "just now" would read as the
+        // data's age; it is only when the app last asked.
+        ago:
+          stats.cadence === 'unknown' && stats.lastUpdate
+            ? t('checked {ago}', { ago })
+            : ago,
+      }),
+      stats,
+    );
   }
 
   /**
    * Add what a provider's own clock says to a nominal row: when its newest
    * data was measured (not when the app fetched it) and how often it
-   * publishes, so weekly surveillance never reads as live.
+   * publishes, so weekly surveillance never reads as live. When only some
+   * records are recent, it says how many are not.
    */
   _withFreshness(line, stats) {
     const parts = [line];
     if (Number(stats.dataAsOf) > 0)
       parts.push(
         t('data {ago}', { ago: this._timeAgo(stats.dataAsOf, stats.atMs) }),
+      );
+    if (stats.staleRecords > 0)
+      parts.push(
+        t('{stale} of {total} not updated in {hours}h', {
+          stale: formatNumber(stats.staleRecords),
+          total: formatNumber(stats.recordCount),
+          hours: formatNumber(stats.staleAfterHours),
+        }),
       );
     const cadence = CADENCE_LABEL_KEYS[stats.cadence];
     if (cadence) parts.push(t(cadence));

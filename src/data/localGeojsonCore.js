@@ -105,8 +105,9 @@ export function localInfrastructureOverlayCopy(properties, layerId) {
     }
   } else if (Array.isArray(props.__gevDetails)) {
     // Data Library features carry their card lines from the manifest
-    // (src/library/formats.js presentLibraryProperties).
-    for (const line of props.__gevDetails.slice(0, 2)) {
+    // (src/library/formats.js presentLibraryProperties): two fields and
+    // when the record was last updated.
+    for (const line of props.__gevDetails.slice(0, 3)) {
       const clean = cleanLabel(line);
       if (clean) details.push(clampCardLine(clean));
     }
