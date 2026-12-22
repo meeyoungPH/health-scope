@@ -9,6 +9,8 @@ import {
   presentLibraryProperties,
   validLibraryGeometry,
 } from './formats.js';
+import { PILOT_LIBRARY_ENTRIES } from '../healthscope/layerGroups.js';
+import { libraryEntry } from './catalog.js';
 import { validateLibraryManifest } from './manifest.js';
 
 const point = (lon, lat, properties = {}) => ({
@@ -300,4 +302,69 @@ test('a colorBy field, nested or not, becomes the flat colour key', () => {
     },
   );
   assert.equal(properties.__gevColorKey, 'Wildfires');
+});
+
+test('a manifest rank orders named classes and leaves unlisted values last', () => {
+  const at = (id, size) => ({
+    type: 'Feature',
+    geometry: { type: 'Point', coordinates: [0, 0] },
+    properties: { id, size },
+  });
+  const { features } = boundLibraryFeatures(
+    [at(1, 'Minor'), at(2, null), at(3, 'Major'), at(4, 'Major')],
+    {
+      maxFeatures: 4,
+      display: { rank: { field: 'size', values: ['Major', 'Minor'] } },
+    },
+  );
+  assert.deepEqual(
+    features.map(({ properties }) => [properties.id, properties.__gevRank]),
+    [
+      [3, 600],
+      [4, 300],
+      [1, 0],
+      [2, 0],
+    ],
+  );
+});
+
+test('fields and class values show in plain words when the entry names them', () => {
+  const shown = presentLibraryProperties(
+    { FACILITY_NM: 'Grady', TYPE_DESC: 'Short Term', TOT_BED_CT: 953 },
+    {
+      label: 'FACILITY_NM',
+      fields: ['TYPE_DESC', 'TOT_BED_CT'],
+      fieldLabels: { TYPE_DESC: 'Hospital type', TOT_BED_CT: 'Total beds' },
+      colorBy: {
+        field: 'TYPE_DESC',
+        colors: { 'Short Term': '#4fa3ff' },
+        labels: { 'Short Term': 'Acute care' },
+      },
+    },
+  );
+  assert.deepEqual(shown.__gevDetails, [
+    'Hospital type: Acute care',
+    'Total beds: 953',
+  ]);
+});
+
+test('every field a HealthScope layer shows has a plain name', () => {
+  for (const id of PILOT_LIBRARY_ENTRIES) {
+    const { source, display = {} } = libraryEntry(id);
+    if (!display.label) continue;
+    const shown = [
+      ...(display.fields || []),
+      ...(source.query?.outFields?.split(',') || []),
+    ].filter(
+      (field) =>
+        // The feature's own name, and a link the card never lists as a fact.
+        ![display.label.toLowerCase(), 'url'].includes(field.toLowerCase()),
+    );
+    for (const field of shown)
+      assert.ok(
+        display.fieldLabels?.[field] ??
+          display.fieldLabels?.[field.toLowerCase()],
+        `${id}: ${field}`,
+      );
+  }
 });

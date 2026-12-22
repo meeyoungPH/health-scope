@@ -30,6 +30,12 @@
     "color": "#8a94a6",
     "label": "NAME",
     "fields": ["Power_Dependent_Devices_DME", "Medicare_Benes"],
+    "fieldLabels": {
+      "State": "State",
+      "Medicare_Benes": "People with Medicare",
+      "Power_Dependent_Devices_DME": "People using powered medical devices",
+      "Facility_ESRD_Dialysis_Any_DME": "Dialysis patients using powered devices"
+    },
     "rank": {
       "field": "Power_Dependent_Devices_DME",
       "order": "desc"

@@ -1,0 +1,70 @@
+{
+  "id": "faa-airports-heliports",
+  "kind": "dataset",
+  "family": "infrastructure",
+  "title": "US airports and medical heliports (FAA)",
+  "provider": "FAA / USDOT BTS",
+  "description": "About 4,850 public-use airports and 3,300 medical heliports listed as operational by the FAA. Leaves out private airstrips and other heliports. Not live closures or flight status.",
+  "icon": "✈",
+  "maintainer": "github:parkmee",
+  "coverage": {
+    "countries": ["US", "PR", "GU", "VI", "AS", "MP"],
+    "bbox": [-180, 13, -64, 72]
+  },
+  "source": {
+    "format": "arcgis",
+    "url": "https://services.arcgis.com/xOi1kZaI0eWDREZv/arcgis/rest/services/NTAD_Aviation_Facilities/FeatureServer/0",
+    "query": {
+      "where": "ARPT_STATUS = 'O' AND ((SITE_TYPE_CODE = 'A' AND FACILITY_USE_CODE = 'PU') OR (SITE_TYPE_CODE = 'H' AND (MEDICAL_USE_FLAG = 'Y' OR ARPT_NAME LIKE '%HOSP%' OR ARPT_NAME LIKE '%MEDICAL%' OR ARPT_NAME LIKE '%MED C%' OR ARPT_NAME LIKE '%HEALTH%')))",
+      "outFields": "ARPT_NAME,ARPT_ID,CITY,STATE_CODE,SITE_TYPE_CODE,ACREAGE,EFF_DATE",
+      "orderByFields": "OBJECTID"
+    },
+    "fetch": "browser-direct",
+    "cacheSeconds": 86400,
+    "maxFeatures": 12000,
+    "maxPages": 6
+  },
+  "display": {
+    "color": "#a0aec0",
+    "label": "ARPT_NAME",
+    "fields": ["ARPT_ID", "CITY"],
+    "fieldLabels": {
+      "ARPT_ID": "Airport code",
+      "CITY": "City",
+      "STATE_CODE": "State",
+      "SITE_TYPE_CODE": "Type",
+      "ACREAGE": "Size (acres)",
+      "EFF_DATE": "FAA data date"
+    },
+    "rank": {
+      "field": "ACREAGE",
+      "order": "desc"
+    },
+    "colorBy": {
+      "field": "SITE_TYPE_CODE",
+      "colors": {
+        "A": "#4fa3ff",
+        "H": "#ff7eb6"
+      },
+      "labels": {
+        "A": "Public-use airport",
+        "H": "Medical heliport"
+      }
+    }
+  },
+  "freshness": {
+    "cadence": "monthly",
+    "field": "EFF_DATE",
+    "staleAfterHours": 1440
+  },
+  "licence": {
+    "name": "U.S. government work: unrestricted public use",
+    "url": "https://www.bts.gov/ntad"
+  },
+  "attribution": {
+    "text": "FAA and USDOT Bureau of Transportation Statistics — National Transportation Atlas Database, Aviation Facilities",
+    "url": "https://www.bts.gov/ntad"
+  },
+  "status": "community",
+  "reviewed": "2026-12-22"
+}

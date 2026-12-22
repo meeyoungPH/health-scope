@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   WORLD_EXTENT,
   coverageExtent,
+  datasetExtent,
   featureExtent,
   isWorldScale,
   padExtent,
@@ -72,4 +73,20 @@ test('coverage falls back to the world, a point grows to a frameable box', () =>
   );
   assert.equal(isWorldScale(WORLD_EXTENT), true);
   assert.equal(isWorldScale({ west: -125, east: -66 }), false);
+});
+
+test('zoom frames the features inside a declared coverage box', () => {
+  const entry = { coverage: { bbox: [-180, 13, -64, 72] } };
+  const mainland = [point(-122, 37), point(-80, 25)];
+  const guam = point(144.8, 13.5);
+  assert.deepEqual(
+    datasetExtent(entry, [...mainland, guam]),
+    featureExtent(mainland),
+  );
+  // Nothing inside, or no box declared: every feature counts.
+  assert.deepEqual(datasetExtent(entry, [guam]), featureExtent([guam]));
+  assert.deepEqual(
+    datasetExtent({ coverage: { countries: ['US'] } }, [...mainland, guam]),
+    featureExtent([...mainland, guam]),
+  );
 });

@@ -26,6 +26,14 @@
     "color": "#a0aec0",
     "label": "SiteName",
     "fields": ["OZONEPM_AQI", "PM25_AQI"],
+    "fieldLabels": {
+      "AQSID": "Monitor ID",
+      "StateName": "State",
+      "OZONEPM_AQI": "Air Quality Index (AQI)",
+      "PM25_AQI": "Fine particle (PM2.5) AQI",
+      "OZONE_AQI": "Ozone AQI",
+      "ValidTime": "Measured"
+    },
     "rank": {
       "field": "OZONEPM_AQI",
       "order": "desc"

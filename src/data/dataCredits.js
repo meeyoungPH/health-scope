@@ -752,6 +752,8 @@ export function registerBundledPlaceCredit(viewer, source) {
   if (source === 'us-census') registerDynamicCredit(viewer, US_CENSUS_CREDIT);
   if (source === 'wikidata')
     registerDynamicCredit(viewer, WIKIDATA_PLACES_CREDIT);
+  if (source === 'natural-earth')
+    registerDynamicCredit(viewer, NATURAL_EARTH_CREDIT);
 }
 
 /** Registered when the first bundled Who's On First neighborhood outline

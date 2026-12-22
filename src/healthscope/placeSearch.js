@@ -4,9 +4,17 @@ import {
   findPlaceArea,
   findPlaceAreaAt,
 } from '../data/placeBoundaries.js';
+import {
+  findAdminArea,
+  findAdminCandidates,
+  findCountyCandidates,
+  parseAdminQuery,
+} from '../data/adminBoundaries.js';
 import { foldPlaceText } from '../data/placeNames.js';
 import { countryName, foldName, loadCities } from '../data/wikidataCities.js';
 import { requestWithDeadline } from '../sources/requestDeadline.js';
+import { showSearchedArea } from './searchedAreaState.js';
+import { frameInOpenMap } from './visibleFrame.js';
 
 const BUNDLED_LOOKUP_TIMEOUT_MS = 2500;
 
@@ -90,12 +98,113 @@ async function bundledPlace(query, signal) {
   };
 }
 
+const UNITED_STATES = 'United States of America';
+const ADMIN_TYPES = {
+  country: 'country',
+  state: 'administrative_area_level_1',
+  county: 'administrative_area_level_2',
+};
+
+/** Alaska's box runs past the 180th meridian, to -187.5. */
+const wrapLongitude = (lon) =>
+  lon < -180 ? lon + 360 : lon > 180 ? lon - 360 : lon;
+
+/** A country, state or county as a place that frames and outlines its area. */
+function adminPlace(area) {
+  const { lat, lon } = area.label;
+  const american = area.country === UNITED_STATES;
+  // The boundary data calls the District "Washington", like the state.
+  const district = american && area.regionCode === 'DC';
+  const name = district ? 'District of Columbia' : area.name;
+  const inside = [
+    area.kind === 'county' && area.region,
+    area.kind !== 'country' && (american ? 'United States' : area.country),
+  ].filter(Boolean);
+  // Wording that finds this area alone when several share its name.
+  const searchQuery =
+    area.kind === 'county'
+      ? `${area.name}, ${area.region}`
+      : area.kind === 'country'
+        ? `Country of ${area.name}`
+        : district
+          ? name
+          : `${american ? 'State of ' : ''}${name}, ${area.country}`;
+  return {
+    lat,
+    lng: lon,
+    name,
+    label: [name, ...inside].join(', '),
+    detail: inside.join(', ') || 'Country',
+    types: [ADMIN_TYPES[area.kind], 'political'],
+    // Read at each flight: the open part of the map changes with the window.
+    get viewport() {
+      const [west, south, east, north] = frameInOpenMap(area.bbox);
+      return {
+        southwest: { lat: south, lng: wrapLongitude(west) },
+        northeast: { lat: north, lng: wrapLongitude(east) },
+      };
+    },
+    exact: true,
+    source: area.source,
+    area,
+    searchQuery,
+  };
+}
+
+/**
+ * Bundled places a query names, the likeliest first: counties when it says
+ * county, then US states, countries, a city, and other states.
+ */
+async function bundledMatches(query, signal) {
+  const parsed = parseAdminQuery(query);
+  if (!parsed?.name || /\d/.test(query)) return [];
+  const counties = await findCountyCandidates(query);
+  signal?.throwIfAborted();
+  if (counties.length) return counties.map(adminPlace);
+  // A short word is a state only when written as its code ("GA", not "ga").
+  const short = parsed.name.replace(/ /g, '').length <= 3;
+  const strict = short ? await findAdminArea(query) : null;
+  const areas = short
+    ? strict
+      ? [strict]
+      : []
+    : await findAdminCandidates(query);
+  signal?.throwIfAborted();
+  const isState = (area) =>
+    area.kind === 'state' && area.country === UNITED_STATES;
+  let city = await bundledPlace(query, signal);
+  // A state's own namesake city: New York, New York.
+  if (!city && !query.includes(',') && areas.some(isState))
+    city = await bundledPlace(`${query}, ${query}`, signal);
+  return [
+    ...areas.filter(isState).map(adminPlace),
+    // Countries include the US territories: Puerto Rico, Guam.
+    ...areas.filter(({ kind }) => kind === 'country').map(adminPlace),
+    ...(city ? [city] : []),
+    ...areas
+      .filter((area) => area.kind !== 'country' && !isState(area))
+      .map(adminPlace),
+  ];
+}
+
+/** The wording that finds one of several matches again. */
+function askFor(place, query, count) {
+  if (place.searchQuery) return place.searchQuery;
+  // "New York" alone means the state; the city is asked for as one.
+  return count > 1 && place.source === 'us-census'
+    ? `City of ${place.label.replace(/, United States$/, '')}`
+    : count > 1
+      ? place.label
+      : query;
+}
+
 const bundledPlaces = {
   async geocode(query, { signal } = {}) {
     signal?.throwIfAborted();
     try {
       const place = await requestWithDeadline(
-        (localSignal) => bundledPlace(query, localSignal),
+        async (localSignal) =>
+          (await bundledMatches(query, localSignal))[0] ?? null,
         { signal, timeoutMs: BUNDLED_LOOKUP_TIMEOUT_MS },
       );
       return { place, answered: true };
@@ -108,22 +217,31 @@ const bundledPlaces = {
 };
 
 export function createHealthScopePlaceSearch(options = {}) {
-  const search = createDefaultPlaceSearch({
-    ...options,
-    localPlaces: bundledPlaces,
-  });
+  const search = {
+    ...createDefaultPlaceSearch({ ...options, localPlaces: bundledPlaces }),
+    onArrive: showSearchedArea,
+  };
   if (options.geocoding || options.providers?.geocode) return search;
   return {
     ...search,
     async suggestLocalPlace(query, { signal } = {}) {
-      const { place } = await bundledPlaces.geocode(query, { signal });
-      if (!place) return null;
-      return {
+      let places;
+      try {
+        places = await requestWithDeadline(
+          (localSignal) => bundledMatches(query, localSignal),
+          { signal, timeoutMs: BUNDLED_LOOKUP_TIMEOUT_MS },
+        );
+      } catch {
+        signal?.throwIfAborted();
+        return null;
+      }
+      if (!places.length) return null;
+      return places.map((place) => ({
         name: place.name,
-        detail: place.label.slice(place.name.length + 2),
-        searchQuery: query,
+        detail: place.detail ?? place.label.slice(place.name.length + 2),
+        searchQuery: askFor(place, query, places.length),
         source: place.source,
-      };
+      }));
     },
   };
 }

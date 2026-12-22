@@ -33,6 +33,7 @@ import {
 import { travelNoticesState } from './travelNoticesState.js';
 import { fraRailState } from './fraRailState.js';
 import { linkedFeaturesState } from './linkedFeaturesState.js';
+import { searchedAreaState, showSearchedArea } from './searchedAreaState.js';
 import { stateBoundariesState } from './stateBoundariesState.js';
 import { geoFileImportOutlet } from '../ui/geoFileImportOutlet.js';
 import { mapLayerPanelOutlet } from '../ui/mapLayerPanelOutlet.js';
@@ -44,6 +45,8 @@ import {
   WAHIS_RECENT_DAYS,
   CDC_UNLISTED,
   gdacsScoreLabel,
+  GDACS_ENDPOINT,
+  GDACS_POLL_MS,
   locationNames,
   locationUnknown,
   normalizePilot,
@@ -64,6 +67,7 @@ import {
   wahisOutbreakActivity,
   wahisPointFacts,
   wahisVisibleOutbreaks,
+  withLiveGdacs,
   WAHIS_UNKNOWN_STATUS,
 } from './model.js';
 
@@ -72,6 +76,8 @@ const entityCard = useEntityCardStore(applicationPinia());
 const snapshot = shallowRef(null);
 const loadStatus = ref('loading');
 const loadError = ref('');
+const gdacsError = ref(null);
+let gdacsTimer;
 const open = ref(true);
 const mapLayersOpen = ref(false);
 const desktopMedia = window.matchMedia('(min-width: 721px)');
@@ -246,7 +252,12 @@ const pilotLayerSources = computed(() =>
     ...layer,
     enabled: layers.value.includes(layer.id),
     loading: loadStatus.value === 'loading',
-    error: loadStatus.value === 'error' ? loadError.value : null,
+    error:
+      loadStatus.value === 'error'
+        ? loadError.value
+        : layer.id === 'GDACS'
+          ? gdacsError.value
+          : null,
     count: snapshot.value ? snapshotTotals.value[layer.id] : null,
     lastUpdate: sourceUpdatedAt(snapshot.value, layer.id),
     toggle() {
@@ -568,6 +579,9 @@ function resetEventFilters() {
   clusterKeys.value = null;
 }
 
+const GDACS_FAILED =
+  'The latest GDACS refresh failed. Showing the last retrieved events.';
+
 async function load() {
   loadStatus.value = 'loading';
   loadError.value = '';
@@ -587,6 +601,29 @@ async function load() {
     if (abort.signal.aborted) return;
     loadError.value = error.message;
     loadStatus.value = snapshot.value ? 'ready' : 'error';
+    return;
+  }
+  clearInterval(gdacsTimer);
+  gdacsTimer = setInterval(loadGdacs, GDACS_POLL_MS);
+  await loadGdacs();
+}
+
+// The snapshot's GDACS events stand in until live ones arrive.
+async function loadGdacs() {
+  try {
+    const response = await fetch(GDACS_ENDPOINT, {
+      cache: 'no-store',
+      headers: PILOT_HEADERS,
+      signal: abort.signal,
+    });
+    if (!response.ok) throw new Error('GDACS events could not be retrieved.');
+    const live = await response.json();
+    const shown = sourceUpdatedAt(snapshot.value, 'GDACS') ?? 0;
+    if (!(Date.parse(live.source?.retrievedAt) <= shown))
+      snapshot.value = withLiveGdacs(snapshot.value, live);
+    gdacsError.value = live.stale ? GDACS_FAILED : null;
+  } catch {
+    if (!abort.signal.aborted) gdacsError.value = GDACS_FAILED;
   }
 }
 
@@ -721,7 +758,13 @@ watch(layerRows, () => {
     geography.value = '';
 });
 
-watch(rows, (visible) => {
+watch(rows, (visible, previous) => {
+  // A background refresh that changes nothing leaves the reader's place.
+  if (
+    visible.length === previous.length &&
+    visible.every((row, index) => row === previous[index])
+  )
+    return;
   markerChoices.value = [];
   if (!visible.some(({ key }) => key === selectedKey.value))
     selectedKey.value = null;
@@ -787,6 +830,7 @@ onMounted(() => {
 onUnmounted(() => {
   desktopMedia.removeEventListener('change', updateDesktop);
   abort.abort();
+  clearInterval(gdacsTimer);
   mapLayerPanelOutlet.grouping = null;
   mapLayerPanelOutlet.eventSources = null;
   mapLayerPanelOutlet.showMore = false;
@@ -815,7 +859,9 @@ onUnmounted(() => {
           >
           <p class="hs-muted"
             >Local read-only pilot<span v-if="snapshot">
-              · Snapshot {{ snapshot.snapshotDate }}</span
+              ·
+              {{ snapshot.sources.GDACS?.live ? 'WAHIS snapshot' : 'Snapshot' }}
+              {{ snapshot.snapshotDate }}</span
             ></p
           >
         </div>
@@ -868,6 +914,16 @@ onUnmounted(() => {
           v-if="activeTab !== 'events' && loadStatus === 'ready'"
           class="hs-matching-context hs-muted"
           >{{ filteredCount }}</p
+        >
+      </div>
+
+      <div v-if="searchedAreaState.area" class="hs-searched-area" role="status">
+        <span
+          ><span class="hs-muted">Outlined area</span>
+          <strong>{{ searchedAreaState.label }}</strong></span
+        >
+        <UiButton type="button" class="hs-link" @click="showSearchedArea(null)"
+          >Clear<span class="hs-sr"> outlined area</span></UiButton
         >
       </div>
 
@@ -1095,6 +1151,12 @@ onUnmounted(() => {
                 Clear map selection ({{ clusterKeys.size }} records)
               </UiButton>
               <div class="hs-results">
+                <p
+                  v-if="layers.includes('GDACS') && gdacsError"
+                  class="hs-muted"
+                  role="status"
+                  >{{ gdacsError }}</p
+                >
                 <p v-if="loadError" class="hs-muted" role="status"
                   >The current snapshot could not load. Showing the last loaded
                   results.</p
@@ -1216,6 +1278,14 @@ onUnmounted(() => {
                   >{{ mapSummary.wahisOutbreakPoints ?? 0 }} WAHIS outbreak
                   points on map.</p
                 >
+                <p v-if="layers.includes('GDACS') && snapshot"
+                  >GDACS updated
+                  {{ utcTime(snapshot.sources.GDACS?.retrievedAt)
+                  }}<template v-if="snapshot.sources.GDACS?.unreadableEvents">
+                    · {{ snapshot.sources.GDACS.unreadableEvents }} events could
+                    not be read</template
+                  ></p
+                >
                 <p v-if="layers.includes('GDACS')"
                   >GDACS scores of 1 or less are hidden. Unknown scores remain
                   visible.</p
@@ -1313,9 +1383,14 @@ onUnmounted(() => {
                   <p>
                     Query window
                     {{ snapshot.sources.GDACS.fromDate || 'unknown' }} through
-                    {{ snapshot.sources.GDACS.toDate || 'unknown' }}, all alert
-                    levels. Coverage may omit ongoing events. Lifecycle remains
-                    unconfirmed.
+                    {{ snapshot.sources.GDACS.toDate || 'unknown' }},
+                    {{
+                      snapshot.sources.GDACS.alertLevelsQueried?.join(
+                        ' and ',
+                      ) || 'all'
+                    }}
+                    alert levels. Coverage may omit ongoing events. Lifecycle
+                    remains unconfirmed.
                   </p>
                   <p v-if="snapshot.sources.GDACS.hazardsQueried?.length">{{
                     snapshot.sources.GDACS.hazardsQueried.join(' · ')
@@ -1670,7 +1745,11 @@ onUnmounted(() => {
                         'Point'
                       }}</dd>
                       <dt>Geometry retrieved</dt
-                      ><dd>{{ utcTime(point.retrievedAt) }}</dd>
+                      ><dd>{{
+                        utcTime(
+                          point.retrievedAt ?? sourceInfo.pointRetrievedAt,
+                        )
+                      }}</dd>
                     </dl>
                     <ul v-if="point.retrievalUrls?.length">
                       <li

@@ -221,6 +221,7 @@ const DISPLAY_KEYS = new Set([
   'color',
   'label',
   'fields',
+  'fieldLabels',
   'rank',
   'colorBy',
   'legend',
@@ -599,15 +600,37 @@ function checkDisplay(entry, errors) {
   )
     errors.push('display.fields must list up to four property names');
   if (
+    display.fieldLabels !== undefined &&
+    !(
+      isObject(display.fieldLabels) &&
+      Object.keys(display.fieldLabels).length <= 24 &&
+      Object.entries(display.fieldLabels).every(
+        ([field, label]) => FIELD_PATTERN.test(field) && isText(label, 48),
+      )
+    )
+  )
+    errors.push('display.fieldLabels must map property names to plain names');
+  if (
     display.rank !== undefined &&
     !(
       isObject(display.rank) &&
       FIELD_PATTERN.test(display.rank.field ?? '') &&
       ['desc', 'asc'].includes(display.rank.order ?? 'desc') &&
-      Object.keys(display.rank).every((key) => ['field', 'order'].includes(key))
+      // Named classes carry their own order.
+      (display.rank.values === undefined ||
+        (display.rank.order === undefined &&
+          Array.isArray(display.rank.values) &&
+          display.rank.values.length > 0 &&
+          display.rank.values.length <= 12 &&
+          display.rank.values.every((value) => isText(value, 80)))) &&
+      Object.keys(display.rank).every((key) =>
+        ['field', 'order', 'values'].includes(key),
+      )
     )
   )
-    errors.push('display.rank needs a property field and order (desc|asc)');
+    errors.push(
+      'display.rank needs a property field and order (desc|asc) or values',
+    );
   if (display.colorBy !== undefined) {
     const { colorBy } = display;
     const colors = isObject(colorBy)
@@ -698,10 +721,14 @@ function checkDisplay(entry, errors) {
     errors.push('display.opacity must be in (0, 1]');
   if (
     kind === 'tiles' &&
-    (display.label || display.fields || display.rank || display.colorBy)
+    (display.label ||
+      display.fields ||
+      display.fieldLabels ||
+      display.rank ||
+      display.colorBy)
   )
     errors.push(
-      'display.label, fields, rank and colorBy apply to datasets only',
+      'display.label, fields, fieldLabels, rank and colorBy apply to datasets only',
     );
 }
 

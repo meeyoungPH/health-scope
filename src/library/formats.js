@@ -117,6 +117,12 @@ function updatedLine({ at, dateOnly }) {
     : `Updated ${day}, ${new Date(at).toISOString().slice(11, 16)} UTC`;
 }
 
+/** A class value in the words its legend uses ("Short Term" → "Acute care"). */
+function valueLabel(field, value, { colorBy } = {}) {
+  if (colorBy?.field !== field || colorBy.breaks) return value;
+  return colorBy.labels?.[value] ?? value;
+}
+
 /**
  * Give a feature the presentation fields the map reads: `name` for its label
  * and `__gevDetails` for its card: up to two fields, then when the provider
@@ -145,7 +151,10 @@ export function presentLibraryProperties(
   const details = [];
   for (const field of display.fields || []) {
     const value = cleanValue(readPath(source, field), MAX_DETAIL_CHARS);
-    if (value) details.push(`${field.split('.').pop()}: ${value}`);
+    if (value)
+      details.push(
+        `${display.fieldLabels?.[field] ?? field.split('.').pop()}: ${valueLabel(field, value, display)}`,
+      );
     if (details.length === 2) break;
   }
   const updated = libraryRecordUpdate(source, freshness);
@@ -154,6 +163,11 @@ export function presentLibraryProperties(
     result.__gevUpdated = updated;
   }
   result.__gevDetails = details;
+  // How the feature's card names its fields; shared, not copied per feature.
+  if (display.fieldLabels) result.__gevFieldLabels = display.fieldLabels;
+  const { colorBy } = display;
+  if (colorBy?.labels && !colorBy.breaks)
+    result.__gevValueLabels = { [colorBy.field]: colorBy.labels };
   // The value a colorBy legend groups on, flattened so nested fields
   // (EONET's categories.0.title) colour the same in every renderer.
   if (display.colorBy)
@@ -247,8 +261,13 @@ export function latestFeaturePerSite(features, field, siteField) {
 /** Highest importance a manifest rank can add (below the named/unnamed gap). */
 export const LIBRARY_RANK_MAX = 600;
 
-function rankValue(properties, field) {
+function rankValue(properties, { field, values }) {
   const raw = readPath(properties, field);
+  // Named classes, most important first ("Major" before "Minor").
+  if (values) {
+    const index = values.indexOf(raw);
+    return index < 0 ? null : -index;
+  }
   if (typeof raw === 'number') return Number.isFinite(raw) ? raw : null;
   if (typeof raw !== 'string' || !raw.trim()) return null;
   const number = Number(raw);
@@ -262,7 +281,7 @@ function rankValue(properties, field) {
  * so a capped dataset keeps its top features and the map's level of detail
  * can prefer them. Features without a value keep their order, last.
  * @param {object[]} features
- * @param {{ field: string, order?: 'desc'|'asc' }} rank
+ * @param {{ field: string, order?: 'desc'|'asc', values?: string[] }} rank
  * @returns {Array<{ feature: object, value: number|null }>}
  */
 function rankCandidates(features, rank) {
@@ -271,7 +290,7 @@ function rankCandidates(features, rank) {
     .map((feature, index) => ({
       feature,
       index,
-      value: rankValue(feature?.properties, rank.field),
+      value: rankValue(feature?.properties, rank),
     }))
     .sort((a, b) => {
       if (a.value === null || b.value === null)

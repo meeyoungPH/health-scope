@@ -529,7 +529,10 @@ export function formatFact(
     )
       return { value: '', age: Math.max(0, nowMs - number) };
     // Any other moment reads as a date.
-    if (/(Time|Ms|At)$/.test(field) && isEpochMs(number))
+    if (
+      (/(Time|Ms|At)$/.test(field) || /_(date|dt)$/i.test(field)) &&
+      isEpochMs(number)
+    )
       return {
         value: new Date(number).toLocaleDateString('en-GB', {
           day: 'numeric',
@@ -590,7 +593,13 @@ export function formatFact(
  */
 export function recordFacts(
   record,
-  { nowMs = Date.now(), skip = [], kind = '' } = {},
+  {
+    nowMs = Date.now(),
+    skip = [],
+    kind = '',
+    fieldLabels = null,
+    valueLabels = null,
+  } = {},
 ) {
   const facts = [];
   let observedAgeMs = null;
@@ -602,7 +611,11 @@ export function recordFacts(
   for (const field of fields) {
     if (HIDDEN_FACTS.has(field) || seen.has(field)) continue;
     seen.add(field);
-    const formatted = formatFact(field, record[field], { nowMs, kind });
+    const named = valueLabels?.[field]?.[text(record[field])];
+    const formatted = formatFact(field, named ?? record[field], {
+      nowMs,
+      kind,
+    });
     if (!formatted) continue;
     if (formatted.age !== undefined) {
       observedAgeMs ??= formatted.age;
@@ -613,6 +626,7 @@ export function recordFacts(
         field,
         // An index goes by the scale it is on (AQHI, AQI).
         label:
+          fieldLabels?.[field] ||
           (field === 'value' && text(record.scale)) ||
           FACT_LABELS[field] ||
           spellOut(field),
@@ -640,6 +654,8 @@ function propertyFacts(properties, nowMs) {
   const { facts, observedAgeMs } = recordFacts(keep, {
     nowMs,
     skip: updated?.field ? [updated.field] : [],
+    fieldLabels: properties?.__gevFieldLabels,
+    valueLabels: properties?.__gevValueLabels,
   });
   if (!updated) return { facts, observedAgeMs };
   // How old the record is comes first: it qualifies every other fact.

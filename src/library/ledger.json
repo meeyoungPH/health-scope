@@ -102,5 +102,8 @@
   ["fema-open-shelters", "2s"],
   ["fema-dialysis-centers", "2t"],
   ["wfigs-incident-locations", "2u"],
-  ["epa-radnet-monitors", "2v"]
+  ["epa-radnet-monitors", "2v"],
+  ["epa-wastewater-plants", "2w"],
+  ["faa-airports-heliports", "2x"],
+  ["usgs-fire-ems-stations", "2y"]
 ]
