@@ -88,6 +88,9 @@ export function clusterEventPoints(
         historical: [...choices.values()].every(
           (item) => item.activityState === 'historical',
         ),
+        unconfirmed: [...choices.values()].some(
+          (item) => item.activityState === 'uncertain',
+        ),
         topic: counts.size === 1 ? anchor.topic : null,
         counts: [...counts.values()],
         choices: [...choices.values()],
@@ -111,7 +114,9 @@ export function eventMarkerIcon(marker, selected) {
   const dash =
     marker.historical || marker.activityState === 'historical'
       ? ' stroke-dasharray="3 2"'
-      : '';
+      : marker.unconfirmed || marker.activityState === 'uncertain'
+        ? ' stroke-dasharray="1 2"'
+        : '';
   const badge =
     `<rect x="2" y="2" width="${width - 4}" height="24" rx="12" fill="${INK}" stroke="${INK}" stroke-width="4"/>` +
     `<rect x="2" y="2" width="${width - 4}" height="24" rx="12" fill="none" stroke="${CASING}" stroke-width="${selected ? 3 : 1.5}"${dash}/>`;

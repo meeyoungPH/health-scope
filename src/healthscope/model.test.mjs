@@ -17,6 +17,7 @@ import {
   UNKNOWN_LOCATION,
   utcTime,
   sourceUpdatedAt,
+  wahisRecentlyUpdated,
 } from './model.js';
 
 test('explicit CDC removals are distinct, hidden by default, and searchable when unlisted records are included', () => {
@@ -335,6 +336,17 @@ test('source coordinates retain precision; jurisdiction fallbacks share the fine
   assert.equal(mapped.byEvent.get('GDACS:TC:3')[0].name, 'Canada');
 });
 
+test('WAHIS events count as recent for 30 days after their latest report', () => {
+  const now = Date.parse('2026-12-22T12:00:00Z');
+  const updated = (submissionRaw) =>
+    wahisRecentlyUpdated({ submissionRaw }, now);
+  assert.equal(updated('2026-12-15'), true);
+  assert.equal(updated('2026-11-23'), true);
+  assert.equal(updated('2026-11-21'), false);
+  assert.equal(updated(null), false);
+  assert.equal(updated('not a date'), false);
+});
+
 test('WAHIS list and map retain outbreak activity independent of parent status', () => {
   const coordinates = { longitude: -52.123456, latitude: 0 };
   const source = [
@@ -412,10 +424,18 @@ test('WAHIS list and map retain outbreak activity independent of parent status',
     false,
   );
   const current = mapLocations(records);
-  assert.equal(current.wahisOutbreakPoints, 1);
+  assert.equal(current.wahisOutbreakPoints, 4);
   assert.deepEqual(
-    current.points.map(({ outbreakId }) => outbreakId),
-    ['6'],
+    current.points.map(({ outbreakId, activityState }) => [
+      outbreakId,
+      activityState,
+    ]),
+    [
+      ['4444', 'uncertain'],
+      ['6', 'active'],
+      ['7', 'uncertain'],
+      ['9', 'uncertain'],
+    ],
   );
   const history = mapLocations(records, null, null, {
     includeHistorical: true,
@@ -427,16 +447,19 @@ test('WAHIS list and map retain outbreak activity independent of parent status',
       activityState,
     ]),
     [
+      ['WAHIS:1', '4444', 'uncertain'],
       ['WAHIS:1', '5', 'historical'],
       ['WAHIS:1', '6', 'active'],
+      ['WAHIS:1', '7', 'uncertain'],
+      ['WAHIS:1', '9', 'uncertain'],
       ['WAHIS:2', '5', 'historical'],
       ['WAHIS:3', '6', 'historical'],
       ['WAHIS:13', '5', 'historical'],
       ['WAHIS:14', '5', 'historical'],
     ],
   );
-  assert.equal(history.points[1].id, current.points[0].id);
-  assert.deepEqual(history.points[1].pos, { lon: -52.123456, lat: 0 });
+  assert.equal(history.points[2].id, current.points[1].id);
+  assert.deepEqual(history.points[2].pos, { lon: -52.123456, lat: 0 });
 });
 
 test('country matching respects exact source labels and leaves ambiguous labels unresolved', () => {

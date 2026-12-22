@@ -135,11 +135,9 @@ export function wahisVisibleOutbreaks(record, includeHistorical = false) {
   );
 }
 
+/** The WAHIS export never states that an outbreak is active, so open outbreaks map as unconfirmed. */
 export function wahisMappedOutbreaks(record, includeHistorical = false) {
-  return wahisVisibleOutbreaks(record, includeHistorical).filter(
-    (point) =>
-      validPoint(point) && wahisOutbreakActivity(record, point) !== 'uncertain',
-  );
+  return wahisVisibleOutbreaks(record, includeHistorical).filter(validPoint);
 }
 
 export function wahisPointFacts(record, point) {
@@ -406,6 +404,19 @@ export function sourceUpdatedAt(snapshot, sourceId) {
     if (Number.isFinite(time)) return time;
   }
   return null;
+}
+
+/** WAHIS events show only when WAHIS received a report on them within this many days. */
+export const WAHIS_RECENT_DAYS = 30;
+
+export function wahisRecentlyUpdated(record, now = Date.now()) {
+  const reported = Date.parse(
+    `${clean(record?.submissionRaw).slice(0, 10)}T00:00:00Z`,
+  );
+  return (
+    Number.isFinite(reported) &&
+    now - reported <= WAHIS_RECENT_DAYS * 24 * 60 * 60 * 1000
+  );
 }
 
 export function filterEvents(

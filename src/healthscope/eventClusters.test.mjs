@@ -97,5 +97,10 @@ test('a WAHIS cluster keeps overlapping outbreaks from the same event distinct',
   assert.equal(cluster.count, 2);
   assert.equal(cluster.eventCount, 1);
   assert.equal(cluster.outbreakCount, 2);
-  assert.match(eventMarkerIcon(cluster, false).image.svg, /stroke-dasharray/);
+  assert.match(eventMarkerIcon(cluster, false).image.svg, /dasharray="3 2"/);
+
+  const open = { ...one, activityState: 'uncertain' };
+  const [mixed] = clusterEventPoints([open, two], viewport);
+  for (const marker of [open, mixed])
+    assert.match(eventMarkerIcon(marker, false).image.svg, /dasharray="1 2"/);
 });

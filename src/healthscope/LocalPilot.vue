@@ -40,6 +40,8 @@ import { useEntityCardStore } from '../ui/stores/entityCard.js';
 import { applicationPinia } from '../ui/vueRuntime.js';
 import {
   filterEvents,
+  wahisRecentlyUpdated,
+  WAHIS_RECENT_DAYS,
   CDC_UNLISTED,
   gdacsScoreLabel,
   locationNames,
@@ -192,7 +194,11 @@ watch(
 );
 
 const events = computed(() =>
-  (snapshot.value?.records ?? []).filter(passesEventScoreFilter),
+  (snapshot.value?.records ?? []).filter(
+    (row) =>
+      passesEventScoreFilter(row) &&
+      (row.source !== 'WAHIS' || wahisRecentlyUpdated(row)),
+  ),
 );
 const travelRecords = computed(() =>
   travelEventRecords(travelNoticesState.records),
@@ -412,7 +418,11 @@ const wahisRows = computed(() =>
 );
 const activeWahisPointCount = computed(() =>
   wahisRows.value.reduce(
-    (count, row) => count + wahisMappedOutbreaks(row).length,
+    (count, row) =>
+      count +
+      wahisMappedOutbreaks(row).filter(
+        (point) => wahisOutbreakActivity(row, point) === 'active',
+      ).length,
     0,
   ),
 );
@@ -1110,13 +1120,17 @@ onUnmounted(() => {
                   <p v-else-if="mapSummary" class="hs-muted">
                     {{ mappedCount }} on map · {{ unmappedCount }} list only
                   </p>
+                  <p v-if="wahisRows.length" class="hs-muted">
+                    WAHIS shows events with a report in the last
+                    {{ WAHIS_RECENT_DAYS }} days.
+                  </p>
                   <p v-if="uncertainWahisCount" class="hs-muted">
                     {{ uncertainWahisCount }} WAHIS
                     {{
                       uncertainWahisCount === 1 ? 'event has' : 'events have'
                     }}
-                    uncertain or missing outbreak evidence. Uncertain locations
-                    are list only.
+                    uncertain or missing outbreak evidence. Dotted markers show
+                    outbreaks with no reported end date.
                   </p>
                   <p
                     v-if="
@@ -1263,10 +1277,10 @@ onUnmounted(() => {
                     }}</dd>
                   </dl>
                   <p
-                    >The default map requires source evidence of active
-                    outbreaks. The history option adds eligible ended outbreaks
-                    and outbreaks from resolved events. Records with uncertain
-                    activity remain available in Events.</p
+                    >The default map shows outbreaks with no reported end date.
+                    WAHIS does not state whether they are still active, so their
+                    markers are dotted. The history option adds eligible ended
+                    outbreaks and outbreaks from resolved events.</p
                   >
                   <p v-if="typeof wahisCoverage.provenance === 'string'">{{
                     wahisCoverage.provenance
@@ -1560,8 +1574,8 @@ onUnmounted(() => {
                     <p
                       v-if="selectedOutbreak.activityState === 'uncertain'"
                       class="hs-muted"
-                      >This outbreak stays in the event list because the source
-                      did not confirm when it was active.</p
+                      >WAHIS reports no end date for this outbreak and does not
+                      confirm that it is still active.</p
                     >
                     <p
                       v-if="selectedOutbreak.observedInLatestExport === false"

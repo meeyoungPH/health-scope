@@ -27,6 +27,7 @@ const wahis = {
   status: 'On-going',
   countryLabels: ['Canada'],
   sourceLink: 'https://wahis.woah.org/#/report-info?reportId=10',
+  submissionRaw: new Date().toISOString().slice(0, 10),
 };
 const stable = {
   ...wahis,
@@ -736,7 +737,7 @@ test('cluster expansion shows topic counts and opens exactly its source records 
   assert.equal(document.activeElement, $('.hs-details'));
 });
 
-test('WAHIS detail selects outbreak IDs and history never maps uncertain activity', async (t) => {
+test('WAHIS detail selects outbreak IDs and uncertain activity maps as unconfirmed', async (t) => {
   const coordinates = { latitude: 21, longitude: 36 };
   const record = {
     ...wahis,
@@ -771,12 +772,12 @@ test('WAHIS detail selects outbreak IDs and history never maps uncertain activit
     [record],
   );
   await settle();
-  assert.equal(mapped.wahisOutbreakPoints, 1);
-  const active = mapped.points[0];
+  assert.equal(mapped.wahisOutbreakPoints, 2);
+  const active = mapped.points[1];
   eventRow(wahis.key).click();
   await settle();
   const selector = '.hs-details select';
-  assert.equal($(selector).value, '333');
+  assert.equal($(selector).value, '222');
   assert.match($('.hs-details').textContent, /WAHIS event ID/);
   assert.doesNotMatch($(selector).textContent, /111/);
   $(selector).value = '222';
@@ -786,16 +787,17 @@ test('WAHIS detail selects outbreak IDs and history never maps uncertain activit
     $('.hs-details').textContent,
     /Approximate location reported by WAHIS/,
   );
-  assert.equal(button('Focus map'), undefined);
+  assert.match($('.hs-details').textContent, /does not\s+confirm that it is/);
+  assert.ok(button('Focus map'));
   $('.hs-history-filter input').click();
   await settle();
   assert.equal($(selector).value, '222');
-  assert.equal(mapped.wahisOutbreakPoints, 2);
+  assert.equal(mapped.wahisOutbreakPoints, 3);
   assert.deepEqual(
     mapped.points.map(({ outbreakId }) => outbreakId),
-    ['111', '333'],
+    ['111', '222', '333'],
   );
-  assert.equal(mapped.points[1].id, active.id);
+  assert.equal(mapped.points[2].id, active.id);
   interact({ type: 'activate', choices: [mapped.points[0]] });
   await settle();
   assert.equal($(selector).value, '111');
