@@ -340,7 +340,7 @@ test('colorBy colours each feature’s fill, stem, dot and label accent', async 
   );
 });
 
-test('library card lines reach the label copy, the first two only', async () => {
+test('library card lines reach the label copy, the first three only', async () => {
   const { localInfrastructureOverlayCopy } =
     await import('../data/localGeojsonCore.js');
   assert.deepEqual(
@@ -348,6 +348,6 @@ test('library card lines reach the label copy, the first two only', async () => 
       { name: 'Dam', __gevDetails: ['River: Nile', ' ', 'Height: 111 m', 'x'] },
       'lib-test',
     ),
-    { title: 'Dam', details: ['River: Nile'] },
+    { title: 'Dam', details: ['River: Nile', 'Height: 111 m'] },
   );
 });

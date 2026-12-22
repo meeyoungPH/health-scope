@@ -81,6 +81,42 @@ function readPath(properties, path) {
   return value;
 }
 
+const UPDATED_DAY = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+
+/**
+ * When the provider last updated a record, for its card: `at` (epoch ms, null
+ * when the record does not say) and `dateOnly` when the provider gives a day
+ * without a time. Null for an entry that makes no per-record claim.
+ * @param {object} properties
+ * @param {{ field?: string, cadence?: string }|null} freshness
+ * @returns {{ field: string|null, at: number|null, dateOnly: boolean }|null}
+ */
+export function libraryRecordUpdate(properties, freshness) {
+  if (!freshness?.field && freshness?.cadence !== 'unknown') return null;
+  const field = freshness.field ?? null;
+  const raw = field ? readPath(properties, field) : null;
+  return {
+    field,
+    at: field ? libraryFeatureTime(properties, field) : null,
+    dateOnly: typeof raw === 'string' && DATE_ONLY.test(raw.trim()),
+  };
+}
+
+/** The card line for a record's update time. An absolute time stays true
+ * however long the card is open. */
+function updatedLine({ at, dateOnly }) {
+  if (at === null) return 'Update time unknown';
+  const day = UPDATED_DAY.format(at);
+  return dateOnly
+    ? `Updated ${day}`
+    : `Updated ${day}, ${new Date(at).toISOString().slice(11, 16)} UTC`;
+}
+
 /** A class value in the words its legend uses ("Short Term" → "Acute care"). */
 function valueLabel(field, value, { colorBy } = {}) {
   if (colorBy?.field !== field || colorBy.breaks) return value;
@@ -89,13 +125,19 @@ function valueLabel(field, value, { colorBy } = {}) {
 
 /**
  * Give a feature the presentation fields the map reads: `name` for its label
- * and `__gevDetails` (up to two lines) for its card. Upstream properties are
- * kept as they are; feed data is never translated.
+ * and `__gevDetails` for its card: up to two fields, then when the provider
+ * last updated the record. Upstream properties are kept as they are; feed
+ * data is never translated.
  * @param {object} properties
  * @param {{ label?: string, fields?: string[] }} display
+ * @param {object|null} [freshness] The manifest's `freshness`.
  * @returns {object}
  */
-export function presentLibraryProperties(properties, display = {}) {
+export function presentLibraryProperties(
+  properties,
+  display = {},
+  freshness = null,
+) {
   const source =
     properties && typeof properties === 'object' && !Array.isArray(properties)
       ? properties
@@ -114,6 +156,11 @@ export function presentLibraryProperties(properties, display = {}) {
         `${display.fieldLabels?.[field] ?? field.split('.').pop()}: ${valueLabel(field, value, display)}`,
       );
     if (details.length === 2) break;
+  }
+  const updated = libraryRecordUpdate(source, freshness);
+  if (updated) {
+    details.push(updatedLine(updated));
+    result.__gevUpdated = updated;
   }
   result.__gevDetails = details;
   // How the feature's card names its fields; shared, not copied per feature.
@@ -151,6 +198,7 @@ export function breakKey(value, breaks) {
   return key;
 }
 
+const DATE_ONLY = /^\d{4}[-/]\d{2}[-/]\d{2}$/;
 const ZONELESS_TIME = /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(:\d{2}(\.\d+)?)?$/;
 
 /**
@@ -169,7 +217,11 @@ export function libraryFeatureTime(properties, field) {
   const text = raw.trim();
   if (/^\d+$/.test(text)) return libraryFeatureTime({ t: Number(text) }, 't');
   const time = Date.parse(
-    ZONELESS_TIME.test(text) ? `${text.replace(' ', 'T')}Z` : text,
+    DATE_ONLY.test(text)
+      ? text.replaceAll('/', '-')
+      : ZONELESS_TIME.test(text)
+        ? `${text.replace(' ', 'T')}Z`
+        : text,
   );
   return Number.isFinite(time) ? time : null;
 }
@@ -185,16 +237,25 @@ export function newestFeatureTime(features, field) {
 }
 
 /**
- * Keep only the features stamped with the newest time (`latestOnly`), so a
- * feed of every monitor's last 24 hourly readings draws one per monitor.
- * Features without a time are dropped with the older ones.
+ * Keep each site's newest reading (`latestPer` names the site's id), so a
+ * feed of every monitor's last few hourly readings draws one per monitor and
+ * a monitor that missed the latest hour stays, with its own time. A reading
+ * without a time gives way to one that has it; features without a site id are
+ * all kept.
  */
-export function latestFeaturesOnly(features, field) {
-  const newest = newestFeatureTime(features, field);
-  if (newest === null) return features;
-  return features.filter(
-    (feature) => libraryFeatureTime(feature?.properties, field) === newest,
-  );
+export function latestFeaturePerSite(features, field, siteField) {
+  const newest = new Map();
+  for (const feature of features) {
+    const site = cleanValue(
+      readPath(feature?.properties, siteField),
+      MAX_NAME_CHARS,
+    );
+    const key = site || feature;
+    const time = libraryFeatureTime(feature?.properties, field) ?? -Infinity;
+    if (!newest.has(key) || time > newest.get(key).time)
+      newest.set(key, { feature, time });
+  }
+  return [...newest.values()].map(({ feature }) => feature);
 }
 
 /** Highest importance a manifest rank can add (below the named/unnamed gap). */
@@ -241,10 +302,13 @@ function rankCandidates(features, rank) {
 /**
  * Bound and present a list of candidate features.
  * @param {unknown[]} candidates
- * @param {{ maxFeatures: number, display?: object }} options
+ * @param {{ maxFeatures: number, display?: object, freshness?: object|null }} options
  * @returns {{ features: object[], dropped: number, truncated: boolean }}
  */
-export function boundLibraryFeatures(candidates, { maxFeatures, display }) {
+export function boundLibraryFeatures(
+  candidates,
+  { maxFeatures, display, freshness = null },
+) {
   const valid = [];
   let dropped = 0;
   for (const candidate of candidates) {
@@ -257,7 +321,11 @@ export function boundLibraryFeatures(candidates, { maxFeatures, display }) {
   const kept = ranked.slice(0, maxFeatures);
   const scored = kept.filter(({ value }) => value !== null).length;
   const features = kept.map(({ feature, value }, position) => {
-    const properties = presentLibraryProperties(feature.properties, display);
+    const properties = presentLibraryProperties(
+      feature.properties,
+      display,
+      freshness,
+    );
     // Importance for the map's level of detail: the top feature earns the
     // most, the least important ranked feature none.
     if (display?.rank)
@@ -534,12 +602,13 @@ export async function loadLibraryDataset(
   }
   const freshness = entry.freshness;
   const kept =
-    freshness?.latestOnly && freshness.field
-      ? latestFeaturesOnly(candidates, freshness.field)
+    freshness?.latestPer && freshness.field
+      ? latestFeaturePerSite(candidates, freshness.field, freshness.latestPer)
       : candidates;
   const bounded = boundLibraryFeatures(kept, {
     maxFeatures: source.maxFeatures,
     display,
+    freshness,
   });
   return {
     type: 'FeatureCollection',

@@ -43,6 +43,7 @@ const CADENCE_LABELS = Object.freeze({
   monthly: msg('Monthly'),
   yearly: msg('Yearly'),
   static: msg('Reference (rarely)'),
+  unknown: msg('Unknown'),
 });
 
 const KIND_LABELS = Object.freeze({

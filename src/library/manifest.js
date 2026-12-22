@@ -153,6 +153,7 @@ export const FRESHNESS_CADENCES = Object.freeze([
   'monthly',
   'yearly',
   'static',
+  'unknown',
 ]);
 /** The staleness threshold an entry may set, in hours (15 min to a year). */
 export const MIN_STALE_AFTER_HOURS = 0.25;
@@ -528,8 +529,10 @@ function validBreaks(colorBy) {
  * `freshness`: how current the data is, for the panel row. `field` names a
  * per-feature timestamp (the newest is the data's "as of"), `cadence` how
  * often the provider publishes, `staleAfterHours` when the row reads STALE,
- * and `latestOnly` keeps only the features stamped with the newest time (a
- * feed that serves the last 24 hourly readings of every monitor).
+ * and `latestPer` names the property that identifies a site, to keep each
+ * site's newest feature (a feed that serves the last hourly readings of every
+ * monitor). Cadence `unknown` is for a provider that does not say how old its
+ * data is.
  */
 function checkFreshness(entry, errors) {
   const { freshness, kind } = entry;
@@ -538,7 +541,7 @@ function checkFreshness(entry, errors) {
     return;
   }
   for (const key of Object.keys(freshness))
-    if (!['field', 'cadence', 'staleAfterHours', 'latestOnly'].includes(key))
+    if (!['field', 'cadence', 'staleAfterHours', 'latestPer'].includes(key))
       errors.push(`freshness.${key} is not a known field`);
   if (!FRESHNESS_CADENCES.includes(freshness.cadence))
     errors.push(
@@ -564,10 +567,14 @@ function checkFreshness(entry, errors) {
   if (freshness.staleAfterHours !== undefined && !freshness.field)
     errors.push('freshness.staleAfterHours needs freshness.field');
   if (
-    freshness.latestOnly !== undefined &&
-    (typeof freshness.latestOnly !== 'boolean' || !freshness.field)
+    freshness.latestPer !== undefined &&
+    (typeof freshness.latestPer !== 'string' ||
+      !FIELD_PATTERN.test(freshness.latestPer) ||
+      !freshness.field)
   )
-    errors.push('freshness.latestOnly is a boolean and needs freshness.field');
+    errors.push(
+      'freshness.latestPer is a property name and needs freshness.field',
+    );
   if (kind === 'pack') errors.push('freshness applies to datasets and tiles');
 }
 
