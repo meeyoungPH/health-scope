@@ -8,6 +8,7 @@ import { apiNotFoundPlugin } from './api-not-found.js';
 import { conformanceReferencesPlugin } from './conformance-references.js';
 import { googleTokenUnavailablePlugin } from './google-token-unavailable.js';
 import { healthScopeLocalPilotPlugin } from './healthscope-local.js';
+import { healthScopeGdacsPlugin } from './healthscope-gdacs.js';
 import { healthScopeFraRailPlugin } from './healthscope-fra-rail.js';
 import { healthScopeTravelNoticesPlugin } from './healthscope-travel-notices.js';
 import { healthScopeStateBoundaryPlugin } from './healthscope-state-boundaries.js';
@@ -37,6 +38,9 @@ export function standaloneConfig(
       googleTokenUnavailablePlugin(),
       conformanceReferencesPlugin(),
       healthScopeLocalPilotPlugin({
+        enabled: process.env.HEALTHSCOPE_LOCAL_PILOT === '1',
+      }),
+      healthScopeGdacsPlugin({
         enabled: process.env.HEALTHSCOPE_LOCAL_PILOT === '1',
       }),
       healthScopeFraRailPlugin({

@@ -83,10 +83,12 @@ function mount(
   mapContext,
   records = [wahis, stable, historical, gdacs],
   wahisSource = {},
+  liveGdacs = () => new Response('{}', { status: 503 }),
 ) {
   const requests = [];
   t.mock.method(globalThis, 'fetch', async (url, options) => {
     requests.push({ url, options });
+    if (url === '/api/healthscope/gdacs') return liveGdacs();
     return new Response(
       JSON.stringify({
         scope: 'local-healthscope-pilot',
@@ -181,7 +183,7 @@ test('search result blur leaves the dashboard in place through a pointer click',
   assert.equal(disconnect.mock.callCount(), 1);
 });
 
-test('dashboard sends all filtered rows to the globe and requests only a read-only snapshot', async (t) => {
+test('dashboard sends all filtered rows to the globe and requests only the read-only snapshot and live GDACS events', async (t) => {
   const render = [];
   const { requests } = mount(t, {
     async setRecords(records) {
@@ -195,8 +197,10 @@ test('dashboard sends all filtered rows to the globe and requests only a read-on
     },
   });
   await settle();
-  assert.equal(requests.length, 1);
-  assert.equal(requests[0].url, '/api/healthscope/local-pilot');
+  assert.deepEqual(
+    requests.map(({ url }) => url),
+    ['/api/healthscope/local-pilot', '/api/healthscope/gdacs'],
+  );
   assert.equal(requests[0].options.headers['X-HealthScope-Local-Pilot'], '1');
   assert.deepEqual(render.at(-1), [wahis.key, stable.key, gdacs.key]);
   assert.equal($('.hs-account'), null);
@@ -221,6 +225,75 @@ test('dashboard sends all filtered rows to the globe and requests only a read-on
   await settle();
   assert.deepEqual(render.at(-1), []);
   assert.match($('.healthscope').textContent, /Select a source layer/);
+});
+
+test('live GDACS events replace the snapshot ones and refresh without disturbing the reader', async (t) => {
+  t.mock.timers.enable({ apis: ['setInterval'] });
+  const live = (retrievedAt, records, extra) =>
+    new Response(
+      JSON.stringify({ source: { live: true, retrievedAt }, records, ...extra }),
+    );
+  const flood = {
+    ...gdacs,
+    key: 'GDACS:FL:30',
+    title: 'Flood',
+    sourceEventAlertScore: 2,
+  };
+  let answer = () => live('2026-12-22T12:00:00.000Z', [flood]);
+  const render = [];
+  const { requests, unmount } = mount(
+    t,
+    {
+      async setRecords(records) {
+        render.push(records.map(({ key }) => key));
+        return { byEvent: new Map(), pointEvents: 0, boundaryEvents: 0 };
+      },
+    },
+    [wahis, gdacs],
+    {},
+    () => answer(),
+  );
+  await settle();
+  await settle();
+  assert.equal(eventRow(gdacs.key), null);
+  assert.ok(eventRow(flood.key));
+  assert.ok(eventRow(wahis.key));
+  assert.equal(
+    source('GDACS').lastUpdate,
+    Date.parse('2026-12-22T12:00:00.000Z'),
+  );
+  assert.equal(source('GDACS').error, null);
+
+  const tick = async () => {
+    t.mock.timers.tick(5 * 60_000);
+    await settle();
+    await settle();
+  };
+  eventRow(flood.key).click();
+  await settle();
+  const drawn = render.length;
+  answer = () => live('2026-12-22T12:15:00.000Z', [flood]);
+  await tick();
+  assert.equal(render.length, drawn, 'unchanged events are not redrawn');
+  assert.match($('.hs-details').textContent, /Flood/);
+  assert.match($('.healthscope').textContent, /updated\s+2026-12-22 12:15:00/);
+
+  answer = () => new Response('{}', { status: 503 });
+  await tick();
+  assert.match(source('GDACS').error, /refresh failed/);
+  assert.equal(source('WAHIS').error, null);
+  assert.match($('.hs-results').textContent, /GDACS refresh failed/);
+  assert.ok(eventRow(flood.key), 'a failed refresh keeps the events');
+
+  answer = () => live('2026-12-22T12:30:00.000Z', [], { stale: true });
+  await tick();
+  assert.equal(eventRow(flood.key), null);
+  assert.match(source('GDACS').error, /refresh failed/);
+
+  unmount();
+  const asked = requests.length;
+  await tick();
+  assert.equal(requests.length, asked, 'the timer stops with the dashboard');
 });
 
 test('GDACS cutoff agrees across the layer count, Events list, and records sent to the globe', async (t) => {
