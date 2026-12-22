@@ -107,13 +107,42 @@
 }
 
 .hs-searched-area {
-  display: flex;
+  display: grid;
   flex: none;
+  gap: 0.35rem;
+  padding: 0.4rem 1rem;
+  border-bottom: 1px solid var(--hs-border);
+}
+
+.hs-searched-place {
+  display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: 0.75rem;
-  padding: 0.4rem 1rem;
-  border-bottom: 1px solid var(--hs-border);
+}
+
+.hs-scopes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.hs-scopes button {
+  min-height: 1.75rem;
+  padding: 0.1rem 0.5rem;
+  border: 1px solid var(--hs-border);
+  border-radius: 0.25rem;
+  background: transparent;
+  font-size: 0.75rem;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.hs-scopes button[aria-pressed='true'] {
+  border-color: currentcolor;
+  background: #243b48;
+  font-weight: 600;
 }
 
 .hs-marker-preview {

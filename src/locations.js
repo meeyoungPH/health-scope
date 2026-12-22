@@ -363,8 +363,10 @@ export async function searchAndFlyTo(viewer, query, options = {}) {
     if (signal?.aborted || beforeFly?.() === false) return false;
     if (!recovered && result?.source)
       registerBundledPlaceCredit(viewer, result.source);
-    // The search may mark the area it found; a recovered landmark has none.
-    placeSearch.onArrive?.(recovered ? null : result);
+    // The search may mark the place it found; a recovered landmark has no area.
+    placeSearch.onArrive?.(
+      recovered ? { lat, lng, label, name: label, viewport } : result,
+    );
     return true;
   };
 
