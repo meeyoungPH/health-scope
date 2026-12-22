@@ -624,7 +624,7 @@ export function recordFacts(
 }
 
 /** Facts from a context-store record's properties (GeoJSON / OSM tags). */
-function propertyFacts(properties) {
+function propertyFacts(properties, nowMs) {
   const flat = {
     ...(properties || {}),
     ...(properties?.tags && typeof properties.tags === 'object'
@@ -633,10 +633,37 @@ function propertyFacts(properties) {
   };
   const keep = {};
   for (const [field, value] of Object.entries(flat)) {
-    if (NOISE_TAG.test(field)) continue;
+    if (NOISE_TAG.test(field) || field.startsWith('__gev')) continue;
     if (text(value)) keep[field] = value;
   }
-  return recordFacts(keep);
+  const updated = properties?.__gevUpdated;
+  const { facts, observedAgeMs } = recordFacts(keep, {
+    nowMs,
+    skip: updated?.field ? [updated.field] : [],
+  });
+  if (!updated) return { facts, observedAgeMs };
+  // How old the record is comes first: it qualifies every other fact.
+  return {
+    facts: [updatedFact(updated), ...facts].slice(0, MAX_FACTS),
+    observedAgeMs:
+      updated.at === null || updated.dateOnly
+        ? null
+        : Math.max(0, nowMs - updated.at),
+  };
+}
+
+/** When a Data Library record was last updated, or that nobody says. */
+function updatedFact({ at, dateOnly }) {
+  const fact = { field: 'updated', label: msg('Last updated') };
+  if (at === null) return { ...fact, ...said('Unknown', msg('Unknown')) };
+  const iso = new Date(at).toISOString();
+  return {
+    ...fact,
+    value: dateOnly
+      ? iso.slice(0, 10)
+      : `${iso.slice(0, 10)} ${iso.slice(11, 16)} UTC`,
+    words: dateOnly ? { date: at } : { dateTime: at },
+  };
 }
 
 /** A reference link a record carries (Wikipedia, Wikidata or a website). */
@@ -1014,7 +1041,7 @@ export function describeEntity(
   const fromRecord = record
     ? recordFacts(record, { nowMs, kind: kind.kind })
     : null;
-  const fromStore = stored ? propertyFacts(stored.properties) : null;
+  const fromStore = stored ? propertyFacts(stored.properties, nowMs) : null;
   const facts = [...(fromRecord?.facts || [])];
   for (const fact of fromStore?.facts || []) {
     if (facts.length >= MAX_FACTS) break;
@@ -1103,7 +1130,8 @@ export function describeEntity(
               toAt: null,
             }
           : null,
-    observedAgeMs: fromRecord?.observedAgeMs ?? null,
+    observedAgeMs:
+      fromRecord?.observedAgeMs ?? fromStore?.observedAgeMs ?? null,
     links: recordLinks(record, stored?.properties),
     source: text(stored?.source) || null,
     // What the card was built from: the layer's own record, the store's

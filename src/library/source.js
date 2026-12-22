@@ -399,6 +399,7 @@ export function createLibrarySource({
     const bounded = boundLibraryFeatures(inView, {
       maxFeatures: entry.source.maxFeatures,
       display: entry.display,
+      freshness: entry.freshness,
     });
     return {
       features: bounded.features,
@@ -498,6 +499,7 @@ export function createLibrarySource({
       const bounded = boundLibraryFeatures(body?.features || [], {
         maxFeatures: entry.source.maxFeatures,
         display: entry.display,
+        freshness: entry.freshness,
       });
       return {
         features: bounded.features,
@@ -518,7 +520,11 @@ export function createLibrarySource({
         bbox
           ? features.filter((feature) => featureInBox(feature, bbox))
           : features,
-        { maxFeatures: entry.source.maxFeatures, display: entry.display },
+        {
+          maxFeatures: entry.source.maxFeatures,
+          display: entry.display,
+          freshness: entry.freshness,
+        },
       );
       return { features: bounded.features, truncated: bounded.truncated };
     }

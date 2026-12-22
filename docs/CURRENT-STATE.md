@@ -504,7 +504,10 @@ lat/lon fields, or a paged ArcGIS FeatureServer query) renders through the same
 GeoJSON layer as Datacenters and Dams, with the manifest's label, up to two
 card fields and an optional `rank` field that orders a capped set and feeds the
 layer's level-of-detail priority (0–600, below the named/unnamed gap). A capped
-dataset reads PARTIAL. A dataset with `source.view` is view-bounded,
+dataset reads PARTIAL. When the manifest names a record time (`freshness.field`)
+each card also says when its record was last updated, and the row counts the
+records past `staleAfterHours` even when the newest is recent; with cadence
+`unknown` both say the update time is unknown. A dataset with `source.view` is view-bounded,
 for layers too large to load whole (FEMA USA Structures: ~135 million
 footprints): below `view.maxAltitudeM` it queries ArcGIS for what intersects a
 window around the point the camera looks at (half the camera height each way,

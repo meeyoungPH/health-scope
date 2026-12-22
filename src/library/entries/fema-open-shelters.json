@@ -4,7 +4,7 @@
   "family": "health",
   "title": "Open emergency shelters (FEMA & Red Cross NSS)",
   "provider": "FEMA NSS",
-  "description": "Shelters currently open in the National Shelter System, with population and capacity. Empty when no shelters are open.",
+  "description": "Shelters currently open in the National Shelter System, with population and capacity. Empty when no shelters are open. FEMA does not say when each record was last updated.",
   "icon": "⛺",
   "maintainer": "github:parkmee",
   "coverage": {
@@ -37,7 +37,7 @@
     }
   },
   "freshness": {
-    "cadence": "live"
+    "cadence": "unknown"
   },
   "licence": {
     "name": "FEMA data: U.S. government public data",

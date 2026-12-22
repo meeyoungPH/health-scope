@@ -504,3 +504,50 @@ test('a card shows the photo its layer looked up: the tracked airliner, the sele
     'CC BY 4.0',
   );
 });
+
+test('a Data Library card leads with when its record was last updated', () => {
+  const nowMs = Date.UTC(2026, 11, 22, 12);
+  const at = nowMs - 50 * 3_600_000;
+  const card = (properties) => {
+    globalThis.window = {
+      __gevContextStore: {
+        entities: new Map([
+          ['fire', { layerId: 'lib-x', label: 'Fire', properties }],
+        ]),
+      },
+    };
+    try {
+      return describeEntity(
+        manager({}),
+        { layerId: 'lib-x', id: 'fire', label: 'Fire' },
+        { nowMs },
+      );
+    } finally {
+      delete globalThis.window;
+    }
+  };
+  const dated = card({
+    IncidentSize: 5,
+    ModifiedOnDateTime_dt: at,
+    __gevRank: 600,
+    __gevUpdated: { field: 'ModifiedOnDateTime_dt', at, dateOnly: false },
+  });
+  assert.equal(dated.observedAgeMs, 50 * 3_600_000);
+  assert.deepEqual(
+    dated.facts.map(({ field, value }) => [field, value]),
+    [
+      ['updated', '2026-12-20 10:00 UTC'],
+      ['IncidentSize', '5'],
+    ],
+  );
+  const undated = card({
+    __gevUpdated: { field: null, at: null, dateOnly: false },
+  });
+  assert.equal(undated.observedAgeMs, null);
+  assert.equal(undated.facts[0].value, 'Unknown');
+  const day = card({
+    __gevUpdated: { field: 'd', at: Date.UTC(2026, 10, 26), dateOnly: true },
+  });
+  assert.equal(day.observedAgeMs, null);
+  assert.equal(day.facts[0].value, '2026-11-26');
+});

@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   breakKey,
-  latestFeaturesOnly,
+  latestFeaturePerSite,
   libraryFeatureTime,
   loadLibraryDataset,
   newestFeatureTime,
@@ -14,6 +14,7 @@ import { validateLibraryManifest } from './manifest.js';
 import { libraryFreshnessStats } from './layers.js';
 import { LIBRARY_ENTRIES } from './catalog.js';
 import { LayerPanel } from '../ui/layerPanel.js';
+import { localInfrastructureOverlayCopy } from '../data/localGeojsonCore.js';
 import { imagerySpecs } from '../ui/libraryBrowser.js';
 
 function manifest(extra = {}, source = {}, display = {}) {
@@ -46,14 +47,14 @@ const point = (properties) => ({
   properties,
 });
 
-test('freshness is validated: a known cadence, a field for staleness and latestOnly', () => {
+test('freshness is validated: a known cadence, a field for staleness and latestPer', () => {
   const ok = validateLibraryManifest(
     manifest({
       freshness: {
         field: 'ValidTime',
         cadence: 'hourly',
         staleAfterHours: 3,
-        latestOnly: true,
+        latestPer: 'site',
       },
     }),
   );
@@ -67,7 +68,11 @@ test('freshness is validated: a known cadence, a field for staleness and latestO
     bad({ cadence: 'daily', staleAfterHours: 2 }),
     /staleAfterHours needs freshness\.field/,
   );
-  assert.match(bad({ cadence: 'daily', latestOnly: true }), /latestOnly/);
+  assert.match(bad({ cadence: 'daily', latestPer: 'site' }), /latestPer/);
+  assert.match(
+    bad({ cadence: 'daily', field: 't', latestPer: true }),
+    /latestPer/,
+  );
   assert.match(
     bad({ cadence: 'daily', field: 't', staleAfterHours: 0 }),
     /staleAfterHours must be/,
@@ -128,34 +133,118 @@ test('feature times read ArcGIS milliseconds, epoch seconds and zoneless UTC str
   );
 });
 
-test('latestOnly keeps one reading per monitor: those at the newest time', () => {
+test('latestPer keeps each site at its own newest reading', () => {
   const features = [
-    point({ site: 'a', t: 2e12 }),
     point({ site: 'a', t: 1e12 }),
-    point({ site: 'b', t: 2e12 }),
-    point({ site: 'c' }),
+    point({ site: 'a', t: 2e12 }),
+    point({ site: 'late', t: 1e12 }),
+    point({ site: 'mixed' }),
+    point({ site: 'mixed', t: 1e12 }),
+    point({ t: 1e12 }),
+    point({}),
   ];
   assert.deepEqual(
-    latestFeaturesOnly(features, 't').map((f) => f.properties.site),
-    ['a', 'b'],
+    latestFeaturePerSite(features, 't', 'site').map(({ properties }) => [
+      properties.site,
+      properties.t,
+    ]),
+    [
+      ['a', 2e12],
+      ['late', 1e12],
+      ['mixed', 1e12],
+      [undefined, 1e12],
+      [undefined, undefined],
+    ],
   );
-  const untimed = [point({ site: 'x' })];
-  assert.equal(latestFeaturesOnly(untimed, 't'), untimed);
 });
 
-test('a latestOnly dataset loads only the newest hour', async () => {
+test('a site that missed the newest hour loads with its own time', async () => {
   const { entry } = validateLibraryManifest(
-    manifest(
-      { freshness: { field: 't', cadence: 'hourly', latestOnly: true } },
-      { format: 'geojson' },
-    ),
+    manifest({
+      freshness: { field: 't', cadence: 'hourly', latestPer: 'site' },
+    }),
   );
+  const hour = Date.UTC(2026, 11, 22, 21);
   const body = JSON.stringify({
     type: 'FeatureCollection',
-    features: [point({ t: 2e12 }), point({ t: 1e12 }), point({ t: 2e12 })],
+    features: [
+      point({ site: 'a', t: hour }),
+      point({ site: 'a', t: hour - 3_600_000 }),
+      point({ site: 'b', t: hour - 3_600_000 }),
+    ],
   });
-  const result = await loadLibraryDataset(entry, async () => body);
-  assert.equal(result.features.length, 2);
+  const { features } = await loadLibraryDataset(entry, async () => body);
+  assert.deepEqual(
+    features.map(({ properties }) => properties.__gevDetails),
+    [['Updated 22 Dec 2026, 21:00 UTC'], ['Updated 22 Dec 2026, 20:00 UTC']],
+  );
+});
+
+test('a card says when its record was updated, or that nobody says', () => {
+  const line = (properties, freshness) =>
+    presentLibraryProperties(properties, {}, freshness).__gevDetails;
+  const dated = { field: 't', cadence: 'live' };
+  const at = Date.UTC(2026, 11, 9, 4, 5);
+  assert.deepEqual(line({ t: at }, dated), ['Updated 9 Dec 2026, 04:05 UTC']);
+  assert.deepEqual(line({ t: '2026/11/26' }, dated), ['Updated 26 Nov 2026']);
+  assert.deepEqual(line({ t: null }, dated), ['Update time unknown']);
+  assert.deepEqual(line({}, { cadence: 'unknown' }), ['Update time unknown']);
+  assert.deepEqual(line({}, { cadence: 'monthly' }), []);
+  assert.deepEqual(line({}, null), []);
+});
+
+test('the update time follows both of the entry\'s own card lines', () => {
+  const shown = presentLibraryProperties(
+    { size: 5, contained: 10, t: Date.UTC(2026, 11, 9) },
+    { fields: ['size', 'contained'] },
+    { field: 't', cadence: 'live' },
+  );
+  assert.deepEqual(localInfrastructureOverlayCopy(shown, 'lib-x').details, [
+    'size: 5',
+    'contained: 10',
+    'Updated 9 Dec 2026, 00:00 UTC',
+  ]);
+});
+
+test('one new record does not vouch for the old ones', () => {
+  const { entry } = validateLibraryManifest(
+    manifest({
+      freshness: { field: 't', cadence: 'live', staleAfterHours: 24 },
+    }),
+  );
+  const now = Date.UTC(2026, 11, 22, 12);
+  const ago = (hours) => now - hours * 3_600_000;
+  const times = [ago(1), ago(24), ago(25), ago(300), null];
+  assert.deepEqual(libraryFreshnessStats(entry, ago(1), now, times), {
+    cadence: 'live',
+    dataAsOf: ago(1),
+    staleRecords: 2,
+    recordCount: 5,
+    staleAfterHours: 24,
+  });
+  assert.equal(
+    'staleRecords' in libraryFreshnessStats(entry, ago(1), now, [ago(1)]),
+    false,
+  );
+});
+
+test('the wildfire, shelter and air quality entries state their data age', () => {
+  const freshness = (id) =>
+    LIBRARY_ENTRIES.find((entry) => entry.id === id).freshness;
+  assert.equal(
+    freshness('wfigs-incident-locations').field,
+    'ModifiedOnDateTime_dt',
+  );
+  assert.equal(freshness('fema-open-shelters').cadence, 'unknown');
+  assert.equal(freshness('epa-airnow-aqi').latestPer, 'AQSID');
+  // A site id or time the query leaves out would silently merge or undate.
+  for (const { id, source, freshness: claim } of LIBRARY_ENTRIES)
+    for (const field of [claim?.field, claim?.latestPer].filter(Boolean))
+      if (source.query?.outFields && source.query.outFields !== '*')
+        assert.ok(
+          source.query.outFields.split(',').includes(field),
+          `${id} requests ${field}`,
+        );
 });
 
 test('freshness stats carry the cadence, the data time and STALE past the threshold', () => {
@@ -204,6 +293,20 @@ test('a row says when the provider measured and how often it publishes', () => {
     'STALE · EPA AirNow · data 4d ago',
   );
   assert.equal(row({}), 'EPA AirNow · just now');
+  assert.equal(
+    row({
+      dataAsOf: now - 3 * 60_000,
+      cadence: 'live',
+      staleRecords: 91,
+      recordCount: 113,
+      staleAfterHours: 24,
+    }),
+    'EPA AirNow · just now · data 3m ago · 91 of 113 not updated in 24h · updates live',
+  );
+  assert.equal(
+    row({ cadence: 'unknown' }),
+    'EPA AirNow · checked just now · update time unknown',
+  );
 });
 
 test('an entry card lists how often its provider publishes', () => {
