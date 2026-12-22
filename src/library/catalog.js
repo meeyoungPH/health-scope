@@ -30,7 +30,9 @@ import epaAirnowAqi from './entries/epa-airnow-aqi.json' with { type: 'json' };
 import epaRadnetMonitors from './entries/epa-radnet-monitors.json' with { type: 'json' };
 import epaSuperfundSites from './entries/epa-superfund-sites.json' with { type: 'json' };
 import epaToxicReleaseFacilities from './entries/epa-toxic-release-facilities.json' with { type: 'json' };
+import epaWastewaterPlants from './entries/epa-wastewater-plants.json' with { type: 'json' };
 import epcEnglandWales from './entries/epc-england-wales.json' with { type: 'json' };
+import faaAirportsHeliports from './entries/faa-airports-heliports.json' with { type: 'json' };
 import femaDialysisCenters from './entries/fema-dialysis-centers.json' with { type: 'json' };
 import femaOpenShelters from './entries/fema-open-shelters.json' with { type: 'json' };
 import femaUsaStructures from './entries/fema-usa-structures.json' with { type: 'json' };
@@ -107,6 +109,7 @@ import riStatewideImagery from './entries/ri-statewide-imagery.json' with { type
 import swisstopoSwissimage from './entries/swisstopo-swissimage.json' with { type: 'json' };
 import txStatewideImagery from './entries/tx-statewide-imagery.json' with { type: 'json' };
 import unionCountyOh from './entries/union-county-oh.json' with { type: 'json' };
+import usgsFireEmsStations from './entries/usgs-fire-ems-stations.json' with { type: 'json' };
 import usgsHydrography from './entries/usgs-hydrography.json' with { type: 'json' };
 import usgsTopo from './entries/usgs-topo.json' with { type: 'json' };
 import vaStatewideImagery from './entries/va-statewide-imagery.json' with { type: 'json' };
@@ -140,7 +143,9 @@ export const LIBRARY_MANIFESTS = Object.freeze([
   epaRadnetMonitors,
   epaSuperfundSites,
   epaToxicReleaseFacilities,
+  epaWastewaterPlants,
   epcEnglandWales,
+  faaAirportsHeliports,
   femaDialysisCenters,
   femaOpenShelters,
   femaUsaStructures,
@@ -217,6 +222,7 @@ export const LIBRARY_MANIFESTS = Object.freeze([
   swisstopoSwissimage,
   txStatewideImagery,
   unionCountyOh,
+  usgsFireEmsStations,
   usgsHydrography,
   usgsTopo,
   vaStatewideImagery,

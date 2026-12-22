@@ -1,0 +1,53 @@
+{
+  "id": "epa-wastewater-plants",
+  "kind": "dataset",
+  "family": "infrastructure",
+  "title": "US wastewater treatment plants (US EPA)",
+  "provider": "US EPA",
+  "description": "About 14,850 sewage treatment plants whose Clean Water Act discharge permit is in force, marked major (generally 1 million gallons a day or more) or minor. Shows where plants are, not whether they are running.",
+  "icon": "♒",
+  "maintainer": "github:parkmee",
+  "coverage": {
+    "countries": ["US"],
+    "bbox": [-180, 13, -64, 72]
+  },
+  "source": {
+    "format": "arcgis",
+    "url": "https://services.arcgis.com/cJ9YHowT8TU7DUyn/arcgis/rest/services/FRS_Wastewater/FeatureServer/0",
+    "query": {
+      "where": "CWP_PERMIT_STATUS_CODE IN ('EFF','ADC') AND (SIC_CODES LIKE '%4952%' OR SIC_CODES IS NULL OR CWP_PERMIT_TYPE_CODE <> 'GPC')",
+      "outFields": "CWP_NAME,CWP_CITY,CWP_STATE,CWP_MAJOR_MINOR_STATUS,CWP_PERMIT_STATUS_DESC,NPDES_ID",
+      "orderByFields": "OBJECTID"
+    },
+    "fetch": "browser-direct",
+    "cacheSeconds": 86400,
+    "maxFeatures": 20000,
+    "maxPages": 10
+  },
+  "display": {
+    "color": "#8fa3b8",
+    "label": "CWP_NAME",
+    "fields": ["CWP_MAJOR_MINOR_STATUS", "CWP_PERMIT_STATUS_DESC"],
+    "rank": {
+      "field": "CWP_MAJOR_MINOR_STATUS",
+      "values": ["Major", "Minor"]
+    },
+    "colorBy": {
+      "field": "CWP_MAJOR_MINOR_STATUS",
+      "colors": {
+        "Major": "#2fb8ac",
+        "Minor": "#8fa3b8"
+      }
+    }
+  },
+  "licence": {
+    "name": "U.S. EPA data: public domain",
+    "url": "https://www.epa.gov/web-policies-and-procedures/epa-disclaimers"
+  },
+  "attribution": {
+    "text": "U.S. Environmental Protection Agency — ICIS-NPDES wastewater treatment plants via the Facility Registry Service",
+    "url": "https://www.epa.gov/frs"
+  },
+  "status": "community",
+  "reviewed": "2026-12-22"
+}
