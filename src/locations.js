@@ -1,4 +1,5 @@
 import { rangeForBoundingSphere } from './data/cameraFraming.js';
+import { registerBundledPlaceCredit } from './data/dataCredits.js';
 import { isUnavailableCapability } from './sources/capability.js';
 import { createOverpassFeatureSource } from './sources/overpassFeatures.js';
 import { applicationServices } from './services/application.js';
@@ -316,8 +317,6 @@ export async function searchAndFlyTo(viewer, query, options = {}) {
   signal?.throwIfAborted();
   const beforeFly =
     typeof options.beforeFly === 'function' ? options.beforeFly : null;
-  const mayFly = () =>
-    !signal?.aborted && (beforeFly === null || beforeFly() !== false);
   const outcome = await placeSearch.geocode(query, {
     bias: viewportBias(viewer),
     signal,
@@ -351,11 +350,21 @@ export async function searchAndFlyTo(viewer, query, options = {}) {
     label = recovered.label || label;
     types = recovered.types || [];
     viewport = placesViewportToBounds(recovered.viewport) || viewport;
-  } else if (!result) return null;
+  } else if (!result) {
+    if (options.reportUnavailable && outcome.answered === false)
+      throw new Error('Place search providers did not answer');
+    return null;
+  }
 
   const requestedRange = finitePositive(options.range);
   const duration = finitePositive(options.duration) || 3.0;
   const navigationMode = geocodeNavigationMode(types);
+  const mayFly = () => {
+    if (signal?.aborted || beforeFly?.() === false) return false;
+    if (!recovered && result?.source)
+      registerBundledPlaceCredit(viewer, result.source);
+    return true;
+  };
 
   const explicitOverview = options.viewMode === 'overview';
 

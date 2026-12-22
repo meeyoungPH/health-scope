@@ -265,8 +265,23 @@ void main() {
     world += lift;
   }
 #endif
+  // A flat map (2D) draws in its own frame: x the height, y and z the
+  // geographic projection's east and north, in metres. The camera's position
+  // is in that frame too, so the row's earth position is put there before
+  // it is taken relative to the eye; no globe hides it.
+  bool flatScene = czm_sceneMode == czm_sceneMode2D;
+  if (flatScene) {
+    vec3 normal = czm_geodeticSurfaceNormal(world, vec3(0.0), czm_ellipsoidInverseRadii * czm_ellipsoidInverseRadii);
+    float semimajor = 1.0 / czm_ellipsoidInverseRadii.x;
+    vec3 projected = vec3(
+      0.0,
+      atan(world.y, world.x) * semimajor,
+      asin(clamp(normal.z, -1.0, 1.0)) * semimajor
+    );
+    rte = projected - u_cameraPosition;
+  }
   vec3 cullPoint = iconFlag(flags, ${ICON_CULL_LIFT.toFixed(1)}) ? iconCullPoint(world) : world;
-  if (u_cull > 0.5 && occludedByEllipsoid(cullPoint)) return;
+  if (!flatScene && u_cull > 0.5 && occludedByEllipsoid(cullPoint)) return;
 
   vec4 positionEC = czm_modelViewRelativeToEye * vec4(rte, 1.0);
   if (positionEC.z >= 0.0) return; // behind the camera

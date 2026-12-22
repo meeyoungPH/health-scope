@@ -165,6 +165,8 @@ export function createOsmOverlayLayer(overlay, { globeOf = findGlobe } = {}) {
 }
 
 /** One layer per overlay, in panel order. */
-export function createOsmOverlayLayers(options) {
-  return OSM_OVERLAYS.map((overlay) => createOsmOverlayLayer(overlay, options));
+export function createOsmOverlayLayers(options, omittedLayers = new Set()) {
+  return OSM_OVERLAYS.filter(({ id }) => !omittedLayers.has(id)).map(
+    (overlay) => createOsmOverlayLayer(overlay, options),
+  );
 }

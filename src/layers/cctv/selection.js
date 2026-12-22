@@ -3,6 +3,8 @@ import {
   CCTV_OVERLAY_SOURCE_ID,
 } from '../../data/cctvCards.js';
 import { isTrackingClickGesture } from '../../data/trackingClickGesture.js';
+import { CCTV_PROJECTION_OVERLAY_SOURCE_ID } from './policy.js';
+import { t } from '../../i18n/index.js';
 
 export function createSelection({
   state: layerState,
@@ -80,6 +82,56 @@ export function createSelection({
     return cell
       ? { sourceId: CCTV_COUNT_CARD_SOURCE_ID, entryId: String(cell.key ?? '') }
       : null;
+  }
+
+  function describeHealthScopePick(hit, screenPosition, event) {
+    if (!layerState._enabled) return null;
+    const overlay = hit?.overlay;
+    const isCount = overlay?.sourceId === CCTV_COUNT_CARD_SOURCE_ID;
+    if (!overlay || isCount) {
+      const point = event?.screenPosition ?? screenPosition;
+      const cell = layerState._counts?.pickedCell(point);
+      if (
+        cell &&
+        (isCount
+          ? String(cell.key ?? '') === overlay.entryId
+          : !sceneTakesCountClick(
+              event ?? { topHit: hit, drawHit: hit?.set ? hit : null },
+            ))
+      ) {
+        const shift = cell.west > 180 ? -360 : cell.west < -180 ? 360 : 0;
+        return {
+          id: `cctv-count:${cell.key}`,
+          title: t('{count} cameras', { count: cell.count }),
+          source: 'CCTV',
+          extent: {
+            west: cell.west + shift,
+            south: cell.south,
+            east: cell.east + shift,
+            north: cell.north,
+          },
+        };
+      }
+    }
+    const cameraId = overlay
+      ? overlay.sourceId === CCTV_OVERLAY_SOURCE_ID ||
+        overlay.sourceId === CCTV_PROJECTION_OVERLAY_SOURCE_ID
+        ? overlay.entryId
+        : null
+      : parts.rendering.extractPickedCameraId(hit);
+    const camera = layerState._recordById.get(cameraId)?.camera;
+    if (!camera) return null;
+    const { lat, lon } = camera;
+    return {
+      id: cameraId,
+      title: camera.name,
+      source: camera.provider || 'CCTV',
+      facts: [{ label: t('City'), value: camera.city }],
+      url: camera.sourceUrl,
+      isCurrent: () =>
+        layerState._enabled && layerState._recordById.has(cameraId),
+      extent: { west: lon, south: lat, east: lon, north: lat },
+    };
   }
 
   /**
@@ -281,6 +333,7 @@ export function createSelection({
     return parts.rendering.extractPickedCameraId(picked);
   }
   return {
+    describeHealthScopePick,
     getActiveRecord,
     bindCctvWorldClickGesture,
     countClickCard,

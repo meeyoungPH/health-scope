@@ -60,7 +60,6 @@ onBeforeUnmount(() => {
     <div class="hud-corner hud-top-left">
       <div class="hud-bracket">┌</div>
       <div class="hud-content">
-        <div class="hud-readout"><div class="hud-classification">{{ view.classification }}</div></div>
         <div class="hud-readout"><div class="hud-system">{{ view.system }}</div></div>
         <div class="hud-readout"><div class="hud-mode" id="hud-mode" v-text-data="view.mode"></div></div>
         <div class="hud-summary-wrap">

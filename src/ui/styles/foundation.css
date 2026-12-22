@@ -629,7 +629,7 @@ body.cockpit-mode #cockpit-cloud-effects.active {
   display: block;
   width: 52px;
   height: auto;
-  filter: drop-shadow(0 0 12px rgba(0, 246, 255, 0.5));
+  filter: none;
 }
 
 /* The logo is a button: back to live at the start view. */
@@ -705,7 +705,7 @@ body.cockpit-mode #cockpit-cloud-effects.active {
 }
 
 .brand-logo {
-  aspect-ratio: 775 / 520;
+  aspect-ratio: 1;
   overflow: visible;
   pointer-events: none;
 }

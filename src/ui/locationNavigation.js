@@ -133,6 +133,7 @@ export class LocationNavigation {
       search: (query, options) =>
         searchAndFlyTo(this.viewer, query, {
           placeSearch: this.placeSearch,
+          reportUnavailable: true,
           ...options,
         }),
       onResult: (destination) => {
@@ -367,7 +368,7 @@ export class LocationNavigation {
         /* best-effort release */
       }
       try {
-        militaryFlightsLayer.stopTracking?.({ origin: 'tool' });
+        militaryFlightsLayer?.stopTracking?.({ origin: 'tool' });
       } catch {
         /* best-effort release */
       }
@@ -378,12 +379,12 @@ export class LocationNavigation {
       }
     }
     try {
-      satellitesLayer.stopTracking?.({ origin: 'tool' });
+      satellitesLayer?.stopTracking?.({ origin: 'tool' });
     } catch {
       /* best-effort release */
     }
     try {
-      rocketLaunchesLayer.releaseCameraOwnership?.();
+      rocketLaunchesLayer?.releaseCameraOwnership?.();
     } catch {
       /* best-effort release */
     }

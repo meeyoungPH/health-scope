@@ -747,6 +747,13 @@ export const US_CENSUS_CREDIT = {
     '<a href="https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html" target="_blank" rel="noopener">U.S. Census Bureau</a> (public domain)',
 };
 
+/** Credit a location resolved from a bundled search pack. */
+export function registerBundledPlaceCredit(viewer, source) {
+  if (source === 'us-census') registerDynamicCredit(viewer, US_CENSUS_CREDIT);
+  if (source === 'wikidata')
+    registerDynamicCredit(viewer, WIKIDATA_PLACES_CREDIT);
+}
+
 /** Registered when the first bundled Who's On First neighborhood outline
  * resolves. The link leads to the pack's per-source credits and licences and
  * says how the boundaries were modified. */

@@ -265,6 +265,7 @@ test("a pick selects only an item of the layer's own sets", async () => {
       id: 'fire-perimeter:2026-NMGNF-000123:0',
     },
   };
+  assert.equal(h.layer.describeHealthScopePick(pickResult.id), null);
   h.clicks.handler({ position: { x: 10, y: 10 } });
   assert.equal(h.overlay.entries.get('fire-perimeters')?.length ?? 0, 0);
   // The fire line picks as its perimeter, as the one entity used to.
@@ -275,6 +276,16 @@ test("a pick selects only an item of the layer's own sets", async () => {
       meta: h.lines().items.get('fire-perimeter:2026-NMGNF-000123:line:0').meta,
     },
   };
+  const description = h.layer.describeHealthScopePick(pickResult.id);
+  assert.equal(description.id, fire.id);
+  assert.match(description.title, /Fixture Fire/);
+  assert.deepEqual(description.extent, {
+    west: -108.1,
+    south: 35.2,
+    east: -108.0,
+    north: 35.3,
+  });
+  assert.equal(h.overlay.entries.get('fire-perimeters')?.length ?? 0, 0);
   h.clicks.handler({ position: { x: 10, y: 10 } });
   assert.equal(h.overlay.entries.get('fire-perimeters').length, 1);
 });

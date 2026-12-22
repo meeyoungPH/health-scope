@@ -502,6 +502,8 @@ export function createPanoramaxProvider({
          * A line opens its sequence's picture nearest the click (the cones
          * follow once it is on screen); a cone opens its picture.
          */
+        imageForPick: cones.imageForPick,
+        sequenceForPick: coverage.sequenceForPick,
         handlePick(pickId, { groundPoint } = {}) {
           if (pickId.startsWith(PICK_PREFIX.image)) {
             context.actions.openImage(pickId.slice(PICK_PREFIX.image.length));

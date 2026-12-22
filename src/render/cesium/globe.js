@@ -649,6 +649,39 @@ export function createCesiumGlobe(
     requestRender('base');
   }
 
+  // --- Flat map --------------------------------------------------------------
+
+  /** The flat map's whole world, inhabited latitudes first. */
+  const FLAT_WORLD = Cesium.Rectangle.fromDegrees(-180, -60, 180, 80);
+  /** Height of the globe view a flat map returns to, as the app opens. */
+  const GLOBE_RETURN_HEIGHT_M = 23_000_000;
+
+  const isFlat = () => scene.mode === Cesium.SceneMode.SCENE2D;
+
+  /**
+   * Morph at once (no animation, which the app's camera would fight) and
+   * frame the world: all of it flat, or the globe over the flat map's centre.
+   */
+  function setFlat(flat) {
+    if (Boolean(flat) === isFlat()) return;
+    const camera = scene.camera;
+    if (flat) {
+      scene.morphTo2D(0);
+      camera.setView({ destination: FLAT_WORLD });
+    } else {
+      const centre = camera.positionCartographic;
+      scene.morphTo3D(0);
+      camera.setView({
+        destination: Cesium.Cartesian3.fromRadians(
+          centre?.longitude ?? 0,
+          Math.max(-1.2, Math.min(1.2, centre?.latitude ?? 0)),
+          GLOBE_RETURN_HEIGHT_M,
+        ),
+      });
+    }
+    requestRender('base');
+  }
+
   // --- Port ------------------------------------------------------------------
 
   const port = {
@@ -674,6 +707,10 @@ export function createCesiumGlobe(
   };
   if (can('globeVisibility'))
     port.isGlobeVisible = () => scene.globe?.show === true;
+  if (can('flatMap')) {
+    port.isFlat = isFlat;
+    port.setFlat = setFlat;
+  }
   if (can('surfaceIdentity')) port.surfaceVersion = readSurfaceVersion;
   if (can('surfaceShading')) port.setSurfaceShading = setSurfaceShading;
   if (can('splitSwipe')) {

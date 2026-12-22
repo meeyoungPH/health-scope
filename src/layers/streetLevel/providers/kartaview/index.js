@@ -506,6 +506,8 @@ export function createKartaViewProvider({
         },
 
         /** A line opens the photo nearest the click; a cone opens its photo. */
+        imageForPick: cones.imageForPick,
+        sequenceForPick: coverage.sequenceForPick,
         handlePick(pickId, { groundPoint } = {}) {
           if (pickId.startsWith(PICK_PREFIX.image)) {
             context.actions.openImage(pickId.slice(PICK_PREFIX.image.length));

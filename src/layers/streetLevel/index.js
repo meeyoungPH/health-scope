@@ -519,6 +519,40 @@ export function createStreetLevelLayer({
     },
     updateInterval: 0,
     statsRefreshInterval: 1000,
+
+    describeHealthScopePick(hit) {
+      if (!state.enabled || !hit || hit.surface || hit.overlay) return null;
+      const route = parts.router.resolve(hit.meta?.pick ?? hit.id);
+      if (!route?.instance) return null;
+      const entry = state.providers.get(route.providerId);
+      if (!entry?.on) return null;
+      const filter = state.filter;
+      const isCurrent = () =>
+        state.enabled && entry.on && sameFilter(filter, state.filter);
+      const image = route.instance.imageForPick?.(hit);
+      if (image) {
+        const { lat, lon } = image;
+        return {
+          id: route.id,
+          title: image.isPano ? t('360° image') : t('Street-level image'),
+          source: entry.def.name,
+          facts: [{ label: t('Image ID'), value: image.id }],
+          extent: { west: lon, south: lat, east: lon, north: lat },
+          isCurrent,
+        };
+      }
+      const sequence = route.instance.sequenceForPick?.(hit);
+      if (!sequence) return null;
+      return {
+        id: route.id,
+        title: t('Imagery sequence'),
+        source: entry.def.name,
+        facts: [{ label: t('Sequence ID'), value: sequence.id }],
+        extent: sequence.extent,
+        isCurrent,
+      };
+    },
+
     /** The key the switched-on providers share (or null), for the layer row. */
     get requiresKeyId() {
       const on = activeEntries();

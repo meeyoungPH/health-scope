@@ -201,10 +201,23 @@ function encode(state) {
   return params.toString();
 }
 
+test('State Department boundaries default off and round-trip in links and saved layer state', () => {
+  const id = 'state-boundaries';
+  assert.ok(!createDefaultLayerState().enabledLayerIds.includes(id));
+  const state = normalizeLayerState({ enabledLayerIds: [id] });
+  const params = new URLSearchParams(encode(state));
+  assert.equal(params.get('l'), '06');
+  assert.deepEqual(decodeLayerStateParams(params).enabledLayerIds, [id]);
+  assert.deepEqual(
+    parseStoredLayerState(serializeStoredLayerState(state)).enabledLayerIds,
+    [id],
+  );
+});
+
 test('production registry is exact, canonical, and rejects incomplete contracts', async () => {
   assert.equal(validateLayerStateRegistry(), true);
-  assert.equal(REGISTERED_LAYER_IDS.length, 39);
-  assert.equal(new Set(REGISTERED_LAYER_IDS).size, 39);
+  assert.equal(REGISTERED_LAYER_IDS.length, 43);
+  assert.equal(new Set(REGISTERED_LAYER_IDS).size, 43);
   assert.ok(REGISTERED_LAYER_IDS.includes('transit'));
   assert.deepEqual(REGISTERED_LAYER_IDS, [...REGISTERED_LAYER_IDS].sort());
   assert.deepEqual(LEGACY_LAYER_STATE_TOKENS, {
@@ -243,14 +256,17 @@ test('production registry is exact, canonical, and rejects incomplete contracts'
   for (const [id, token] of Object.entries(LEGACY_LAYER_STATE_TOKENS)) {
     assert.equal(LAYER_STATE_TOKEN_RESERVATIONS[id], token);
   }
-  // News holds 00, Shipwrecks 01 and Rail 02, the first pairs: the next token
-  // is 03.
-  assert.equal(nextLayerStateToken(), '03');
+  // News, Shipwrecks, Rail and the four HealthScope layers occupy 00–06.
+  assert.equal(nextLayerStateToken(), '07');
   // The allocation rules below read the ledger before any of them took a pair.
   const beforeNews = { ...LAYER_STATE_TOKEN_RESERVATIONS };
   delete beforeNews.news;
   delete beforeNews.shipwrecks;
   delete beforeNews.rail;
+  delete beforeNews['fra-rail-lines'];
+  delete beforeNews['fra-rail-yards'];
+  delete beforeNews['cdc-travel-notices'];
+  delete beforeNews['state-boundaries'];
   assert.equal(nextLayerStateToken(beforeNews), '00');
   assert.equal(
     nextLayerStateToken({

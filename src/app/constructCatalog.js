@@ -1,3 +1,8 @@
+import { createFraRailLayers } from '../healthscope/fraRailLayer.js';
+import { createTravelNoticesLayer } from '../healthscope/travelNoticesLayer.js';
+import { createStateBoundariesLayer } from '../healthscope/stateBoundariesLayer.js';
+import { STATE_BOUNDARY_ID } from '../healthscope/stateBoundariesState.js';
+import { overlayHost } from './layers/overlayHost.js';
 import { resolveCatalogSources } from './sourceComposition.js';
 import { createWeatherClock } from '../layers/weather/clock.js';
 import { worldClock } from '../time/worldClock.js';
@@ -14,7 +19,10 @@ import { createApplicationMilitary } from './layers/militaryFlights.js';
 import { createApplicationVessels } from './layers/aisLiveVessels.js';
 import { createApplicationCctv } from './layers/cctv.js';
 import { createApplicationRadio } from './layers/radio.js';
-import { createApplicationTraffic } from './layers/traffic.js';
+import {
+  createApplicationRoadContext,
+  createApplicationTraffic,
+} from './layers/traffic.js';
 import { createApplicationBikeshare } from './layers/bikeshare.js';
 import { createApplicationDirections } from './layers/directions.js';
 import { createApplicationRecentImagery } from './layers/recentImagery.js';
@@ -75,6 +83,9 @@ export function createApplicationCatalog({
   sources,
   signal,
   metadata = APPLICATION_LAYER_METADATA,
+  includeAirQuality = true,
+  omittedLayerIds = [],
+  roadContext = false,
   vesselOptions,
   newsOptions,
   perimeterOptions,
@@ -91,6 +102,18 @@ export function createApplicationCatalog({
 
   const sourceComposition = resolveCatalogSources(sources);
   sources = sourceComposition.sources;
+  const omittedLayers = new Set(omittedLayerIds);
+  if (!roadContext) {
+    omittedLayers.add('fra-rail-lines');
+    omittedLayers.add('fra-rail-yards');
+    omittedLayers.add('cdc-travel-notices');
+  }
+  if (!roadContext) omittedLayers.add(STATE_BOUNDARY_ID);
+  if (!includeAirQuality) omittedLayers.add('air-quality');
+  // Space Missions uses the orbit layer for rendering and shares its lifecycle.
+  if (omittedLayers.has('satellites')) omittedLayers.add('rocket-launches');
+  const includeLayer = (id, create) =>
+    omittedLayers.has(id) ? null : create();
   const militaryRegistry = createMilitaryRegistry();
   const weatherClock = createWeatherClock({ world: worldClock });
   const dispose = () => {
@@ -100,7 +123,10 @@ export function createApplicationCatalog({
   };
   signal.addEventListener('abort', dispose, { once: true });
   try {
-    if (sourceComposition.isConfigured('military'))
+    if (
+      !omittedLayers.has('military') &&
+      sourceComposition.isConfigured('military')
+    )
       militaryRegistry.configureSource(sources.military, { signal });
     const flights = createApplicationFlights({
       surface,
@@ -109,13 +135,15 @@ export function createApplicationCatalog({
       militaryRegistry,
       resolveAsset,
     });
-    const military = createApplicationMilitary({
-      surface,
-      source: sources.military,
-      placement: layerPlacement(placement, 'military'),
-      militaryRegistry,
-      resolveAsset,
-    });
+    const military = includeLayer('military', () =>
+      createApplicationMilitary({
+        surface,
+        source: sources.military,
+        placement: layerPlacement(placement, 'military'),
+        militaryRegistry,
+        resolveAsset,
+      }),
+    );
     const vessels = createApplicationVessels({
       source: sources.vessels,
       placement: layerPlacement(placement, 'vessels'),
@@ -127,10 +155,12 @@ export function createApplicationCatalog({
       surface,
       source: sources.installations,
     });
-    const satellites = createApplicationSatellites({
-      source: sources.satellites,
-      ...(resolveAsset ? { resolveAsset } : {}),
-    });
+    const satellites = includeLayer('satellites', () =>
+      createApplicationSatellites({
+        source: sources.satellites,
+        ...(resolveAsset ? { resolveAsset } : {}),
+      }),
+    );
     const catalog = createLayerCatalog(
       [
         createBhoteKoshiEventLayer(),
@@ -139,14 +169,18 @@ export function createApplicationCatalog({
         }),
         flights,
         military,
-        createApplicationLocalAdsb({
-          surface,
-          enrichment: sources.flights,
-          displayParams: () => flights.getParams(),
-          ...(resolveAsset ? { resolveAsset } : {}),
-        }),
+        includeLayer('local-adsb', () =>
+          createApplicationLocalAdsb({
+            surface,
+            enrichment: sources.flights,
+            displayParams: () => flights.getParams(),
+            ...(resolveAsset ? { resolveAsset } : {}),
+          }),
+        ),
         createApplicationEarthquakes({ source: sources.earthquakes }),
-        createApplicationAirQuality({ source: sources['air-quality'] }),
+        includeLayer('air-quality', () =>
+          createApplicationAirQuality({ source: sources['air-quality'] }),
+        ),
         createApplicationFirePerimeters({
           ...perimeterOptions,
           source: sources['fire-perimeters'],
@@ -155,11 +189,17 @@ export function createApplicationCatalog({
           source: sources['gnss-integrity'],
           windowMs: sources['gnss-integrity'].windowMs,
         }),
-        createApplicationGhostMaps({ source: sources['s2-ghostmaps'] }),
-        createApplicationShipwrecks({ source: sources.shipwrecks }),
-        createApplicationDroneAirspace({
-          source: sources['drone-airspace'],
-        }),
+        includeLayer('s2-ghostmaps', () =>
+          createApplicationGhostMaps({ source: sources['s2-ghostmaps'] }),
+        ),
+        includeLayer('shipwrecks', () =>
+          createApplicationShipwrecks({ source: sources.shipwrecks }),
+        ),
+        includeLayer('drone-airspace', () =>
+          createApplicationDroneAirspace({
+            source: sources['drone-airspace'],
+          }),
+        ),
         // Ages, the window and the counts read the world clock: a host that
         // follows it for the layer shows the news at the time on the timeline.
         createApplicationNews({
@@ -167,10 +207,12 @@ export function createApplicationCatalog({
           ...newsOptions,
           source: sources.news,
         }),
-        createApplicationWildlifeSightings({
-          source: sources['wildlife-sightings'],
-          groundFloor: surface.groundFloor,
-        }),
+        includeLayer('wildlife-sightings', () =>
+          createApplicationWildlifeSightings({
+            source: sources['wildlife-sightings'],
+            groundFloor: surface.groundFloor,
+          }),
+        ),
         createApplicationAlpr({ surface, source: sources.alpr }),
         createApplicationStreetLevel({
           surface,
@@ -178,18 +220,26 @@ export function createApplicationCatalog({
           providers: streetLevelProviders,
         }),
         satellites,
-        createApplicationLaunches({ source: sources.launches, satellites }),
-        createApplicationTraffic({ source: sources.traffic, surface }),
+        includeLayer('rocket-launches', () =>
+          createApplicationLaunches({ source: sources.launches, satellites }),
+        ),
+        roadContext
+          ? createApplicationRoadContext({ source: sources.traffic })
+          : createApplicationTraffic({ source: sources.traffic, surface }),
         createApplicationCctv({ surface, source: sources.cctv }),
         createApplicationRadio({ surface, source: sources.radio }),
-        createApplicationTransit({
-          surface,
-          source: sources.transit,
-          placement: layerPlacement(placement, 'transit'),
-          displayParams: () => flights.getParams(),
-          ...(resolveAsset ? { resolveAsset } : {}),
-        }),
-        createApplicationBikeshare({ source: sources.bikeshare }),
+        includeLayer('transit', () =>
+          createApplicationTransit({
+            surface,
+            source: sources.transit,
+            placement: layerPlacement(placement, 'transit'),
+            displayParams: () => flights.getParams(),
+            ...(resolveAsset ? { resolveAsset } : {}),
+          }),
+        ),
+        includeLayer('bikeshare', () =>
+          createApplicationBikeshare({ source: sources.bikeshare }),
+        ),
         createApplicationDirections({ source: sources.directions }),
         createApplicationRecentImagery({ source: sources['recent-imagery'] }),
         createApplicationOsmPlaces(),
@@ -218,9 +268,16 @@ export function createApplicationCatalog({
           clock: weatherClock,
         }),
         createApplicationCyclones({ feed: sources.cyclones }),
-        ...createOsmOverlayLayers(),
-        ...createInfrastructureLayers(localGeoJsonServices),
-        createApplicationCables({ source: sources.cables }),
+        ...createOsmOverlayLayers(undefined, omittedLayers),
+        ...createInfrastructureLayers(localGeoJsonServices, omittedLayers),
+        includeLayer('telegeography-submarine-cables', () =>
+          createApplicationCables({ source: sources.cables }),
+        ),
+        ...(roadContext ? createFraRailLayers() : []),
+        ...(roadContext ? [createTravelNoticesLayer()] : []),
+        includeLayer(STATE_BOUNDARY_ID, () =>
+          createStateBoundariesLayer({ overlayHost }),
+        ),
         createApplicationRail({
           surface,
           source: sources.rail,
@@ -236,13 +293,15 @@ export function createApplicationCatalog({
           source: 'NASA FIRMS · LIVE',
           feed: sources.firms,
         }),
-      ],
-      metadata,
+      ].filter(Boolean),
+      metadata.filter(({ id }) => !omittedLayers.has(id)),
     );
     return Object.freeze({
       ...catalog,
+      isLayerOmitted: (id) => omittedLayers.has(id),
       getSourceAvailability: sourceComposition.createAvailabilityLookup(
         catalog.layers,
+        omittedLayers,
       ),
       militaryRegistry,
       surface,

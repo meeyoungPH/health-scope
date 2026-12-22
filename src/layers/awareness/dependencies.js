@@ -41,6 +41,7 @@ export function createDependencies({
     for (const layerId of DEPENDENCIES) {
       if (!layerState.enabled) return;
       if (!layerState.dataManager) continue;
+      if (layerId === 'military' && services.military === null) continue;
       const alreadyEnabled =
         layerState.dataManager.isEffectivelyEnabled?.(layerId) ??
         layerState.dataManager.isEnabled(layerId);

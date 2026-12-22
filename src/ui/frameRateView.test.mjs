@@ -64,7 +64,7 @@ test('the title logo is a button that asks for the way back to live at the start
     logo.getAttribute('aria-label'),
     'Back to live at the starting view',
   );
-  assert.ok(logo.hasAttribute('data-logo-gaze'));
+  assert.equal(logo.hasAttribute('data-logo-gaze'), false);
   logo.click();
   assert.deepEqual(calls, ['home']);
 });
@@ -78,5 +78,5 @@ test('the title heading keeps its own name beside the logo button', async (t) =>
   const named = document.getElementById(
     heading.getAttribute('aria-labelledby'),
   );
-  assert.equal(named.textContent.replace(/\s+/g, ' ').trim(), "GOD'S EYE VIEW");
+  assert.equal(named.textContent.replace(/\s+/g, ' ').trim(), 'HealthScope');
 });

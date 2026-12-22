@@ -64,6 +64,14 @@ export const cesiumCredit = (credit) =>
     ? new Cesium.Credit(creditMarkup(credit), credit.inline === true)
     : undefined;
 
+/**
+ * Cesium turns every %7B and %7D of a URL template back into a brace, which
+ * ArcGIS refuses in a request. As tags they are filled in escaped again.
+ */
+const BRACE_TAGS = { openBrace: () => '{', closeBrace: () => '}' };
+const tagBraces = (url) =>
+  url.replace(/%7B/gi, '{openBrace}').replace(/%7D/gi, '{closeBrace}');
+
 /** The URL, as a resource retrying the statuses the spec names. */
 function resourceOf(spec) {
   if (!spec.retryStatuses?.length) return spec.url;
@@ -145,7 +153,8 @@ export function providerFor(spec, { worldDataToken } = {}) {
   switch (spec.kind) {
     case 'xyz':
       return new Cesium.UrlTemplateImageryProvider({
-        url: resourceOf(spec),
+        url: resourceOf({ ...spec, url: tagBraces(spec.url) }),
+        customTags: BRACE_TAGS,
         tilingScheme: tilingOf(spec.tiling),
         ...(spec.subdomains ? { subdomains: spec.subdomains } : {}),
         ...common,

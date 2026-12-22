@@ -33,7 +33,7 @@ async function share() {
       @click="store.controller.openInGev()"
     >
       <span class="ic"
-        ><svg class="eye" viewBox="0 0 775 520" aria-hidden="true">
+        ><svg class="eye" viewBox="0 0 64 64" aria-hidden="true">
           <use href="#gevLogo" /></svg></span
       >{{ t('Open') }}
     </UiButton>

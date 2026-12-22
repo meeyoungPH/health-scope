@@ -67,11 +67,15 @@ test('no stylesheet rule matches a Cockpit body class on another element', () =>
       const css = readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
       for (const [, selectors] of css.matchAll(/([^{}]+)\{/g)) {
         for (const selector of splitSelectorList(selectors)) {
-          // Prettier wraps long `:not(\n  .name\n)` arguments; unwrap them.
+          // Prettier wraps long `:not(\n  .name\n)` arguments; unwrap them,
+          // and the `:global(…)` a scoped Vue stylesheet wraps page selectors
+          // in.
           const compound = selector
             .trim()
+            .replace(/^:global\(([\s\S]*)\)$/, '$1')
             .replace(/\(\s+/g, '(')
-            .replace(/\s+\)/g, ')');
+            .replace(/\s+\)/g, ')')
+            .replace(/,\s+/g, ',');
           if (!token.test(compound)) continue;
           // Allowed only on <body> itself: `body.name` or `body:not(.name)`.
           const onBody = new RegExp(

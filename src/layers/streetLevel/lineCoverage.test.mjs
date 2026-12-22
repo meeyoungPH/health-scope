@@ -216,6 +216,12 @@ test('sequence lines are draped on the globe and on 3D tiles alike', async () =>
     'it picks its sequence',
   );
   assert.equal(line.meta.pick, `${PICK_PREFIX.sequence}seq-1`);
+  const hit = { set: sets[0].spec.id, id: line.id, meta: line.meta };
+  const description = coverage.sequenceForPick(hit);
+  assert.equal(description.id, 'seq-1');
+  assert.ok(description.extent.east > description.extent.west);
+  assert.equal(coverage.sequenceForPick({ ...hit, set: 'foreign' }), null);
+  assert.equal(coverage.sequenceForPick(null), null);
   assert.equal(line.mode, 'draped');
   assert.equal(line.clampTo, 'both');
   assert.equal(line.widthPx, COVERAGE_TUNING.lineWidthPx);

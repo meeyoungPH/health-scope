@@ -314,7 +314,7 @@ export function createModel({
    * @returns {Object} firmsLabels entry.
    */
 
-  function buildSelectedFireCard(fire, nowMs) {
+  function selectedFireCopy(fire, nowMs) {
     const meta = [
       t('{value} conf', {
         value: confidenceLabel(confidenceBucket(fire.confidence)),
@@ -329,6 +329,17 @@ export function createModel({
       sat ? `${fire.sensor || 'VIIRS'} ${sat}` : fire.sensor || t('sensor n/a'),
     );
     return {
+      title: t('FIRE · {frp} MW', { frp: formatFrpLabel(fire.frp) }),
+      details: [
+        meta.join(' · '),
+        formatLatLonLabel(fire.lat, fire.lon) +
+          (fire.night ? ` · ${t('NIGHT')}` : ''),
+      ],
+    };
+  }
+
+  function buildSelectedFireCard(fire, nowMs) {
+    return {
       id: `selected-fire:${fireDetectionKey(fire)}`,
       actionable: true,
       position: firePosition(fire),
@@ -336,12 +347,7 @@ export function createModel({
       cullPosition: fireCullPosition(fire),
       gapPx: frpPixelSize(fire.frp),
       accent: accentForSeverity(detectionColorStop(fire).name),
-      title: t('FIRE · {frp} MW', { frp: formatFrpLabel(fire.frp) }),
-      details: [
-        meta.join(' · '),
-        formatLatLonLabel(fire.lat, fire.lon) +
-          (fire.night ? ` · ${t('NIGHT')}` : ''),
-      ],
+      ...selectedFireCopy(fire, nowMs),
       selected: true,
       priority: Number.MAX_SAFE_INTEGER,
     };
@@ -604,6 +610,7 @@ export function createModel({
     cellCardAccent,
     formatLatLon,
     formatFrp,
+    selectedFireCopy,
     ageReferenceMs,
     formatAge,
     formatAgeLabel,

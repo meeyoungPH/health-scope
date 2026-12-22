@@ -13,6 +13,7 @@ import { useSceneStore } from '../stores/scenes.js';
 import AwarenessPanel from './panels/AwarenessPanel.vue';
 import BhoteKoshiPanel from './panels/BhoteKoshiPanel.vue';
 import EntityCard from './panels/EntityCard.vue';
+import { linkedFeaturesState } from '../../healthscope/linkedFeaturesState.js';
 import ViewContext from './panels/ViewContext.vue';
 import SpaceMissionsPanel from './panels/SpaceMissionsPanel.vue';
 import LivePanel from './panels/LivePanel.vue';
@@ -240,7 +241,7 @@ watch(
           <AwarenessPanel v-if="!contactsMatchCard" />
         </section>
         <div v-if="contextOpen" v-show="activeTab === 'view'" id="context-tab-view" role="tabpanel" aria-labelledby="context-tab-btn-view" :class="{ 'context-searching': contextSearchOpen && contextSearchText.trim() }">
-          <EntityCard :with-contacts="contactsMatchCard">
+          <EntityCard v-if="!linkedFeaturesState.hosted" :with-contacts="contactsMatchCard">
             <AwarenessPanel v-if="contactsMatchCard" compact />
           </EntityCard>
           <ViewContext v-if="!entityCard" />

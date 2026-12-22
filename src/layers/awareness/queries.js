@@ -188,13 +188,13 @@ export function createQueries({ state: layerState, services, parts, source }) {
       .filter(
         (item) => !subject || !isSame(subject, item, 'flights', 'icao24'),
       );
-    const militarySample = militaryFlightsLayer
-      .getNearby(position, radiusM, sampleLimit, {
+    const militarySample = (
+      militaryFlightsLayer?.getNearby(position, radiusM, sampleLimit, {
         includeHidden: true,
-      })
-      .filter(
-        (item) => !subject || !isSame(subject, item, 'military', 'icao24'),
-      );
+      }) ?? []
+    ).filter(
+      (item) => !subject || !isSame(subject, item, 'military', 'icao24'),
+    );
     const flights = flightSample.slice(0, AWARENESS_QUERY_LIMIT);
     const military = militarySample.slice(0, AWARENESS_QUERY_LIMIT);
     return {
@@ -203,7 +203,9 @@ export function createQueries({ state: layerState, services, parts, source }) {
       aircraft: flights.length + military.length,
       completeByLayer: {
         flights: flightSample.length <= AWARENESS_QUERY_LIMIT,
-        military: militarySample.length <= AWARENESS_QUERY_LIMIT,
+        military:
+          Boolean(militaryFlightsLayer) &&
+          militarySample.length <= AWARENESS_QUERY_LIMIT,
       },
     };
   }

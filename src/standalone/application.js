@@ -1,5 +1,6 @@
 import { createStandaloneCatalog } from './catalog.js';
 import { createStandalonePlaceSearch } from './placeSearch.js';
+import { createHealthScopePlaceSearch } from '../healthscope/placeSearch.js';
 import { CITY_POIS } from '../cityPois.js';
 import { createApplication } from '../app/application.js';
 import { createStandaloneScene, loadDefaultRenderer } from './scene.js';
@@ -13,6 +14,11 @@ import {
 } from '../i18n/page.js';
 import { mountApplicationViews } from '../ui/views/index.js';
 import { createGoogleTokenSource } from '../maps/googleTokens.js';
+import { PILOT_LIBRARY_ENTRIES } from '../healthscope/layerGroups.js';
+import {
+  installSlowLayerDemo,
+  slowLayerDemoEnabled,
+} from '../healthscope/slowLayerDemo.js';
 
 // The existing controls and layer catalog contain page-scoped state.
 let constructed = false;
@@ -30,6 +36,9 @@ export function createStandaloneApplication({
   sources = {},
   streetLevelProviders,
   allowQaRegistration = false,
+  quietStartup = false,
+  includeAirQuality = true,
+  healthScopePilot = false,
 }) {
   if (constructed)
     throw new Error('The standalone application already owns this page');
@@ -55,7 +64,10 @@ export function createStandaloneApplication({
     createScene: async (context) => {
       // A language switch applies in place; the page's own markup follows.
       context.defer(followPageLocale(document));
-      placeSearch = createStandalonePlaceSearch({
+      const createPlaceSearch = healthScopePilot
+        ? createHealthScopePlaceSearch
+        : createStandalonePlaceSearch;
+      placeSearch = createPlaceSearch({
         // The bundled city and landmark data the offline name provider reads.
         // The search package takes it as plain data rather than importing it,
         // so it stays free of application state.
@@ -78,6 +90,8 @@ export function createStandaloneApplication({
       catalog = createStandaloneCatalog({
         sources,
         streetLevelProviders,
+        includeAirQuality,
+        healthScopePilot,
         nepalBoundaryResolver: (signal) =>
           scene.operations.annotationResolver.resolveRegionRingForQuery(
             'Nepal',
@@ -98,9 +112,27 @@ export function createStandaloneApplication({
         placeSearch,
         catalog,
       }),
-    createData: (context) =>
-      createStandaloneData({ ...context, allowQaRegistration, catalog }),
+    createData: (context) => {
+      const onData = slowLayerDemoEnabled(location)
+        ? installSlowLayerDemo({ ...context, catalog, document })
+        : undefined;
+      return createStandaloneData({
+        ...context,
+        allowQaRegistration,
+        catalog,
+        onData,
+      });
+    },
     createTools: (context) =>
-      createStandaloneTools({ ...context, loadingScreen, placeSearch, voice }),
+      createStandaloneTools({
+        ...context,
+        loadingScreen,
+        placeSearch,
+        voice,
+        quietStartup,
+        library: healthScopePilot
+          ? { defaultEntries: PILOT_LIBRARY_ENTRIES }
+          : undefined,
+      }),
   });
 }

@@ -2,9 +2,17 @@ import { createAssetDirectorySource } from '../director/packs/source.js';
 import { createApplicationTools } from '../app/tools.js';
 import { startStandaloneChrome } from './startupChrome.js';
 import { loadToolCatalog } from './toolCatalog.js';
-export function createStandaloneTools(options) {
+export function createStandaloneTools({ quietStartup = false, ...options }) {
   return createApplicationTools({
-    startChrome: startStandaloneChrome,
+    startChrome: quietStartup
+      ? (context) =>
+          startStandaloneChrome({
+            ...context,
+            initializeWelcome: null,
+            playOpening: null,
+          })
+      : startStandaloneChrome,
+    storiesAvailable: !quietStartup,
     sceneDataPacks: {
       sources: {
         assets: createAssetDirectorySource({

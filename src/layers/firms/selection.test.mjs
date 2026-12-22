@@ -20,9 +20,11 @@ function selectionHarness(t) {
   const focused = [];
   const cleared = [];
   const layerState = {
+    _enabled: true,
     _viewer: viewer,
     _icons: { id: 'firms:icons' },
-    _pickIndexById: new Map(),
+    _pickIndexById: new Map([['firms-1', fire]]),
+    _fires: [fire],
     _fireByCardId: new Map([['firms-card:1', fire]]),
     _selectedFire: null,
     _contextIds: new Set(),
@@ -44,6 +46,11 @@ function selectionHarness(t) {
         firePosition: () => ({ x: 0, y: 0, z: 0 }),
         formatFrp: String,
         confidenceBucket: String,
+        ageReferenceMs: () => 1000,
+        selectedFireCopy: (picked) => ({
+          title: `Fire ${picked.frp}`,
+          details: [],
+        }),
       },
       cards: { rebuildAmbientLabels() {} },
     },
@@ -54,8 +61,36 @@ function selectionHarness(t) {
   });
   selection.installClickHandler();
   t.after(() => selection.removeClickHandler());
-  return { fake, layerState, fire, focused, cleared };
+  return { fake, layerState, selection, fire, focused, cleared };
 }
+
+test('fire descriptions resolve drawn detections and cards without a selection', (t) => {
+  const h = selectionHarness(t);
+  const hit = { id: 'firms-1', set: 'firms:icons' };
+  const description = h.selection.describeHealthScopePick(hit);
+  assert.equal(description.title, 'Fire 40');
+  assert.deepEqual(description.extent, {
+    west: 2,
+    south: 1,
+    east: 2,
+    north: 1,
+  });
+  assert.equal(description.isCurrent(), true);
+  assert.equal(
+    h.selection.describeHealthScopePick({
+      overlay: { sourceId: FIRMS_OVERLAY_SOURCE_ID, entryId: 'firms-card:1' },
+    }).id,
+    description.id,
+  );
+  assert.equal(
+    h.selection.describeHealthScopePick({ ...hit, set: 'foreign' }),
+    null,
+  );
+  assert.equal(h.selection.describeHealthScopePick(null), null);
+  assert.equal(h.layerState._selectedFire, null);
+  h.layerState._fires = [];
+  assert.equal(description.isCurrent(), false);
+});
 
 test("a click on a mission label over a fire's card never selects or focuses the fire", (t) => {
   const h = selectionHarness(t);

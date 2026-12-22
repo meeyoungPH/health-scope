@@ -400,6 +400,8 @@ export function createCesiumQuery({
       }
     },
     isOccluded(position) {
+      // A flat map has no far side: nothing is behind the earth.
+      if (scene.mode === Cesium.SceneMode.SCENE2D) return false;
       // One occluder per eye and ellipsoid, and one scratch point, so a
       // per-frame pass over many labels allocates nothing.
       const ellipsoid = scene.globe?.ellipsoid ?? Cesium.Ellipsoid.WGS84;

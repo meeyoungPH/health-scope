@@ -15,6 +15,8 @@ const finder = {
   // so a language change keeps the choice.
   category: moduleRef(''),
   categories: moduleRef([]),
+  topic: moduleRef(''),
+  topics: moduleRef([]),
   shown: moduleRef(0),
 };
 </script>
@@ -25,6 +27,7 @@ import { msg, t } from '../../../i18n/index.js';
 import UiButton from '../../kit/UiButton.vue';
 import UiIcon from '../../kit/UiIcon.vue';
 import UiSearchField from '../../kit/UiSearchField.vue';
+import { mapLayerPanelOutlet } from '../../mapLayerPanelOutlet.js';
 
 // Search and filter for the Data Layers list. The rows are rendered elsewhere
 // (LayerRows), so this works on the list as it stands: it marks rows that
@@ -35,7 +38,7 @@ const props = defineProps({
   part: { type: String, default: 'buttons' },
 });
 
-const { query, show, searching, filtering, category, categories, shown } =
+const { query, show, searching, filtering, category, categories, topic, topics, shown } =
   finder;
 
 const SHOWS = [
@@ -46,11 +49,16 @@ const SHOWS = [
 
 const narrowed = computed(
   () =>
-    Boolean(query.value.trim()) || show.value !== 'all' || Boolean(category.value),
+    Boolean(query.value.trim()) || show.value !== 'all' || Boolean(category.value) || Boolean(topic.value),
 );
 const categoryLabel = computed(
   () => categories.value.find((c) => c.key === category.value)?.label || '',
 );
+const topicLabel = computed(() => topics.value.find(({ id }) => id === topic.value)?.label ?? '');
+
+// Secondary rows seen on stay listed, so switching one off never removes the
+// row under the pointer or keyboard focus.
+const keptSecondary = new Set();
 
 function apply() {
   const list = document.getElementById('data-toggles');
@@ -59,8 +67,10 @@ function apply() {
   let heading = null;
   let headingHasRows = false;
   let count = 0;
+  let more = 0;
   let group = '';
   const groups = [];
+  const availableTopics = new Map();
   const close = () =>
     heading?.classList.toggle('is-filtered', !headingHasRows);
   for (const el of list.children) {
@@ -73,8 +83,10 @@ function apply() {
       continue;
     }
     if (!el.classList.contains('data-toggle-row')) continue;
+    const rowTopics = el.dataset.layerTopics?.split('|').map((value) => value.split(':')) ?? [];
+    for (const [id, label] of rowTopics) availableTopics.set(id, label);
     // The name on screen, in the UI language, and the English name too.
-    const name = [el.querySelector('.data-name')?.textContent, el.dataset.layerName]
+    const name = [el.querySelector('.data-name')?.textContent, el.dataset.layerName, ...rowTopics.map(([, label]) => label)]
       .filter(Boolean)
       .join(' ')
       .toLocaleLowerCase();
@@ -82,10 +94,21 @@ function apply() {
     const on = Boolean(
       el.querySelector('.data-toggle-btn')?.classList.contains('active'),
     );
+    let tucked = false;
+    if (el.dataset.layerSecondary) {
+      if (on) keptSecondary.add(el.dataset.layerId);
+      if (!keptSecondary.has(el.dataset.layerId)) {
+        more++;
+        // A search or filter always covers every layer.
+        tucked = !narrowed.value && !mapLayerPanelOutlet.showMore;
+      }
+    }
     const match =
+      !tucked &&
       (!q || name.includes(q)) &&
       (show.value === 'all' || (show.value === 'on') === on) &&
-      (!category.value || group === category.value);
+      (!category.value || group === category.value) &&
+      (!topic.value || rowTopics.some(([id]) => id === topic.value));
     el.classList.toggle('is-filtered', !match);
     if (match) {
       headingHasRows = true;
@@ -104,13 +127,20 @@ function apply() {
   // A group that went away takes its filter with it.
   if (category.value && !groups.some((g) => g.key === category.value))
     category.value = '';
+  const nextTopics = [...availableTopics].map(([id, label]) => ({ id, label }));
+  if (nextTopics.length !== topics.value.length || nextTopics.some((item, index) =>
+    item.id !== topics.value[index]?.id || item.label !== topics.value[index]?.label,
+  )) topics.value = nextTopics;
+  if (topic.value && !availableTopics.has(topic.value)) topic.value = '';
   shown.value = count;
+  mapLayerPanelOutlet.moreCount = narrowed.value ? 0 : more;
 }
 
 function clearAll() {
   query.value = '';
   show.value = 'all';
   category.value = '';
+  topic.value = '';
   searching.value = false;
   filtering.value = false;
   apply();
@@ -135,7 +165,7 @@ if (props.part === 'bar') {
       subtree: true,
       characterData: true,
       attributes: true,
-      attributeFilter: ['class', 'data-feed-state'],
+      attributeFilter: ['class', 'data-feed-state', 'data-layer-topics', 'data-layer-secondary'],
     });
     apply();
     document.addEventListener(LAYER_FINDER_CLEAR_EVENT, clearAll);
@@ -145,7 +175,7 @@ if (props.part === 'bar') {
     cancelAnimationFrame(frame);
     document.removeEventListener(LAYER_FINDER_CLEAR_EVENT, clearAll);
   });
-  watch([query, show, category], apply);
+  watch([query, show, category, topic, () => mapLayerPanelOutlet.showMore], apply);
 }
 
 const searchBtn = () => document.getElementById('layer-finder-search-btn');
@@ -178,7 +208,7 @@ async function toggleFilter() {
   const menu = menuEl.value;
   if (!menu) return;
   // Keep the menu inside the panel, which clips what leaves it.
-  const panel = menu.closest('.ui-panel, [data-panel-id]');
+  const panel = menu.closest('.ui-panel, [data-panel-id], [data-layer-finder-boundary]');
   const room = panel
     ? panel.getBoundingClientRect().bottom - menu.getBoundingClientRect().top - 8
     : 0;
@@ -230,7 +260,7 @@ if (props.part === 'buttons') {
       <UiIcon name="search" :size="null" />
     </UiButton>
     <span ref="filterEl" class="layer-finder__filter">
-      <UiButton ref="triggerEl" class="layer-finder__btn" :class="{ active: show !== 'all' || category }" :aria-expanded="String(filtering)" aria-controls="layer-finder-menu" :aria-label="t('Filter layers')" :title="t('Filter layers')" @click="toggleFilter">
+      <UiButton ref="triggerEl" class="layer-finder__btn" :class="{ active: show !== 'all' || category || topic }" :aria-expanded="String(filtering)" aria-controls="layer-finder-menu" :aria-label="t('Filter layers')" :title="t('Filter layers')" @click="toggleFilter">
         <UiIcon name="filter_list" :size="null" />
       </UiButton>
       <span v-if="filtering" id="layer-finder-menu" ref="menuEl" class="layer-finder__menu" role="group" :aria-label="t('Filter layers')" @keydown="onMenuKey">
@@ -246,6 +276,12 @@ if (props.part === 'buttons') {
             <UiIcon :name="category === c.key ? 'radio_button_checked' : 'radio_button_unchecked'" :size="null" />{{ c.label }}
           </UiButton>
         </span>
+        <span v-if="topics.length" role="group" :aria-label="t('Topic')">
+          <span class="layer-finder__menu-head" aria-hidden="true">{{ t('Topic') }}</span>
+          <UiButton v-for="item in topics" :key="item.id" :pressed="topic === item.id" pressed-class="active" @click="topic = topic === item.id ? '' : item.id">
+            <UiIcon :name="topic === item.id ? 'radio_button_checked' : 'radio_button_unchecked'" :size="null" />{{ item.label }}
+          </UiButton>
+        </span>
       </span>
     </span>
   </template>
@@ -256,6 +292,9 @@ if (props.part === 'buttons') {
     </UiButton>
     <UiButton v-if="category" class="layer-finder__chip" @click="category = ''">
       {{ categoryLabel }}<UiIcon name="close" :size="null" />
+    </UiButton>
+    <UiButton v-if="topic" class="layer-finder__chip" @click="topic = ''">
+      {{ topicLabel }}<UiIcon name="close" :size="null" />
     </UiButton>
     <p v-if="narrowed && shown === 0" class="layer-finder__empty" role="status">{{ t('No layers match') }}</p>
   </div>

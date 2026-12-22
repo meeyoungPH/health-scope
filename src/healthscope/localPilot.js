@@ -1,0 +1,135 @@
+import { createApp, h, shallowRef, watch } from 'vue';
+import { createEventMap } from './countryContext.js';
+import { stateBoundariesState } from './stateBoundariesState.js';
+import LocalPilot from './LocalPilot.vue';
+import { applicationPinia } from '../ui/vueRuntime.js';
+import { applicationI18n } from '../ui/i18n.js';
+import { installLinkedFeatures } from './linkedFeatures.js';
+import { findGlobe } from '../render/rendererOf.js';
+import { useGlobeActionsStore } from '../ui/stores/globeActions.js';
+
+/**
+ * Offer the globe actions' Flat map / Globe button when the renderer can
+ * draw a flat map, and answer it.
+ * @param {import('../render/contract/globe').GlobePort | null} globe
+ * @returns {(() => void) | undefined} Stop offering it.
+ */
+export function offerFlatMap(
+  globe,
+  store = useGlobeActionsStore(applicationPinia()),
+) {
+  if (typeof globe?.setFlat !== 'function') return undefined;
+  const token = store.connect({
+    flat: () => {
+      globe.setFlat(!globe.isFlat());
+      store.publishFlatMap(globe.isFlat());
+    },
+  });
+  store.publishFlatMap(globe.isFlat());
+  return () => {
+    if (store.owns(token, 'flat')) store.publishFlatMap(null);
+    store.detach(token);
+  };
+}
+
+/** The list can load even while the renderer is initializing or unavailable. */
+export function mountLocalPilot(application, started) {
+  const title = document.title;
+  document.title = 'HealthScope layer dashboard';
+  document.body.classList.add('healthscope-local');
+  const host = document.createElement('div');
+  document.body.append(host);
+  const mapContext = shallowRef(null);
+  const mapUnavailable = shallowRef(false);
+  const view = createApp({
+    render: () =>
+      h(LocalPilot, {
+        mapContext: mapContext.value,
+        mapUnavailable: mapUnavailable.value,
+      }),
+  });
+  view.use(applicationPinia()).use(applicationI18n());
+  view.mount(host);
+  let stopLinkedFeatures;
+  let stopBoundaryVisibility;
+  let stopFlatMap;
+  // Keep the compact dashboard and status messages above the search results.
+  const omnibar = document.getElementById('gev-omnibar');
+  const inputEvents = new AbortController();
+  const options = { capture: true, signal: inputEvents.signal };
+  let dashboardPointer = null;
+  let releaseFrame;
+  const updateSearchHeight = () => {
+    // Search blurs on pointerdown. Leave the target in place through its click.
+    if (!omnibar || dashboardPointer !== null) return;
+    const height = Math.ceil(omnibar.getBoundingClientRect().height);
+    document.body.style.setProperty('--hs-search-height', `${height}px`);
+  };
+  host.addEventListener(
+    'pointerdown',
+    (event) => {
+      if (event.isPrimary && omnibar?.contains(document.activeElement)) {
+        cancelAnimationFrame(releaseFrame);
+        dashboardPointer = event.pointerId;
+      }
+    },
+    options,
+  );
+  const releaseDashboardPointer = (event) => {
+    if (event.type !== 'blur' && event.pointerId !== dashboardPointer) return;
+    cancelAnimationFrame(releaseFrame);
+    releaseFrame = requestAnimationFrame(() => {
+      dashboardPointer = null;
+      updateSearchHeight();
+    });
+  };
+  window.addEventListener('pointerup', releaseDashboardPointer, options);
+  window.addEventListener('pointercancel', releaseDashboardPointer, options);
+  window.addEventListener('blur', releaseDashboardPointer, {
+    signal: inputEvents.signal,
+  });
+  const trackOmnibar =
+    omnibar && typeof ResizeObserver === 'function'
+      ? new ResizeObserver(updateSearchHeight)
+      : null;
+  trackOmnibar?.observe(omnibar);
+  const stop = application.subscribe(({ status }) => {
+    if (status === 'destroying') {
+      inputEvents.abort();
+      cancelAnimationFrame(releaseFrame);
+      trackOmnibar?.disconnect();
+      document.body.style.removeProperty('--hs-search-height');
+      view.unmount();
+      stopLinkedFeatures?.();
+      stopBoundaryVisibility?.();
+      stopFlatMap?.();
+      mapContext.value?.dispose();
+      host.remove();
+      document.title = title;
+      document.body.classList.remove('healthscope-local');
+      stop();
+    }
+  });
+  started
+    .then(({ scene, controls, data }) => {
+      if (application.getState().status !== 'ready') return;
+      mapContext.value = createEventMap(scene.viewer, controls.styleManager);
+      stopBoundaryVisibility = watch(
+        () => stateBoundariesState.enabled,
+        (enabled) => mapContext.value.setBoundaryOutlinesVisible(!enabled),
+        { immediate: true, flush: 'sync' },
+      );
+      stopLinkedFeatures = installLinkedFeatures(
+        scene.viewer,
+        data.dataManager,
+        mapContext.value,
+      );
+      const globe = findGlobe(scene.viewer);
+      // Stars behind the globe compete with the event symbols on it.
+      globe?.sky?.set({ stars: false, milkyWay: 0 });
+      stopFlatMap = offerFlatMap(globe);
+    })
+    .catch(() => {
+      mapUnavailable.value = true;
+    });
+}

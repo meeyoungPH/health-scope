@@ -129,6 +129,7 @@ export function createSequenceCones({
     for (const image of images) {
       if (!passes(image, filter)) continue;
       cones.push({
+        image,
         position: fromDegrees(image.lon, image.lat),
         show: true,
         icon: {
@@ -239,6 +240,14 @@ export function createSequenceCones({
   }
 
   return {
+    imageForPick(hit) {
+      if (!state.sequence.set || hit?.set !== state.sequence.set.id)
+        return null;
+      return (
+        cones.find(({ icon, show }) => show && icon.id === hit.id)?.image ??
+        null
+      );
+    },
     ensureCollections,
     select,
     clearSelection,

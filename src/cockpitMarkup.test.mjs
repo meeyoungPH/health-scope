@@ -238,7 +238,7 @@ test('Cockpit Escape handling precedes form-control shortcut suppression and foc
   assert.doesNotMatch(exit, /applyTrackedCameraFrame/);
   assert.match(
     ui,
-    /restoreTrackingFrame: \(entity\) => \{[\s\S]*?readEntityRecord\(entity\)\?\.trackedId[\s\S]*?flightsLayer\.refocusTrackedById[\s\S]*?militaryFlightsLayer\.refocusTrackedById/,
+    /restoreTrackingFrame: \(entity\) => \{[\s\S]*?readEntityRecord\(entity\)\?\.trackedId[\s\S]*?flightsLayer\.refocusTrackedById[\s\S]*?militaryFlightsLayer\?\.refocusTrackedById/,
     'Cockpit exit must return camera-frame ownership through the source layer so Contact Focus cannot accumulate a second owner',
   );
 });
@@ -806,7 +806,7 @@ test('Reset releases Contact camera ownership through its selection-preserving r
     resetStart,
   );
   const satelliteRelease = ui.indexOf(
-    "satellitesLayer.stopTracking?.({ origin: 'tool' })",
+    "satellitesLayer?.stopTracking?.({ origin: 'tool' })",
     resetStart,
   );
 
@@ -830,7 +830,8 @@ test('Reset releases Contact camera ownership through its selection-preserving r
   );
   assert.match(
     globeActions,
-    /id="reset-globe-view"[^>]*@click="act\('reset'\)"/,
+    // On a flat map, reset first returns to the globe.
+    /id="reset-globe-view"[^>]*@click="act\(flatMap \? 'flat' : 'reset'\)"/,
   );
   const cockpitView = readRadioSource(
     new URL('./ui/views/CockpitView.vue', import.meta.url),
@@ -858,7 +859,7 @@ test('Location navigation releases immediate routes before flight and deferred r
   assert.ok(releaseStart >= 0, 'shared Location camera handoff is missing');
   assert.match(
     ui.slice(releaseStart, releaseStart + 1800),
-    /militaryAwarenessLayer\.releaseCameraOwnership\?\.\(\{[\s\S]*?origin: trackingOrigin[\s\S]*?\}\)[\s\S]*?satellitesLayer\.stopTracking\?\.\(\{ origin: trackingOrigin \}\)[\s\S]*?rocketLaunchesLayer\.releaseCameraOwnership\?\.\(\)/,
+    /militaryAwarenessLayer\.releaseCameraOwnership\?\.\(\{[\s\S]*?origin: trackingOrigin[\s\S]*?\}\)[\s\S]*?satellitesLayer\?\.stopTracking\?\.\(\{ origin: trackingOrigin \}\)[\s\S]*?rocketLaunchesLayer\?\.releaseCameraOwnership\?\.\(\)/,
   );
   assert.match(
     ui.slice(locationFlight, locationFlight + 900),

@@ -485,6 +485,13 @@ export const VOICE_OFF_LAYERS = Object.freeze({
   'wildlife-sightings':
     'community observation layer; no room in the prompt budget',
   rail: 'train layer; no room in the prompt budget, and "trains" still names transit',
+  // HealthScope dashboard layers: switched in its own Layers panel.
+  'cdc-travel-notices':
+    'HealthScope dashboard layer; no room in the prompt budget',
+  'fra-rail-lines': 'HealthScope dashboard layer; no room in the prompt budget',
+  'fra-rail-yards': 'HealthScope dashboard layer; no room in the prompt budget',
+  'state-boundaries':
+    'HealthScope dashboard layer; no room in the prompt budget',
 });
 
 const TYPE_NAMES = Object.freeze({

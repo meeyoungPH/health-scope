@@ -11,6 +11,8 @@
  */
 import { msg, t, translateKnown } from '../i18n/index.js';
 
+export const ROAD_CONTEXT_NAME = msg('Road context (OpenStreetMap)');
+
 /** English module names (`layer.name`) by layer id. */
 export const LAYER_NAME_KEYS = Object.freeze({
   flights: msg('Live Flights'),
@@ -51,6 +53,10 @@ export const LAYER_NAME_KEYS = Object.freeze({
   'alpr-cameras': msg('ALPR Cameras'),
   'sea-marks': msg('Sea Marks'),
   'ski-pistes': msg('Ski Pistes'),
+  'cdc-travel-notices': msg('CDC Travel Health Notices'),
+  'fra-rail-lines': msg('FRA U.S. rail lines'),
+  'fra-rail-yards': msg('FRA U.S. rail yards'),
+  'state-boundaries': msg('State Department boundaries'),
 });
 
 /** The layer panel's own English names, where they differ from the module's. */
@@ -76,6 +82,7 @@ const MODULE_NAME_KEYS = new Map(
     ...Object.values(LAYER_NAME_KEYS),
     ...Object.values(PANEL_LABEL_KEYS),
     ...Object.values(LOADING_NAME_KEYS),
+    ROAD_CONTEXT_NAME,
   ].map((key) => [key, key]),
 );
 

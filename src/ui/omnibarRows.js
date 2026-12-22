@@ -1122,9 +1122,11 @@ export function createOmnibar({ layers = [], isEntity = () => false } = {}) {
       key: `place:${found.name}|${found.detail}`,
       kind: 'place',
       icon: 'location_on',
-      place: found.name,
-      coords: { latitude: found.latitude, longitude: found.longitude },
-      source: 'photon',
+      place: found.searchQuery || found.name,
+      ...(found.searchQuery
+        ? {}
+        : { coords: { latitude: found.latitude, longitude: found.longitude } }),
+      source: found.source || 'photon',
       label: t('Go to {place}', { place: found.name }),
       hint: found.detail || t('Place'),
     }));

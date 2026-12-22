@@ -10,6 +10,8 @@
 import { LIBRARY_ID_PATTERN } from './manifest.js';
 
 export const LIBRARY_STORAGE_KEY = 'gev:library:v1';
+/** The default entries this browser was already given. */
+const LIBRARY_DEFAULTS_KEY = 'gev:library:defaults:v1';
 export const LIBRARY_SHARE_PARAM = 'lib';
 export const LIBRARY_TOKEN_PATTERN = /^[0-9a-z]{2}$/;
 /** The most entries one library (and one share link) holds. */
@@ -85,6 +87,31 @@ export function readStoredLibrarySelection(storage, allowed) {
     return normalizeLibrarySelection(text ? JSON.parse(text) : null, allowed);
   } catch {
     return { added: [], on: [] };
+  }
+}
+
+/**
+ * Default entries this browser has not been given yet. Each is offered once,
+ * so removing one lasts.
+ * @param {Storage|null} storage
+ * @param {readonly string[]} defaults
+ * @returns {string[]}
+ */
+export function takeNewLibraryDefaults(storage, defaults) {
+  if (!defaults.length) return [];
+  try {
+    const seen = cleanIds(
+      JSON.parse(storage?.getItem?.(LIBRARY_DEFAULTS_KEY) ?? '[]'),
+    );
+    const fresh = defaults.filter((id) => !seen.includes(id));
+    if (fresh.length)
+      storage?.setItem?.(
+        LIBRARY_DEFAULTS_KEY,
+        JSON.stringify([...seen, ...fresh]),
+      );
+    return fresh;
+  } catch {
+    return [...defaults];
   }
 }
 

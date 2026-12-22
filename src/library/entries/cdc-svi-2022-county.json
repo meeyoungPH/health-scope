@@ -1,0 +1,63 @@
+{
+  "id": "cdc-svi-2022-county",
+  "kind": "dataset",
+  "family": "health",
+  "title": "Social Vulnerability Index by county (CDC/ATSDR)",
+  "provider": "CDC/ATSDR",
+  "description": "CDC/ATSDR SVI 2022: each county's overall percentile rank (0 = least, 1 = most vulnerable) from 16 census factors, plus population and residents 65+.",
+  "icon": "◫",
+  "maintainer": "github:parkmee",
+  "coverage": {
+    "countries": ["US"],
+    "bbox": [-180, 13, -64, 72]
+  },
+  "source": {
+    "format": "arcgis",
+    "url": "https://onemap.cdc.gov/onemapservices/rest/services/SVI/CDC_ATSDR_Social_Vulnerability_Index_2022_USA/FeatureServer/1",
+    "query": {
+      "where": "1=1",
+      "outFields": "LOCATION,RPL_THEMES,E_TOTPOP,E_AGE65",
+      "maxAllowableOffset": "0.01",
+      "geometryPrecision": "4"
+    },
+    "fetch": "browser-direct",
+    "cacheSeconds": 86400,
+    "maxBytes": 16777216,
+    "maxFeatures": 3300,
+    "maxPages": 3
+  },
+  "display": {
+    "color": "#8a94a6",
+    "label": "LOCATION",
+    "fields": ["RPL_THEMES", "E_TOTPOP"],
+    "colorBy": {
+      "field": "RPL_THEMES",
+      "breaks": [0, 0.25, 0.5, 0.75],
+      "colors": {
+        "0": "#f1eef6",
+        "0.25": "#bdc9e1",
+        "0.5": "#74a9cf",
+        "0.75": "#0570b0"
+      },
+      "labels": {
+        "0": "Lowest (0–0.25)",
+        "0.25": "Low–moderate",
+        "0.5": "Moderate–high",
+        "0.75": "Highest (0.75–1)"
+      }
+    }
+  },
+  "freshness": {
+    "cadence": "static"
+  },
+  "licence": {
+    "name": "CDC/ATSDR SVI: U.S. government public data, citation requested",
+    "url": "https://www.atsdr.cdc.gov/place-health/php/svi/index.html"
+  },
+  "attribution": {
+    "text": "CDC/ATSDR Social Vulnerability Index 2022",
+    "url": "https://www.atsdr.cdc.gov/place-health/php/svi/index.html"
+  },
+  "status": "community",
+  "reviewed": "2026-12-21"
+}

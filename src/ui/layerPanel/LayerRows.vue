@@ -36,10 +36,21 @@ defineProps({
       }"
       :data-layer-id="item.id"
       :data-layer-name="item.englishName"
+      :data-layer-topics="
+        item.topics?.map(({ id, label }) => `${id}:${label}`).join('|') ||
+        undefined
+      "
+      :data-layer-secondary="item.secondary || undefined"
       :data-library-entry="item.libraryEntry || undefined"
       ><div class="data-toggle-top"
         ><div class="data-toggle-left"
-          ><span class="data-icon" aria-hidden="true">{{ item.icon }}</span
+          ><component
+            v-if="item.glyph"
+            :is="item.glyphComponent"
+            :topic="item.glyph" />
+          <span v-else class="data-icon" aria-hidden="true">{{
+            item.icon
+          }}</span
           ><RowText class="data-name" :text="item.name" /></div
         ><div class="data-toggle-right"
           ><RowText
@@ -53,7 +64,7 @@ defineProps({
             :aria-busy="String(item.toggle.ariaBusy)"
             :title="item.toggle.title"
             :aria-label="item.toggle.ariaLabel"
-            @click="onToggle(item.id)"
+            @click="item.toggleSource ? item.toggleSource() : onToggle(item.id)"
             >{{ item.toggle.text }}</UiButton
           ></div
         ></div

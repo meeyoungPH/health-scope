@@ -160,7 +160,7 @@ export class CockpitCoordinator {
         if (layerId === 'flights')
           return flightsLayer.refocusTrackedById?.(trackedId) === true;
         if (layerId === 'military')
-          return militaryFlightsLayer.refocusTrackedById?.(trackedId) === true;
+          return militaryFlightsLayer?.refocusTrackedById?.(trackedId) === true;
         return false;
       },
     });

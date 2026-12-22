@@ -71,7 +71,7 @@ const importSet = (ground, kind) =>
       record.spec.id.endsWith(`:${kind}`),
   );
 
-test('GeoJSON points stand on the ground and lose everything but a name', async () => {
+test('GeoJSON points stand on the ground and preserve only the imported name', async () => {
   const object = {
     type: 'FeatureCollection',
     crs: { type: 'name', properties: { name: 'unsupported' } },
@@ -108,7 +108,9 @@ test('GeoJSON points stand on the ground and lose everything but a name', async 
     loaded.mount();
     const [pin] = importSet(t, 'pins').items.values();
     assert.equal(pin.meta.name, 'Test');
-    assert.deepEqual(Object.keys(pin.meta), ['name']);
+    assert.deepEqual(Object.keys(pin.meta), ['name', 'healthScopeFeature']);
+    assert.equal(pin.meta.healthScopeFeature.title, 'Test');
+    assert.equal(pin.meta.healthScopeFeature.source, 'Imported local file');
     assert.equal(pin.height, 'absolute');
     assert.equal(pin.pos.height, 1234, 'on the terrain, not at 999 m');
     assert.equal(pin.disableDepthTest, Infinity);

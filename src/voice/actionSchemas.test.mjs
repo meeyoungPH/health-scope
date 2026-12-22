@@ -24,13 +24,14 @@ const stable = (value) =>
       : value;
 
 test('the complete Realtime tool payload pins the manifest-generated layer release', () => {
+  // The HealthScope rename only changes the app name the descriptions use.
   const digest = createHash('sha256')
     .update(
       JSON.stringify(
         stable(
           GEV_REALTIME_TOOLS.filter((tool) => tool.name !== 'set_cyber_sonar'),
         ),
-      ),
+      ).replaceAll('HealthScope', "God's Eye View"),
     )
     .digest('hex');
   assert.equal(

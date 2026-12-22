@@ -3,7 +3,9 @@
    dock; that state, and the states its rules select on below, are the page-root classes of src/ui/rail/rootClass.js. */
 body:not(.mobile-shell):not(.cockpit-mode):not(.scene-playback-mode):not(
     .ui-clean-view
-  ):not(.recording-mode):where(.has-omnibar.dock-has-voice *) {
+  ):not(.recording-mode):where(:not(.healthscope-local)):where(
+    .has-omnibar.dock-has-voice *
+  ) {
   --omnibar-dock-width: clamp(400px, 32vw, 460px);
   /* Clear of the attribution line under it, however many lines it wraps
      onto (--credit-line-height, src/ui/creditLineHeight.js). */

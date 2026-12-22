@@ -33,6 +33,7 @@ export function createFirmsHeatmapLayer({ services, feed, ...config }) {
     components.queries.methods,
     components.lifecycle.methods,
     components.ingestion.methods,
+    { describeHealthScopePick: components.selection.describeHealthScopePick },
   );
 }
 

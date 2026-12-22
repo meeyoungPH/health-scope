@@ -54,7 +54,7 @@ export function catalogControlServices(catalog) {
   return Object.fromEntries(
     Object.entries(CONTROL_LAYER_IDS).map(([role, id]) => {
       const layer = catalog.get(id);
-      if (!layer)
+      if (!layer && !catalog.isLayerOmitted?.(id))
         throw new TypeError(`Control layer missing from catalog: ${id}`);
       return [role, layer];
     }),

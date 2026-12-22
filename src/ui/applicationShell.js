@@ -83,6 +83,7 @@ import { useRecordingStore } from './stores/recording.js';
 import { onPlacePacksLoadingChange } from '../data/placeBelow.js';
 import {
   hideOsmCredit,
+  registerBundledPlaceCredit,
   registerDynamicCredit,
   showOsmCredit,
   WIKIDATA_PLACES_CREDIT,
@@ -194,6 +195,17 @@ export class StyleManager extends ShellFacade {
       layers: () => this._dataManager?.getAll?.() || [],
       setLayer: (id, enabled) =>
         this._dataManager?.setEnabled(id, enabled, { origin: 'user' }),
+      ...(placeSearch?.suggestLocalPlace && {
+        suggestLocalPlace: async (query, options) => {
+          const suggestion = await placeSearch.suggestLocalPlace(
+            query,
+            options,
+          );
+          if (!options?.signal?.aborted && suggestion)
+            registerBundledPlaceCredit(this.viewer, suggestion.source);
+          return suggestion;
+        },
+      }),
       // The Omnibar shows names from the bundled Wikidata packs.
       creditPlaces: () =>
         registerDynamicCredit(this.viewer, WIKIDATA_PLACES_CREDIT),
@@ -1924,6 +1936,11 @@ export class StyleManager extends ShellFacade {
       this._initialShareRestorePromise ||
       Promise.resolve({ status: 'not-requested' })
     );
+  }
+
+  /** When the startup view can be shown, including during a layer restore. */
+  get initialViewReadyPromise() {
+    return this._shareRestoration.initialViewReadyPromise;
   }
 
   /**

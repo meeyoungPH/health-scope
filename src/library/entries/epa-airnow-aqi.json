@@ -1,0 +1,70 @@
+{
+  "id": "epa-airnow-aqi",
+  "kind": "dataset",
+  "family": "environment",
+  "title": "US air quality now, AQI by monitor (EPA AirNow)",
+  "provider": "EPA AirNow",
+  "description": "Latest hourly AQI from AirNow monitors (highest of ozone and PM2.5/PM10). Mostly US, plus Canada, Mexico and U.S. Embassy monitors abroad. Preliminary data.",
+  "icon": "◍",
+  "maintainer": "github:parkmee",
+  "coverage": {
+    "global": true
+  },
+  "source": {
+    "format": "arcgis",
+    "url": "https://services.arcgis.com/cJ9YHowT8TU7DUyn/ArcGIS/rest/services/Air_Now_Monitor_Data_Public/FeatureServer/0",
+    "query": {
+      "where": "ValidTime >= CURRENT_TIMESTAMP - INTERVAL '3' HOUR AND OZONEPM_AQI >= 0",
+      "outFields": "SiteName,StateName,OZONEPM_AQI,PM25_AQI,OZONE_AQI,ValidTime"
+    },
+    "fetch": "browser-direct",
+    "cacheSeconds": 900,
+    "maxFeatures": 10000,
+    "maxPages": 10
+  },
+  "display": {
+    "color": "#a0aec0",
+    "label": "SiteName",
+    "fields": ["OZONEPM_AQI", "PM25_AQI"],
+    "rank": {
+      "field": "OZONEPM_AQI",
+      "order": "desc"
+    },
+    "colorBy": {
+      "field": "OZONEPM_AQI",
+      "breaks": [0, 51, 101, 151, 201, 301],
+      "colors": {
+        "0": "#00e400",
+        "51": "#ffff00",
+        "101": "#ff7e00",
+        "151": "#ff0000",
+        "201": "#8f3f97",
+        "301": "#7e0023"
+      },
+      "labels": {
+        "0": "Good",
+        "51": "Moderate",
+        "101": "Unhealthy for sensitive",
+        "151": "Unhealthy",
+        "201": "Very unhealthy",
+        "301": "Hazardous"
+      }
+    }
+  },
+  "freshness": {
+    "field": "ValidTime",
+    "cadence": "hourly",
+    "staleAfterHours": 3,
+    "latestOnly": true
+  },
+  "licence": {
+    "name": "EPA AirNow data: public, preliminary; acknowledge EPA AirNow",
+    "url": "https://docs.airnowapi.org/docs/DataUseGuidelines.pdf"
+  },
+  "attribution": {
+    "text": "U.S. EPA AirNow",
+    "url": "https://www.airnow.gov/"
+  },
+  "status": "community",
+  "reviewed": "2026-12-21"
+}

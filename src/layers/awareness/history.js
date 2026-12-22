@@ -186,7 +186,7 @@ export function createHistory({ state: layerState, services, parts, source }) {
       subject.layerId === 'military' ? militaryFlightsLayer : flightsLayer;
     return (
       layer
-        .getNearby(subject.position, 1000, 25, { includeHidden: true })
+        ?.getNearby(subject.position, 1000, 25, { includeHidden: true })
         .find(
           (item) => String(item?.icao24 || item?.id) === String(subject.id),
         ) || null

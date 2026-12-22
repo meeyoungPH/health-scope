@@ -4,15 +4,16 @@ import { INFRASTRUCTURE_DATA_URLS } from '../sources/infrastructureData.js';
 /**
  * Create fresh datacenter and dam layers without starting or loading them.
  * @param {object} services Caller-owned context, overlay and render operations.
- * @returns {object[]} Datacenters then dams, with stable standalone identities.
+ * @returns {object[]} Included layers in the order Datacenters, Dams.
  */
-export function createInfrastructureLayers(services) {
-  const datacentersUrl = INFRASTRUCTURE_DATA_URLS['local-datacenters'];
-  const damsUrl = INFRASTRUCTURE_DATA_URLS['local-dams'];
-  const datacenters = createLocalGeoJsonLayer(
+export function createInfrastructureLayers(
+  services,
+  omittedLayers = new Set(),
+) {
+  const layers = [
     {
       id: 'local-datacenters',
-      url: datacentersUrl,
+      url: INFRASTRUCTURE_DATA_URLS['local-datacenters'],
       name: 'Datacenters',
       color: '#00ffff', // Cyan
       icon: '▣',
@@ -22,13 +23,9 @@ export function createInfrastructureLayers(services) {
       labelMax: 700,
       labelGridPx: 138,
     },
-    services,
-  );
-
-  const dams = createLocalGeoJsonLayer(
     {
       id: 'local-dams',
-      url: damsUrl,
+      url: INFRASTRUCTURE_DATA_URLS['local-dams'],
       name: 'Dams',
       color: '#0088ff', // Blue
       icon: '▰',
@@ -38,8 +35,8 @@ export function createInfrastructureLayers(services) {
       labelMax: 900,
       labelGridPx: 132,
     },
-    services,
-  );
-
-  return [datacenters, dams];
+  ];
+  return layers
+    .filter(({ id }) => !omittedLayers.has(id))
+    .map((layer) => createLocalGeoJsonLayer(layer, services));
 }

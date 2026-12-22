@@ -1,4 +1,5 @@
 import { resolvePickedContext } from '../data/pickedContext.js';
+import { linkedFeaturesState } from '../healthscope/linkedFeaturesState.js';
 import { onScreen } from '../data/locate.js';
 import { clickCard } from '../data/pickRegistry.js';
 import { followedOf, onFollowChanged } from '../data/followed.js';
@@ -337,6 +338,8 @@ export function installEntityContext({
   // dispatcher hands every subscriber the same click, picked once before
   // any layer acts on it, and only while no tool holds the pointer.
   const offClick = inputFor(viewer).onClick((event) => {
+    // The pilot has its own enabled-feature resolver and left-pane host.
+    if (linkedFeaturesState.hosted) return;
     // Cockpit has its own picks, and Context is hidden while it runs. A
     // camera drag never selects, even if it ends over something.
     if (inCockpit() || !isTrackingSelectionGesture(event.gesture)) return;

@@ -10,24 +10,29 @@
 import { validateLibraryCatalog } from './manifest.js';
 import ledgerRows from './ledger.json' with { type: 'json' };
 import akStatewideImagery from './entries/ak-statewide-imagery.json' with { type: 'json' };
+import amsterdamTrafficCameras from './entries/amsterdam-traffic-cameras.json' with { type: 'json' };
 import arStatewideImagery from './entries/ar-statewide-imagery.json' with { type: 'json' };
 import azStatewideImagery from './entries/az-statewide-imagery.json' with { type: 'json' };
-import amsterdamTrafficCameras from './entries/amsterdam-traffic-cameras.json' with { type: 'json' };
 import bayernDop40 from './entries/bayern-dop40.json' with { type: 'json' };
 import bismarckMandanNd from './entries/bismarck-mandan-nd.json' with { type: 'json' };
 import bkgTopplusOpen from './entries/bkg-topplus-open.json' with { type: 'json' };
 import cctvFloridaFl511 from './entries/cctv-florida-fl511.json' with { type: 'json' };
 import cctvLithuania from './entries/cctv-lithuania.json' with { type: 'json' };
 import cctvNycDot from './entries/cctv-nyc-dot.json' with { type: 'json' };
+import cdcSvi2022County from './entries/cdc-svi-2022-county.json' with { type: 'json' };
 import ctStatewideImagery from './entries/ct-statewide-imagery.json' with { type: 'json' };
 import dakotaCountyMn from './entries/dakota-county-mn.json' with { type: 'json' };
 import dcStatewideImagery from './entries/dc-statewide-imagery.json' with { type: 'json' };
 import deStatewideImagery from './entries/de-statewide-imagery.json' with { type: 'json' };
 import eeMaaAmetOrtofoto from './entries/ee-maa-amet-ortofoto.json' with { type: 'json' };
 import eiaPowerPlants from './entries/eia-power-plants.json' with { type: 'json' };
+import epaAirnowAqi from './entries/epa-airnow-aqi.json' with { type: 'json' };
+import epaRadnetMonitors from './entries/epa-radnet-monitors.json' with { type: 'json' };
 import epaSuperfundSites from './entries/epa-superfund-sites.json' with { type: 'json' };
 import epaToxicReleaseFacilities from './entries/epa-toxic-release-facilities.json' with { type: 'json' };
 import epcEnglandWales from './entries/epc-england-wales.json' with { type: 'json' };
+import femaDialysisCenters from './entries/fema-dialysis-centers.json' with { type: 'json' };
+import femaOpenShelters from './entries/fema-open-shelters.json' with { type: 'json' };
 import femaUsaStructures from './entries/fema-usa-structures.json' with { type: 'json' };
 import gbifOccurrenceDensity from './entries/gbif-occurrence-density.json' with { type: 'json' };
 import gdacsDisasterAlerts from './entries/gdacs-disaster-alerts.json' with { type: 'json' };
@@ -35,6 +40,9 @@ import grandForksNd from './entries/grand-forks-nd.json' with { type: 'json' };
 import gsiJapanMap from './entries/gsi-japan-map.json' with { type: 'json' };
 import gsiJapanPhoto from './entries/gsi-japan-photo.json' with { type: 'json' };
 import gvpHoloceneVolcanoes from './entries/gvp-holocene-volcanoes.json' with { type: 'json' };
+import hhsEmpowerCounty from './entries/hhs-empower-county.json' with { type: 'json' };
+import hrsaCmsHospitals from './entries/hrsa-cms-hospitals.json' with { type: 'json' };
+import hrsaCmsNursingHomes from './entries/hrsa-cms-nursing-homes.json' with { type: 'json' };
 import iaStatewideImagery from './entries/ia-statewide-imagery.json' with { type: 'json' };
 import idStatewideImagery from './entries/id-statewide-imagery.json' with { type: 'json' };
 import ignOrthophotosFrance from './entries/ign-orthophotos-france.json' with { type: 'json' };
@@ -49,8 +57,8 @@ import kartverketDepth from './entries/kartverket-depth.json' with { type: 'json
 import kartverketHillshade from './entries/kartverket-hillshade.json' with { type: 'json' };
 import kartverketNauticalCharts from './entries/kartverket-nautical-charts.json' with { type: 'json' };
 import kartverketTerrainRelief from './entries/kartverket-terrain-relief.json' with { type: 'json' };
-import kartverketTopoGrey from './entries/kartverket-topo-grey.json' with { type: 'json' };
 import kartverketTopo from './entries/kartverket-topo.json' with { type: 'json' };
+import kartverketTopoGrey from './entries/kartverket-topo-grey.json' with { type: 'json' };
 import kartverketToporaster from './entries/kartverket-toporaster.json' with { type: 'json' };
 import ksStatewideImagery from './entries/ks-statewide-imagery.json' with { type: 'json' };
 import kyStatewideImagery from './entries/ky-statewide-imagery.json' with { type: 'json' };
@@ -84,6 +92,8 @@ import nswImagery from './entries/nsw-imagery.json' with { type: 'json' };
 import ntadNationalBridges from './entries/ntad-national-bridges.json' with { type: 'json' };
 import nwaBentonWashingtonAr from './entries/nwa-benton-washington-ar.json' with { type: 'json' };
 import nwsActiveAlerts from './entries/nws-active-alerts.json' with { type: 'json' };
+import nwsHeatriskToday from './entries/nws-heatrisk-today.json' with { type: 'json' };
+import nwsRiverFloodGauges from './entries/nws-river-flood-gauges.json' with { type: 'json' };
 import nyStatewideImagery from './entries/ny-statewide-imagery.json' with { type: 'json' };
 import oaklandCountyMi from './entries/oakland-county-mi.json' with { type: 'json' };
 import ohStatewideImagery from './entries/oh-statewide-imagery.json' with { type: 'json' };
@@ -102,6 +112,7 @@ import usgsTopo from './entries/usgs-topo.json' with { type: 'json' };
 import vaStatewideImagery from './entries/va-statewide-imagery.json' with { type: 'json' };
 import vtStatewideImagery from './entries/vt-statewide-imagery.json' with { type: 'json' };
 import wallonieOrtho from './entries/wallonie-ortho.json' with { type: 'json' };
+import wfigsIncidentLocations from './entries/wfigs-incident-locations.json' with { type: 'json' };
 import wiStatewideImagery from './entries/wi-statewide-imagery.json' with { type: 'json' };
 import wriGlobalPowerPlants from './entries/wri-global-power-plants.json' with { type: 'json' };
 import wvStatewideImagery from './entries/wv-statewide-imagery.json' with { type: 'json' };
@@ -118,15 +129,20 @@ export const LIBRARY_MANIFESTS = Object.freeze([
   cctvFloridaFl511,
   cctvLithuania,
   cctvNycDot,
+  cdcSvi2022County,
   ctStatewideImagery,
   dakotaCountyMn,
   dcStatewideImagery,
   deStatewideImagery,
   eeMaaAmetOrtofoto,
   eiaPowerPlants,
+  epaAirnowAqi,
+  epaRadnetMonitors,
   epaSuperfundSites,
   epaToxicReleaseFacilities,
   epcEnglandWales,
+  femaDialysisCenters,
+  femaOpenShelters,
   femaUsaStructures,
   gbifOccurrenceDensity,
   gdacsDisasterAlerts,
@@ -134,6 +150,9 @@ export const LIBRARY_MANIFESTS = Object.freeze([
   gsiJapanMap,
   gsiJapanPhoto,
   gvpHoloceneVolcanoes,
+  hhsEmpowerCounty,
+  hrsaCmsHospitals,
+  hrsaCmsNursingHomes,
   iaStatewideImagery,
   idStatewideImagery,
   ignOrthophotosFrance,
@@ -148,8 +167,8 @@ export const LIBRARY_MANIFESTS = Object.freeze([
   kartverketHillshade,
   kartverketNauticalCharts,
   kartverketTerrainRelief,
-  kartverketTopoGrey,
   kartverketTopo,
+  kartverketTopoGrey,
   kartverketToporaster,
   ksStatewideImagery,
   kyStatewideImagery,
@@ -183,6 +202,8 @@ export const LIBRARY_MANIFESTS = Object.freeze([
   ntadNationalBridges,
   nwaBentonWashingtonAr,
   nwsActiveAlerts,
+  nwsHeatriskToday,
+  nwsRiverFloodGauges,
   nyStatewideImagery,
   oaklandCountyMi,
   ohStatewideImagery,
@@ -201,6 +222,7 @@ export const LIBRARY_MANIFESTS = Object.freeze([
   vaStatewideImagery,
   vtStatewideImagery,
   wallonieOrtho,
+  wfigsIncidentLocations,
   wiStatewideImagery,
   wriGlobalPowerPlants,
   wvStatewideImagery,

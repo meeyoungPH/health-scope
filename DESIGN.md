@@ -1,0 +1,57 @@
+# HealthScope dashboard design
+
+Scope: the local HealthScope desktop dashboard, approved December 8, 2026. Mode: Operate. This document records the user's refined mock-up and implementation approval, not a new brand direction.
+
+## Structure
+
+Preserve the map, logo, Layers / Events / Details tabs, bottom location search, and GeoJSON import. Organize layers by Events, Advisories & forecasts, Observations & activity, Infrastructure, and Reference geography. Topics are an independent filter. Retain individual toggles and source-specific details.
+
+## Interface tokens
+
+| Role | Value |
+|---|---|
+| Canvas | #0C131B |
+| Surface | #15212D |
+| Text | #F2F5F7 |
+| Secondary text | #B8C9D6 |
+| Interface accent | #66CCEE |
+| Accent foreground | #101820 |
+
+The off-black canvas, coordinated secondary text, and single interface accent apply scroll-craft's color-role guidance to this operational dashboard. No marketing animation or cinematic page structure is implied.
+
+## Topic symbols and color
+
+Use one authored SVG family with distinct silhouettes. Share definitions across lists, markers, tooltips, details, and the key. Colors are categorical topic information, never cross-hazard severity.
+
+| Topic family | Color | Examples |
+|---|---|---|
+| Geological hazards | #EECC66 | Earthquake, tsunami, volcano |
+| Weather and climate | #4477AA | Drought, flood, cyclone |
+| Infection and infestation | #AA3377 | Zoonotic infection, screwworm |
+| Transportation | #66CCEE | Flights, vessels, roads, rail |
+
+Values derive from Paul Tol Bright and Medium-contrast schemes: https://sronpersonalpages.nl/~pault/ . Use neutral labeled fallbacks for unmapped topics, not fabricated hazard classifications. White glyphs/casing and dark marker backing protect legibility; verify actual text and graphical contrast before acceptance. Topic color alone never carries meaning.
+
+Existing governed exceptions remain: CDC levels 1–4 (#228833, #CCBB44, #EE6677, #AA3377), FRA lines/yards (#EECC66 / #AA3377), and State Department line ranks, patterns, and labels. Reference-area outlines retain explicit source/geography meaning.
+
+## Clusters and geography
+
+Cluster only eligible currently filtered source points. Same-topic clusters have a topic icon and record count; mixed clusters use a neutral count. Expansion exposes topic breakdown and individual records. Records preserve stable source keys and provenance. A record count is not a unique incident count.
+
+Do not convert jurisdiction-only records into points. Keep unknown-location records accessible in the list. CDC flags retain destination grouping with separate advice level and notice count. Flights and vessels retain tracking behavior and do not enter event clusters.
+
+## Interaction and acceptance
+
+Selection opens the left Details pane; Focus map uses source-supported geometry. Clusters can open their records in Events. Filters update list, map, counts, and cluster contents consistently. Loading never hides the globe. Desktop keyboard navigation, focus, contrast, color-vision simulation, overlap, and representative camera/filter performance require validation; no conformance claim is made from palette choice alone.
+
+## Declutter pass, December 20, 2026
+
+Approved for the local dashboard. The dashboard is the default on the local development server; `?healthscope=0` opens the original globe interface.
+
+- Events opens with search, the result count, and its uncertainty and list-only warnings. Filters sit behind one button, and each filter in force is named beside the results with its own remove control.
+- Sources are switched only in Layers. Events names the active sources and links there.
+- Layers lists public-health events, hazards, advisories, and reference boundaries first. The rest sit behind More layers, stay searchable, and are always listed while on.
+- Data Library health and hazard layers sit in the same groups, with a Health care & vulnerability group for facilities, shelters, SVI and emPOWER. HeatRisk, air quality, river gauges and open shelters are listed first; the rest are behind More layers.
+- The map key explains only the symbols on the map now.
+- About these results holds source coverage, methods, and terms. Do not move uncertainty or list-only warnings into it.
+- Text sizes: 0.75, 0.875, 1, and 1.25rem. Buttons are filled without borders; fields keep one. Layer switches show state by knob position as well as color.

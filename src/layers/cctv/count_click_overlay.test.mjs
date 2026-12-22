@@ -3,14 +3,15 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createSelection } from './selection.js';
 
-function setup() {
+function setup(cell = {}) {
   let zooms = 0,
     clicks = 0;
   const selection = createSelection({
     services: { activation: {}, picking },
     state: {
       _enabled: true,
-      _counts: { pickedCell: () => ({}) },
+      _counts: { pickedCell: () => cell },
+      _recordById: new Map(),
       _cctvOverlayHost: { hitTest: () => null },
     },
     parts: {
@@ -22,8 +23,38 @@ function setup() {
     { onClick: (fn) => fn },
     () => clicks++,
   );
-  return { click, counts: () => [zooms, clicks] };
+  return { click, selection, counts: () => [zooms, clicks] };
 }
+
+test('painted CCTV counts describe the group across the antimeridian', () => {
+  const { selection, counts } = setup({
+    key: 'fixture',
+    count: 5,
+    west: 179,
+    south: 10,
+    east: 181,
+    north: 12,
+  });
+  const point = { x: 20, y: 26 };
+  const description = selection.describeHealthScopePick(null, point);
+  assert.equal(description.id, 'cctv-count:fixture');
+  assert.deepEqual(description.extent, {
+    west: 179,
+    south: 10,
+    east: 181,
+    north: 12,
+  });
+  assert.equal(
+    selection.describeHealthScopePick(
+      {
+        overlay: { sourceId: 'earthquakes', entryId: 'eq-1' },
+      },
+      point,
+    ),
+    null,
+  );
+  assert.deepEqual(counts(), [0, 0]);
+});
 
 test('a click a painted overlay target took (Space Missions label) does not fly to the count', () => {
   const { click, counts } = setup();

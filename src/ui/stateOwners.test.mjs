@@ -97,6 +97,7 @@ test('share teardown settles its promise, removes gestures and rejects a retaine
   assert.equal(stamps, 1);
   owner.destroy();
   assert.equal((await owner.initialRestorePromise).status, 'destroyed');
+  assert.equal((await owner.initialViewReadyPromise).status, 'destroyed');
   assert.equal(timers.size, 0);
   canvas.dispatchEvent(new Event('wheel'));
   retained();

@@ -1,0 +1,48 @@
+{
+  "id": "hrsa-cms-nursing-homes",
+  "kind": "dataset",
+  "family": "health",
+  "title": "US nursing homes, Medicare & Medicaid (CMS via HRSA)",
+  "provider": "HRSA",
+  "description": "Nursing homes certified for both Medicare (SNF) and Medicaid (NF) from the CMS Provider of Services file, with bed counts. Evacuation and power-loss planning.",
+  "icon": "⌂",
+  "maintainer": "github:parkmee",
+  "coverage": {
+    "countries": ["US"],
+    "bbox": [-180, 13, -64, 72]
+  },
+  "source": {
+    "format": "arcgis",
+    "url": "https://gisportal.hrsa.gov/server/rest/services/HealthCareFacilities/HealthCareFacilities/MapServer/9",
+    "query": {
+      "where": "1=1",
+      "outFields": "FACILITY_NM,CMS_PROVIDER_CITY,CMS_PROVIDER_STATE_ABBR,TOT_BED_CT,CERTIFIED_BED_CT,PHONE_NUM"
+    },
+    "fetch": "browser-direct",
+    "cacheSeconds": 86400,
+    "maxFeatures": 14000,
+    "maxPages": 8
+  },
+  "display": {
+    "color": "#c9a0ff",
+    "label": "FACILITY_NM",
+    "fields": ["TOT_BED_CT", "CMS_PROVIDER_CITY"],
+    "rank": {
+      "field": "TOT_BED_CT",
+      "order": "desc"
+    }
+  },
+  "freshness": {
+    "cadence": "monthly"
+  },
+  "licence": {
+    "name": "HRSA Data Warehouse: U.S. government public data",
+    "url": "https://data.hrsa.gov/about"
+  },
+  "attribution": {
+    "text": "HRSA Data Warehouse (CMS Provider of Services)",
+    "url": "https://data.hrsa.gov/"
+  },
+  "status": "community",
+  "reviewed": "2026-12-21"
+}

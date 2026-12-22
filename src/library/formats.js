@@ -110,11 +110,77 @@ export function presentLibraryProperties(properties, display = {}) {
   // The value a colorBy legend groups on, flattened so nested fields
   // (EONET's categories.0.title) colour the same in every renderer.
   if (display.colorBy)
-    result.__gevColorKey = cleanValue(
-      readPath(source, display.colorBy.field),
-      MAX_NAME_CHARS,
-    );
+    result.__gevColorKey = display.colorBy.breaks
+      ? breakKey(
+          readPath(source, display.colorBy.field),
+          display.colorBy.breaks,
+        )
+      : cleanValue(readPath(source, display.colorBy.field), MAX_NAME_CHARS);
   return result;
+}
+
+/**
+ * A numeric value's class under ascending `breaks`: the largest break at or
+ * below it, spelled as the manifest's colour key. '' below the first break
+ * or when the value is not a number.
+ */
+export function breakKey(value, breaks) {
+  const number =
+    typeof value === 'number'
+      ? value
+      : typeof value === 'string' && value.trim()
+        ? Number(value)
+        : NaN;
+  if (!Number.isFinite(number)) return '';
+  let key = '';
+  for (const step of breaks) if (number >= step) key = String(step);
+  return key;
+}
+
+const ZONELESS_TIME = /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(:\d{2}(\.\d+)?)?$/;
+
+/**
+ * A feature timestamp as epoch milliseconds, or null: epoch milliseconds
+ * (ArcGIS dates), epoch seconds, or an ISO-like string. A string without a
+ * zone is read as UTC, as federal feeds publish it, never as the viewer's
+ * local time.
+ */
+export function libraryFeatureTime(properties, field) {
+  const raw = readPath(properties, field);
+  if (typeof raw === 'number') {
+    if (!Number.isFinite(raw) || raw <= 0) return null;
+    return raw < 1e11 ? raw * 1000 : raw;
+  }
+  if (typeof raw !== 'string' || !raw.trim()) return null;
+  const text = raw.trim();
+  if (/^\d+$/.test(text)) return libraryFeatureTime({ t: Number(text) }, 't');
+  const time = Date.parse(
+    ZONELESS_TIME.test(text) ? `${text.replace(' ', 'T')}Z` : text,
+  );
+  return Number.isFinite(time) ? time : null;
+}
+
+/** The newest timestamp among features, or null when none has one. */
+export function newestFeatureTime(features, field) {
+  let newest = null;
+  for (const feature of features) {
+    const time = libraryFeatureTime(feature?.properties, field);
+    if (time !== null && (newest === null || time > newest)) newest = time;
+  }
+  return newest;
+}
+
+/**
+ * Keep only the features stamped with the newest time (`latestOnly`), so a
+ * feed of every monitor's last 24 hourly readings draws one per monitor.
+ * Features without a time are dropped with the older ones.
+ */
+export function latestFeaturesOnly(features, field) {
+  const newest = newestFeatureTime(features, field);
+  if (newest === null) return features;
+  return features.filter(
+    (feature) => libraryFeatureTime(feature?.properties, field) === newest,
+  );
 }
 
 /** Highest importance a manifest rank can add (below the named/unnamed gap). */
@@ -447,7 +513,12 @@ export async function loadLibraryDataset(
     );
     candidates.push(...parsed.candidates);
   }
-  const bounded = boundLibraryFeatures(candidates, {
+  const freshness = entry.freshness;
+  const kept =
+    freshness?.latestOnly && freshness.field
+      ? latestFeaturesOnly(candidates, freshness.field)
+      : candidates;
+  const bounded = boundLibraryFeatures(kept, {
     maxFeatures: source.maxFeatures,
     display,
   });

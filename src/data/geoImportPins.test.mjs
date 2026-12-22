@@ -98,7 +98,15 @@ test('pins draw as icons with the look their file gave them', (t) => {
   assert.equal(pin.offsetScalesByDistance, true);
   assert.equal(pin.scaleByDistance.farValue, 0.1);
   assert.equal(pin.disableDepthTest, undefined, 'at its own height');
-  assert.deepEqual(pin.meta, { name: 'tower' });
+  assert.equal(pin.meta.name, 'tower');
+  assert.equal(pin.meta.healthScopeFeature.source, 'Imported local file');
+  assert.deepEqual(pin.meta.healthScopeFeature.extent, {
+    west: 1,
+    east: 1,
+    south: 2,
+    north: 2,
+  });
+  assert.equal(pin.meta.healthScopeFeature.isCurrent(), true);
 });
 
 test('paths, polygons, walls and overlays draw as lines and shapes', (t) => {

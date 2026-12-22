@@ -15,6 +15,7 @@ import {
   normalizeLibrarySelection,
   readLibraryLedger,
   readStoredLibrarySelection,
+  takeNewLibraryDefaults,
   writeStoredLibrarySelection,
 } from './selection.js';
 import { createLibrarySource } from './source.js';
@@ -54,6 +55,8 @@ function safeLocalStorage() {
  *   (`createLibrarySource`).
  * @param {boolean} [options.requireCatalog] Offer only what the server's
  *   catalog names, nothing while it does not answer; it is asked again later.
+ * @param {readonly string[]} [options.defaultEntries] Entries this browser is
+ *   given once, switched off; the viewer can remove them for good.
  * @param {typeof fetch} [options.fetchImpl] Asks the library server (its
  *   catalog) in place of the page's fetch (`createLibrarySource`).
  */
@@ -72,6 +75,7 @@ export function createDataLibrary({
   fetchTile = null,
   fetchData = null,
   requireCatalog = false,
+  defaultEntries = [],
   fetchImpl = undefined,
   source = createLibrarySource({
     entries,
@@ -345,6 +349,12 @@ export function createDataLibrary({
     serverPresent = answer.server;
     if (answer.retry) scheduleRetry(signal);
     const stored = readStoredLibrarySelection(storage, switchable);
+    stored.added = [
+      ...new Set([
+        ...stored.added,
+        ...takeNewLibraryDefaults(storage, defaultEntries),
+      ]),
+    ];
     savedOn = stored.on;
     // A share opened in this tab while availability loaded wins over the
     // opening one.

@@ -432,6 +432,36 @@ export function createEarthquakesLayer({
     source: 'USGS',
     updateInterval: 60000,
 
+    describeHealthScopePick(hit) {
+      if (!_enabled || !canSelect() || !hit || hit.surface) return null;
+      const overlay = hit.overlay;
+      let event;
+      if (overlay) {
+        if (overlay.sourceId === EARTHQUAKE_OVERLAY_SOURCE_ID)
+          event = _eventById.get(overlay.entryId);
+        else if (
+          overlay.sourceId === EARTHQUAKE_CARD_SOURCE_ID &&
+          overlay.entryId === _selectedCardId
+        )
+          event = _eventById.get(_selectedId);
+      } else event = pickedEvent(hit);
+      if (!event) return null;
+      const { title, details, link } = describeEarthquake(event, {
+        ...text,
+        canOpen: false,
+      });
+      const { lat, lon, stableId } = event;
+      return {
+        id: stableId,
+        title,
+        source: layer.source,
+        description: details.join('\n'),
+        url: link,
+        extent: { west: lon, south: lat, east: lon, north: lat },
+        isCurrent: () => _enabled && _eventById.has(stableId),
+      };
+    },
+
     init(viewer) {
       if (_viewer) throw new Error('Earthquake layer is already initialized');
       _discs = drawOf(viewer).shapes({

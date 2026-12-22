@@ -1,0 +1,185 @@
+import { eventGlyph, eventTopic, EVENT_TOPICS } from './topics.js';
+
+/** Data Library entries the dashboard lists without a trip to Browse. */
+export const PILOT_LIBRARY_ENTRIES = Object.freeze([
+  'wfigs-incident-locations',
+  'nws-heatrisk-today',
+  'epa-airnow-aqi',
+  'nws-river-flood-gauges',
+  'epa-radnet-monitors',
+  'fema-open-shelters',
+  'hrsa-cms-hospitals',
+  'hrsa-cms-nursing-homes',
+  'fema-dialysis-centers',
+  'cdc-svi-2022-county',
+  'hhs-empower-county',
+]);
+
+export const PILOT_LAYER_GROUPS = [
+  {
+    label: 'Events',
+    ids: [
+      'WAHIS',
+      'GDACS',
+      'earthquakes',
+      'local-firms',
+      'fire-perimeters',
+      'lib-wfigs-incident-locations',
+      'rocket-launches',
+      'shipwrecks',
+      'news',
+    ],
+  },
+  {
+    label: 'Advisories & forecasts',
+    ids: [
+      'cdc-travel-notices',
+      'weather-cyclones',
+      'lib-nws-heatrisk-today',
+      'wind',
+      'gnss-integrity',
+      'drone-airspace',
+    ],
+  },
+  {
+    label: 'Observations & activity',
+    ids: [
+      'air-quality',
+      'lib-epa-airnow-aqi',
+      'lib-nws-river-flood-gauges',
+      'lib-epa-radnet-monitors',
+      'weather-radar',
+      'weather-satellite',
+      'weather-lightning',
+      'flights',
+      'military',
+      'local-adsb',
+      'ais-live-vessels',
+      'transit',
+      'rail',
+      'bikeshare',
+      'satellites',
+      'cctv',
+      'recent-imagery',
+      'street-level',
+      's2-ghostmaps',
+      'wildlife-sightings',
+      'radio',
+    ],
+    fallback: true,
+  },
+  {
+    label: 'Health care & vulnerability',
+    ids: [
+      'lib-fema-open-shelters',
+      'lib-hrsa-cms-hospitals',
+      'lib-hrsa-cms-nursing-homes',
+      'lib-fema-dialysis-centers',
+      'lib-cdc-svi-2022-county',
+      'lib-hhs-empower-county',
+    ],
+  },
+  {
+    label: 'Infrastructure',
+    ids: [
+      'traffic',
+      'fra-rail-lines',
+      'fra-rail-yards',
+      'alpr-cameras',
+      'military-installations',
+      'local-datacenters',
+      'telegeography-submarine-cables',
+      'local-dams',
+      'sea-marks',
+      'ski-pistes',
+    ],
+  },
+  {
+    label: 'Reference geography',
+    ids: ['state-boundaries'],
+    library: true,
+  },
+];
+
+// Public-health events, hazards and reference areas. Every other layer sits
+// behind More layers until it is on.
+const PRIMARY_LAYER_IDS = new Set([
+  'WAHIS',
+  'GDACS',
+  'earthquakes',
+  'local-firms',
+  'fire-perimeters',
+  'cdc-travel-notices',
+  'weather-cyclones',
+  'air-quality',
+  'weather-radar',
+  'state-boundaries',
+  'lib-nws-heatrisk-today',
+  'lib-epa-airnow-aqi',
+  'lib-nws-river-flood-gauges',
+  'lib-fema-open-shelters',
+]);
+export const isSecondaryLayer = (id) => !PRIMARY_LAYER_IDS.has(id);
+
+const layerTypes = new Map([
+  ['earthquakes', 'Earthquake'],
+  ['local-firms', 'Wildfire'],
+  ['fire-perimeters', 'Wildfire'],
+  ['weather-cyclones', 'Cyclone'],
+  ['wind', 'Weather'],
+  ['weather-radar', 'Weather'],
+  ['weather-satellite', 'Weather'],
+  ['weather-lightning', 'Weather'],
+  ['flights', 'Flight'],
+  ['military', 'Flight'],
+  ['local-adsb', 'Flight'],
+  ['ais-live-vessels', 'Vessel'],
+  ['traffic', 'Road'],
+  ['transit', 'Transport'],
+  ['rail', 'Rail'],
+  ['fra-rail-lines', 'Rail'],
+  ['fra-rail-yards', 'Rail'],
+  ['shipwrecks', 'Vessel'],
+  ['sea-marks', 'Maritime'],
+  ['bikeshare', 'Transport'],
+  ['lib-wfigs-incident-locations', 'Wildfire'],
+  ['lib-nws-heatrisk-today', 'Weather'],
+  ['lib-epa-airnow-aqi', 'Weather'],
+  ['lib-nws-river-flood-gauges', 'Flood'],
+]);
+
+export function layerTopics(layerId) {
+  if (layerId === 'GDACS') return EVENT_TOPICS.slice(0, 2);
+  if (layerId === 'WAHIS') return [eventTopic({ source: 'WAHIS' })];
+  const title = layerTypes.get(layerId);
+  return title ? [eventTopic({ title })] : [];
+}
+
+const CARE = 'M12 5v14M5 12h14';
+const neutralGlyphs = new Map([
+  ['lib-fema-open-shelters', 'M4 19 12 5l8 14H4Zm8-6v6'],
+  ['lib-hrsa-cms-hospitals', CARE],
+  ['lib-hrsa-cms-nursing-homes', CARE],
+  ['lib-fema-dialysis-centers', CARE],
+  ['cctv', 'M4 7h12v10H4zM16 11l4-3v8l-4-3'],
+  ['alpr-cameras', 'M4 7h12v10H4zM16 11l4-3v8l-4-3'],
+  ['street-level', 'M4 7h12v10H4zM16 11l4-3v8l-4-3'],
+  ['local-dams', 'M3 19h18M7 19l4-13h3l3 13M4 11h5m-6 4h5'],
+  ['state-boundaries', 'M5 4l6 2 4-2 4 3v13l-6-2-5 2-3-3V4Zm6 2v11m4-13v13'],
+  ['news', 'M5 5h14v14H5zM8 9h8m-8 3h8m-8 3h5'],
+  ['radio', 'M6 9L17 4m-13 6h16v9H4zm3 3h5m-5 3h5m5-3h.1'],
+  ['cdc-travel-notices', 'M6 20V4m0 1h12l-3 4 3 4H6'],
+]);
+
+export function layerGlyph(layerId) {
+  const title = layerTypes.get(layerId);
+  if (layerId === 'WAHIS') return eventTopic({ source: 'WAHIS' });
+  if (title) return eventGlyph({ title });
+  return {
+    id: 'other',
+    color: '#BBBBBB',
+    path:
+      neutralGlyphs.get(layerId) ??
+      'M4 8l8-4 8 4-8 4-8-4Zm0 5 8 4 8-4m-16 5 8 4 8-4',
+  };
+}

@@ -7,8 +7,12 @@ import {
   CATALOG_SOURCE_CONTRACTS,
 } from './sourceComposition.js';
 import { createApplicationCatalog } from './constructCatalog.js';
+import { catalogControlServices } from './catalog.js';
 import { createSurfaceServices } from './surfaceServices.js';
 import { createStandaloneLayerSources } from '../standalone/layerSources.js';
+import { createStandaloneCatalog } from '../standalone/catalog.js';
+import { decodeLayerStateParams } from '../data/layerState.js';
+import { LayerStateCoordinator } from '../data/layerStateCoordinator.js';
 import { LayerLifecycle } from '../data/lifecycle.js';
 
 function catalog(sources, t) {
@@ -35,6 +39,173 @@ test('every acquisition source can be omitted without losing catalog membership'
       assert.equal(actual.getSourceAvailability(id).available, false, id);
     }
   }
+});
+
+test('a standalone catalog without air quality cannot restore an older link to that layer', async (t) => {
+  const lifetime = new AbortController();
+  t.after(() => lifetime.abort());
+  const getSnapshot = t.mock.fn(async () => []);
+  const options = {
+    signal: lifetime.signal,
+    sources: { 'air-quality': { getSnapshot } },
+  };
+  const standard = createStandaloneCatalog(options);
+  const healthScope = createStandaloneCatalog({
+    ...options,
+    includeAirQuality: false,
+  });
+  assert.ok(standard.get('air-quality'));
+  assert.equal(standard.getSourceAvailability('air-quality').available, true);
+  assert.equal(healthScope.get('air-quality'), undefined);
+  assert.equal(healthScope.getSourceAvailability('air-quality'), undefined);
+  assert.deepEqual(
+    healthScope.metadata,
+    standard.metadata.filter(({ id }) => id !== 'air-quality'),
+  );
+  for (const id of ['flights', 'earthquakes']) assert.ok(healthScope.get(id));
+
+  const manager = new LayerLifecycle(
+    {},
+    { getSourceAvailability: healthScope.getSourceAvailability },
+  );
+  for (const layer of healthScope.layers) manager.register(layer);
+  manager.finalizeRegistrations(healthScope.metadata);
+  const coordinator = new LayerStateCoordinator(manager, null, {
+    storage: null,
+  });
+  t.after(() => coordinator.destroy());
+  const shareLayerState = decodeLayerStateParams(
+    new URLSearchParams('v=2&l=4'),
+  );
+  assert.deepEqual(shareLayerState.enabledLayerIds, ['air-quality']);
+  const results = await coordinator.start({ shareLayerState });
+  const omitted = results.find(({ layerId }) => layerId === 'air-quality');
+  assert.equal(omitted.lifecycleState, 'missing');
+  assert.equal(omitted.settledEnabled, false);
+  assert.deepEqual(coordinator.getDurableState().enabledLayerIds, []);
+  assert.equal(manager.layers.has('air-quality'), false);
+  assert.equal(getSnapshot.mock.callCount(), 0);
+});
+
+test('HealthScope omits the selected layers and cannot activate them from existing links', async (t) => {
+  const omittedLayers = new Map([
+    ['air-quality', 'Air quality'],
+    ['satellites', 'Satellites'],
+    ['military', 'Military Flights'],
+    ['local-adsb', 'Local ADS-B'],
+    ['bikeshare', 'Bikeshare'],
+    ['transit', 'Transit'],
+    ['drone-airspace', 'Prohibited & Restricted Airspace'],
+    ['local-datacenters', 'Datacenters'],
+    ['telegeography-submarine-cables', 'Submarine Cables'],
+    ['ski-pistes', 'Ski Pistes'],
+    ['rocket-launches', 'Space Missions (30d)'],
+    ['s2-ghostmaps', 'S2 GhostMaps'],
+    ['shipwrecks', 'Shipwrecks'],
+    ['wildlife-sightings', 'Wildlife Sightings'],
+  ]);
+  const lifetime = new AbortController();
+  t.after(() => lifetime.abort());
+  const acquisition = t.mock.fn(async () => ({ records: [] }));
+  const fetch = t.mock.method(globalThis, 'fetch', async () => {
+    throw new Error('Unexpected acquisition');
+  });
+  const sources = Object.fromEntries(
+    Object.entries(CATALOG_SOURCE_CONTRACTS)
+      .filter(([, { layers }]) => layers.some((id) => omittedLayers.has(id)))
+      .map(([id, { methods }]) => [
+        id,
+        {
+          label: id,
+          ...Object.fromEntries(methods.map((method) => [method, acquisition])),
+        },
+      ]),
+  );
+  const options = { sources, signal: lifetime.signal };
+  const standard = createStandaloneCatalog(options);
+  const healthScope = createStandaloneCatalog({
+    ...options,
+    healthScopePilot: true,
+  });
+  for (const [id, name] of omittedLayers) {
+    assert.equal(standard.get(id)?.name, name, id);
+    assert.equal(healthScope.get(id), undefined, id);
+    assert.equal(healthScope.getSourceAvailability(id), undefined, id);
+  }
+  assert.equal(
+    standard.metadata.find(({ id }) => id === 'local-adsb')?.disposition,
+    'local-only',
+  );
+  const pilotLayers = new Set([
+    'fra-rail-lines',
+    'fra-rail-yards',
+    'cdc-travel-notices',
+    'state-boundaries',
+  ]);
+  assert.deepEqual(
+    healthScope.metadata.filter(({ id }) => !pilotLayers.has(id)),
+    standard.metadata.filter(({ id }) => !omittedLayers.has(id)),
+  );
+  assert.deepEqual(
+    healthScope.layers.map(({ id }) => id).filter((id) => !pilotLayers.has(id)),
+    standard.layers.map(({ id }) => id).filter((id) => !omittedLayers.has(id)),
+  );
+  const controls = catalogControlServices(healthScope);
+  assert.equal(controls.flightsLayer, healthScope.get('flights'));
+  assert.equal(controls.militaryFlightsLayer, undefined);
+  assert.equal(controls.satellitesLayer, undefined);
+  assert.equal(controls.rocketLaunchesLayer, undefined);
+  assert.equal(standard.get('state-boundaries'), undefined);
+  assert.equal(
+    healthScope.get('state-boundaries')?.name,
+    'State Department boundaries',
+  );
+  for (const id of [
+    'earthquakes',
+    'rail',
+    'weather-satellite',
+    'military-installations',
+    'military-awareness',
+  ]) {
+    assert.ok(healthScope.get(id), id);
+  }
+
+  const manager = new LayerLifecycle(
+    {},
+    { getSourceAvailability: healthScope.getSourceAvailability },
+  );
+  for (const layer of healthScope.layers) manager.register(layer);
+  manager.finalizeRegistrations(healthScope.metadata);
+  const coordinator = new LayerStateCoordinator(manager, null, {
+    storage: null,
+  });
+  t.after(() => coordinator.destroy());
+  // Local ADS-B uses no share token. The remaining exclusions all appeared in v2 links.
+  const shareLayerState = decodeLayerStateParams(
+    new URLSearchParams('v=2&l=4.s.m.b.j.8.d.u.7.x.5.01.9'),
+  );
+  assert.deepEqual(
+    new Set(shareLayerState.enabledLayerIds),
+    new Set([...omittedLayers.keys()].filter((id) => id !== 'local-adsb')),
+  );
+  const results = await coordinator.start({ shareLayerState });
+  for (const id of omittedLayers.keys()) {
+    assert.equal(manager.getLayerLifecycleState(id), null, id);
+    assert.equal(await manager.setEnabled(id, true), undefined, id);
+    const restored = results.find(({ layerId }) => layerId === id);
+    assert.equal(
+      restored?.lifecycleState,
+      id === 'local-adsb' ? undefined : 'missing',
+      id,
+    );
+  }
+  assert.deepEqual(coordinator.getDurableState().enabledLayerIds, []);
+  await healthScope.militaryRegistry.refreshMilitaryRegistryIfStale();
+  const context = healthScope.get('military-awareness');
+  const window = context.collectAircraftProximityWindow({ x: 1, y: 2, z: 3 });
+  assert.equal(window.completeByLayer.military, false);
+  assert.equal(acquisition.mock.callCount(), 0);
+  assert.equal(fetch.mock.callCount(), 0);
 });
 
 test('all acquisition sources may be absent, and enable fails before initializing or fetching', async (t) => {

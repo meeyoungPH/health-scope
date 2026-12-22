@@ -38,7 +38,7 @@ export function readAircraftInfo() {
   const followed = followedOf(this.viewer) || this.trackedFollow;
   return resolveTrackedAircraftInfo({
     civilian: this.services.flightsLayer.getTrackedInfo?.() || null,
-    military: this.services.militaryFlightsLayer.getTrackedInfo?.() || null,
+    military: this.services.militaryFlightsLayer?.getTrackedInfo?.() || null,
     trackedId: followed?.key || '',
   });
 }
@@ -287,7 +287,7 @@ export function toggleTrackedTr3b() {
     info.layerId === 'military'
       ? this.services.militaryFlightsLayer
       : this.services.flightsLayer;
-  layer.refreshTr3b?.(icao24);
+  layer?.refreshTr3b?.(icao24);
   this._tr3bSignature = null; // force the chip to repaint on the next sync
   this.syncTr3bToggle(info);
   return true;

@@ -37,5 +37,9 @@
   ["weather-radar", "v"],
   ["weather-satellite", "o"],
   ["wildlife-sightings", "9"],
-  ["wind", "k"]
+  ["wind", "k"],
+  ["fra-rail-lines", "03"],
+  ["fra-rail-yards", "04"],
+  ["cdc-travel-notices", "05"],
+  ["state-boundaries", "06"]
 ]

@@ -1,0 +1,44 @@
+{
+  "id": "fema-dialysis-centers",
+  "kind": "dataset",
+  "family": "health",
+  "title": "US dialysis centers (FEMA, Sep 2025)",
+  "provider": "FEMA",
+  "description": "Outpatient dialysis centers (former HIFLD layer, refreshed by FEMA September 2025). Patients cannot miss treatment for long: key for outage and evacuation planning.",
+  "icon": "✚",
+  "maintainer": "github:parkmee",
+  "coverage": {
+    "countries": ["US"],
+    "bbox": [-180, 13, -64, 72]
+  },
+  "source": {
+    "format": "arcgis",
+    "url": "https://services.arcgis.com/XG15cJAlne2vxtgt/arcgis/rest/services/Open_DialysisCenters/FeatureServer/20",
+    "query": {
+      "where": "1=1",
+      "outFields": "FacilityName,City,State,Status"
+    },
+    "fetch": "browser-direct",
+    "cacheSeconds": 86400,
+    "maxFeatures": 9000,
+    "maxPages": 5
+  },
+  "display": {
+    "color": "#4fd1ff",
+    "label": "FacilityName",
+    "fields": ["City", "State"]
+  },
+  "freshness": {
+    "cadence": "static"
+  },
+  "licence": {
+    "name": "FEMA data: U.S. government public data",
+    "url": "https://www.fema.gov/about/openfema/terms-conditions"
+  },
+  "attribution": {
+    "text": "FEMA (from HIFLD Open)",
+    "url": "https://www.fema.gov/"
+  },
+  "status": "community",
+  "reviewed": "2026-12-21"
+}

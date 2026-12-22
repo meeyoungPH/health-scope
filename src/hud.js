@@ -420,17 +420,16 @@ export class IntelHUD {
   }
 
   /**
-   * Present the HUD's first view: corner brackets, classification banners,
+   * Present the HUD's first view: corner brackets,
    * sensor readouts, edge metadata strips and the bottom summary bar, which
    * the Intel HUD view renders in `#intel-hud`.
    */
   _initView() {
-    // i18n-ignore: sensor codes and a classification banner; the rest uses t()
+    // i18n-ignore: sensor codes; the rest uses t()
     this._view = {
       active: false,
       variant: this._variant,
       colors: null,
-      classification: 'TOP SECRET // SI-TK // NOFORN',
       system: `${this._missionId}  ${this._sensorId}`,
       mode: t(MODE_LABELS.normal),
       summaryLabel: t('SUMMARY'),

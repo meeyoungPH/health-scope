@@ -1,4 +1,5 @@
 import { createStandalonePlaceSearch } from './standalone/placeSearch.js';
+import { createHealthScopePlaceSearch } from './healthscope/placeSearch.js';
 // Camera-framing mode contract for fly_to_location (field test 8 + rootcause doc §3):
 // parks/lakes/campuses and streets are NOT precise POIs — flying to "Zilker Park" at
 // building range (250 m) lands on a random rooftop. Pure mapping tests, no network.
@@ -87,6 +88,47 @@ function flownRectangleDegrees(viewer, index = 0) {
     crossesAntimeridian: rectangle.east < rectangle.west,
   };
 }
+
+test('HealthScope resolves and frames Tucker and Los Angeles using bundled city bounds', async () => {
+  const placeSearch = createHealthScopePlaceSearch({
+    fetchImpl: async () => { assert.fail('bundled city searches need no online provider'); },
+  });
+  const expected = [
+    ['Tucker, GA', 'Tucker, Georgia, United States', 33.85, -84.22],
+    ['Los Angeles', 'Los Angeles, California, United States', 34.05, -118.24],
+  ];
+  for (const [query, label, lat, lon] of expected) {
+    const viewer = stubViewer();
+    const suggestion = await placeSearch.suggestLocalPlace(query);
+    assert.equal(suggestion.searchQuery, query);
+    assert.equal(suggestion.source, 'us-census');
+    const result = await searchAndFlyTo(viewer, query, { placeSearch });
+    assert.equal(result.label, label);
+    assert.equal(result.navigationMode, 'city-overview');
+    assert.equal(viewer.flights.length, 1);
+    const { south, north, west, east } = flownRectangleDegrees(viewer);
+    assert.ok(south < lat && lat < north);
+    assert.ok(west < lon && lon < east);
+    assert.ok(north - south < 1.5 && east - west < 1.5);
+  }
+});
+
+test('HealthScope leaves ambiguous places and addresses to its online providers', async () => {
+  const seen = [];
+  const placeSearch = createHealthScopePlaceSearch({
+    fetchImpl: async (url) => {
+      if (url === '/api/geocode/status') return Response.json({ configured: false });
+      seen.push(new URL(url).searchParams.get('q'));
+      return Response.json({ features: [] });
+    },
+  });
+  const queries = ['Springfield', 'Tucker, California', 'Los Ángeles', '100 Main Street'];
+  for (const query of queries) {
+    assert.equal(await placeSearch.suggestLocalPlace(query), null);
+    assert.deepEqual(await placeSearch.geocode(query), { place: null, answered: true });
+  }
+  assert.deepEqual(seen, queries);
+});
 
 test('parks / lakes / campuses frame as area-overview, not precise-place', () => {
   // Zilker Park — the field-test rooftop bug.
@@ -212,6 +254,18 @@ test('a geocoder miss returns null even over a namesake region', async () => {
     assert.equal(result, null);
     assert.equal(viewer.flights.length, 0);
   }
+});
+
+test('interactive location search reports a failed provider separately from a miss', async () => {
+  const viewer = alpsViewer();
+  const options = { reportUnavailable: true, recoverNearView: async () => null };
+  const search = (answered) => searchAndFlyTo(viewer, 'the Alps', {
+    ...options,
+    placeSearch: { async geocode() { return { place: null, answered }; } },
+  });
+  assert.equal(await search(true), null);
+  await assert.rejects(search(false), /Place search providers did not answer/);
+  assert.equal(viewer.flights.length, 0);
 });
 
 test('a geocoder rejection propagates without nearby recovery or a flight', async () => {

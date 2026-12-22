@@ -1,4 +1,5 @@
 import { cssColor } from '../../render/color.js';
+import { t } from '../../i18n/index.js';
 import {
   canvasOf,
   drawOf,
@@ -9,6 +10,7 @@ import { fromDegrees } from '../../geo/ellipsoid.js';
 import { horizonFrom } from '../../geo/horizon.js';
 import { distance } from '../../geo/vector.js';
 import { clusterScreenPoints } from '../../geo/screenCluster.js';
+import { featureExtent } from '../../library/extent.js';
 import {
   MARKER_LIFT_M,
   RADIO_PREFIX,
@@ -303,6 +305,84 @@ export function createRendering({
   /** The clusters drawn now: `{position, stationIds}`, seed first. */
   function stationClusters() {
     return clusters;
+  }
+
+  function describeHealthScopePick(hit) {
+    if (
+      !hit ||
+      hit.surface ||
+      !sets ||
+      !parts.interaction.radioPresentationAllowed()
+    )
+      return null;
+    const overlay = hit.overlay;
+    let stationId;
+    let group;
+    if (overlay) {
+      if (overlay.sourceId !== RADIO_OVERLAY_SOURCE_ID) return null;
+      const key = overlay.entryId;
+      const match = /^(station|selected):(.+)$/.exec(key);
+      stationId = match?.[2];
+      if (!match && key?.startsWith('cluster:'))
+        group = layerState._clusterOverlayIdentities.find(
+          ({ id }) => `cluster:${id}` === key,
+        );
+    } else {
+      if (!Object.values(sets).some((set) => set.id === hit.set)) return null;
+      stationId = radioStationIdFromPick(hit);
+      if (hit.set === sets.clusters.id) {
+        group = clusters.find(({ stationIds }) => stationIds[0] === stationId);
+        if (!group) return null;
+      }
+    }
+    if (group) {
+      const stations = group.stationIds
+        .map((id) => layerState._stationById.get(id))
+        .filter(Boolean);
+      if (!stations.length) return null;
+      const extent = featureExtent([
+        {
+          geometry: { coordinates: stations.map(({ lon, lat }) => [lon, lat]) },
+        },
+      ]);
+      if (extent?.west > 180) {
+        extent.west -= 360;
+        extent.east -= 360;
+      }
+      return {
+        id: overlay?.entryId ?? `cluster:${stationId}`,
+        title: t('Radio stations'),
+        source: 'Radio Browser',
+        facts: [{ label: t('Stations'), value: stations.length }],
+        extent,
+        isCurrent: () => stations.every(({ id }) => stationIsCurrent(id)),
+      };
+    }
+    const station = layerState._stationById.get(stationId);
+    if (!station) return null;
+    const { lat, lon } = station;
+    return {
+      id: station.id,
+      title: station.name,
+      source: 'Radio Browser',
+      facts: [
+        { label: t('Country'), value: station.country },
+        { label: t('Languages'), value: station.languages?.join(', ') },
+        { label: t('Tags'), value: station.tags?.join(', ') },
+      ],
+      url: station.homepage,
+      extent: { west: lon, south: lat, east: lon, north: lat },
+      isCurrent: () => stationIsCurrent(station.id),
+    };
+  }
+
+  function stationIsCurrent(id) {
+    const station = layerState._stationById.get(id);
+    return Boolean(
+      station &&
+      parts.interaction.radioPresentationAllowed() &&
+      parts.categories.stationMatchesRadioCategory(station, layerState._filter),
+    );
   }
 
   function publishRadioOverlayEntries() {
@@ -615,6 +695,7 @@ export function createRendering({
 
   return {
     radioStationIdFromPick,
+    describeHealthScopePick,
     installDataSource,
     removeDataSource,
     setStationsShown,

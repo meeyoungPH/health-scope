@@ -22,6 +22,7 @@ import {
 } from '../../i18n/index.js';
 import { formatQuantity } from '../../ui/unitLabels.js';
 import { cameraOf, canvasOf } from '../../render/rendererOf.js';
+import { featureExtent } from '../../library/extent.js';
 
 // "10-12 15:00 UTC" never breaks across lines: no-break spaces, and a word
 // joiner after the hyphen (JetBrains Mono has no U+2011 non-breaking hyphen).
@@ -221,6 +222,52 @@ export function createCyclonesLayer({
     icon: '◉',
     source: SOURCE,
     updateInterval: 300_000,
+
+    describeHealthScopePick(hit) {
+      if (!enabled || destroyed || !hit || hit.surface) return null;
+      const overlay = hit.overlay;
+      const id = overlay
+        ? overlay.sourceId === CYCLONE_OVERLAY_SOURCE_ID
+          ? cycloneStormIdFromEntryId(overlay.entryId)
+          : null
+        : rendering?.pickStorm(hit);
+      const storm = snapshot?.storms.find((item) => item.id === id);
+      if (!storm) return null;
+      const { longitude, latitude } = storm.position;
+      const geometry = [{ coordinates: [longitude, latitude] }];
+      if (coherentCycloneGeometry(storm)) {
+        geometry.push(storm.track, storm.cone, storm.dangerArea);
+        for (const { position } of storm.forecastPoints ?? [])
+          geometry.push({
+            coordinates: [position.longitude, position.latitude],
+          });
+      }
+      return {
+        id,
+        title: storm.name,
+        source: sourceOf(storm),
+        description: [
+          classificationName(storm.classification),
+          intensityText(storm),
+        ]
+          .filter(Boolean)
+          .join('\n'),
+        url: storm.advisoryUrl,
+        extent: featureExtent(
+          geometry.filter(Boolean).map((shape) => ({ geometry: shape })),
+        ),
+        isCurrent: () =>
+          enabled &&
+          !destroyed &&
+          Boolean(
+            snapshot?.storms.some(
+              (item) =>
+                item.id === id && item.advisoryNumber === storm.advisoryNumber,
+            ),
+          ),
+      };
+    },
+
     init(nextViewer) {
       viewer = nextViewer;
       rendering = createRendering({ viewer, overlayHost });
