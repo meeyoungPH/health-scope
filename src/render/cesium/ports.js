@@ -55,7 +55,7 @@ const GLOBE_CAPABILITIES = [
   'surfaceShading',
   // A MapLibre style's vector tiles, painted as imagery (`vectorBase.js`).
   'vectorBase',
-  // The scene drawn in 2D: the whole world at once (`globe.setFlat`).
+  // The scene drawn in 2D, as a flat map (`globe.setFlat`).
   'flatMap',
   'globeVisibility',
 ];

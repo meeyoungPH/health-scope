@@ -849,3 +849,82 @@ test('photoreal turned off is kept hidden, and the same spec shows it without lo
   assert.equal(first.isDestroyed(), true, 'the kept one goes');
   assert.notEqual(cesiumPhotorealOf(scene), first);
 });
+
+/**
+ * A camera looking straight down on `lon`, `lat` from `height` metres on the
+ * globe, or showing `height` metres across on the flat map, as Cesium's is.
+ */
+function withFlatMap(scene, view, aspectRatio = 1.5) {
+  const { SCENE2D, SCENE3D } = Cesium.SceneMode;
+  scene.mode = SCENE3D;
+  scene.canvas = { clientWidth: 1200, clientHeight: 1200 / aspectRatio };
+  const at = (height) =>
+    Cesium.Cartesian3.fromDegrees(view.lon, view.lat, height);
+  scene.camera = {
+    frustum: { fov: Math.PI / 3, aspectRatio },
+    pickEllipsoid: () => (view.sky ? undefined : at(0)),
+    get positionWC() {
+      return at(view.height);
+    },
+    get positionCartographic() {
+      return Cesium.Cartographic.fromDegrees(view.lon, view.lat, view.height);
+    },
+    getMagnitude: () => view.height,
+    setView({ destination }) {
+      view.rect = destination instanceof Cesium.Rectangle ? destination : null;
+      if (view.rect) return;
+      const to = Cesium.Cartographic.fromCartesian(destination);
+      view.lon = Cesium.Math.toDegrees(to.longitude);
+      view.lat = Cesium.Math.toDegrees(to.latitude);
+      view.height = to.height;
+    },
+  };
+  scene.morphTo2D = () => (scene.mode = SCENE2D);
+  scene.morphTo3D = () => (scene.mode = SCENE3D);
+  return view;
+}
+
+const FLAT = new Set([...ALL, 'flatMap']);
+const close = (actual, expected, within) =>
+  assert.ok(Math.abs(actual - expected) < within, `${actual} ~ ${expected}`);
+
+test('the flat map keeps the place in view as wide as it was, there and back', () => {
+  for (const [aspect, sky] of [
+    [1.5, false],
+    [0.5, false],
+    [1.5, true],
+  ]) {
+    const { scene, port } = setup(FLAT);
+    const view = withFlatMap(
+      scene,
+      { lon: -97.7, lat: 60, height: 70_000, sky },
+      aspect,
+    );
+    port.setFlat(true);
+    assert.equal(port.isFlat(), true);
+    assert.equal(view.rect, null);
+    close(view.lon, -97.7, 1e-6);
+    close(view.lat, 60, 1e-6);
+    // Twice the ground's width, as a flat map stretches it at 60 degrees.
+    const across = 70_000 * 2 * Math.tan(Math.PI / 6) * Math.min(1, aspect);
+    close(view.height, across * 2, 1);
+    port.setFlat(false);
+    assert.equal(port.isFlat(), false);
+    close(view.lon, -97.7, 1e-6);
+    close(view.lat, 60, 1e-6);
+    close(view.height, 70_000, 1);
+  }
+});
+
+test('a view of the whole world stays one on the flat map and back', () => {
+  const { scene, port } = setup(FLAT);
+  const view = withFlatMap(scene, { lon: -99, lat: 39.5, height: 23_000_000 });
+  port.setFlat(true);
+  assert.ok(view.rect, 'the whole flat map');
+  close(Cesium.Math.toDegrees(view.rect.width), 360, 1e-6);
+  Object.assign(view, { lon: 10, lat: 80, height: 40_000_000 });
+  port.setFlat(false);
+  close(view.lon, 10, 1e-6);
+  close(view.lat, Cesium.Math.toDegrees(1.2), 1e-6);
+  close(view.height, 23_000_000, 1);
+});
