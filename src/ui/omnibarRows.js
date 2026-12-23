@@ -246,6 +246,7 @@ const GENERIC_LAYER_WORDS = new Set([
   'of',
   'and',
   'the',
+  'us',
 ]);
 
 /** Edit distance, for typos like "satelite". */
@@ -274,12 +275,17 @@ function editDistance(a, b) {
  * @param {Array<{id: string, name: string, enabled?: boolean, showInTogglePanel?: boolean}>} layers
  */
 export function createLayerIndex(layers = []) {
+  // The synonyms every app has, then the words these layers bring.
+  const aliases = { ...ALIASES };
+  for (const { id, words = [] } of layers)
+    for (const word of words) aliases[word] = [...(aliases[word] ?? []), id];
   const index = layers
     .filter((layer) => layer.showInTogglePanel !== false)
     .map((layer) => {
-      const shown = shownLayerName(layer.name, layer.id);
-      const names = [shown, String(layer.name), String(layer.id)].map((n) =>
-        n.toLowerCase(),
+      const own = shownLayerName(layer.name, layer.id);
+      const shown = layer.plainName || own;
+      const names = [own, layer.name, layer.id, shown].map((n) =>
+        String(n).toLowerCase(),
       );
       // Whole words come from the names people see, never from ids ("local",
       // "global" name no layer).
@@ -287,6 +293,8 @@ export function createLayerIndex(layers = []) {
       const words = titles
         .flatMap((n) => n.split(/[^\p{L}\p{N}]+/u))
         .filter((word) => word && !GENERIC_LAYER_WORDS.has(word));
+      // A plain name is a phrase ("US hospitals"): whole, it names the layer.
+      if (layer.plainName) titles.push(shown.toLowerCase());
       return { layer, shown, names, titles, words: new Set(words) };
     });
 
@@ -299,7 +307,7 @@ export function createLayerIndex(layers = []) {
     // Synonyms match as they are typed: "cam" already means cameras.
     const aliased = [
       ...new Set(
-        Object.entries(ALIASES)
+        Object.entries(aliases)
           .filter(
             ([word]) =>
               word === needle ||
@@ -324,8 +332,8 @@ export function createLayerIndex(layers = []) {
         // not the start of one: "rock" begins "rockets" but names no layer.
         const exact =
           Boolean(
-            ALIASES[needle]?.includes(layer.id) ||
-            (needle.length >= 4 && ALIASES[`${needle}s`]?.includes(layer.id)),
+            aliases[needle]?.includes(layer.id) ||
+            (needle.length >= 4 && aliases[`${needle}s`]?.includes(layer.id)),
           ) ||
           titles.includes(needle) ||
           words.has(needle) ||
@@ -351,7 +359,7 @@ export function createLayerIndex(layers = []) {
       .filter(({ layer, words: names }) => {
         const candidates = [
           ...names,
-          ...Object.entries(ALIASES)
+          ...Object.entries(aliases)
             .filter(([, ids]) => ids.includes(layer.id))
             .map(([word]) => word),
         ].filter((candidate) => candidate.length >= 3);

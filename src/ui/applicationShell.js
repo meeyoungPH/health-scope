@@ -1,6 +1,7 @@
 import { readEntityRecord } from '../data/entityRecords.js';
 import { nextTick, watch } from 'vue';
 import { resolveImageryHost } from '../layers/weather/imageryHost.js';
+import { withPlainNames } from './mapLayerPanelOutlet.js';
 import { ShellFacade } from './shellFacade.js';
 import { AircraftDisplay } from './aircraftDisplay.js';
 import { LayerBindings } from './layerBindings.js';
@@ -192,7 +193,7 @@ export class StyleManager extends ShellFacade {
     this._ui = createUiRuntime({ pinia: applicationPinia() });
     // The omnibar and Context list and toggle data layers through the shell.
     useOmnibarStore(applicationPinia()).connect({
-      layers: () => this._dataManager?.getAll?.() || [],
+      layers: () => withPlainNames(this._dataManager?.getAll?.() || []),
       setLayer: (id, enabled) =>
         this._dataManager?.setEnabled(id, enabled, { origin: 'user' }),
       ...(placeSearch?.suggestLocalPlace && {

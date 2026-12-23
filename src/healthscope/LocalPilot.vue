@@ -30,6 +30,7 @@ import {
   travelNoticeExtent,
   visibleTravelReferences,
 } from './travelNoticesModel.js';
+import { layerWords, plainLayerName } from './layerNames.js';
 import { travelNoticesState } from './travelNoticesState.js';
 import { fraRailState } from './fraRailState.js';
 import { linkedFeaturesState } from './linkedFeaturesState.js';
@@ -285,6 +286,8 @@ mapLayerPanelOutlet.grouping = {
     return EVENT_TOPICS.filter((topic) => observed.has(topic.id));
   },
   glyphFor: layerGlyph,
+  nameFor: plainLayerName,
+  wordsFor: layerWords,
   isSecondary: isSecondaryLayer,
   glyphComponent: TopicGlyph,
 };

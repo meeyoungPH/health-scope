@@ -40,6 +40,7 @@ defineProps({
         item.topics?.map(({ id, label }) => `${id}:${label}`).join('|') ||
         undefined
       "
+      :data-layer-words="item.words?.join('|') || undefined"
       :data-layer-secondary="item.secondary || undefined"
       :data-library-entry="item.libraryEntry || undefined"
       ><div class="data-toggle-top"

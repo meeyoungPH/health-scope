@@ -1,0 +1,174 @@
+/**
+ * Layer names and search words for someone who has never seen HealthScope:
+ * what the layer shows first, the source's name in brackets after it. A layer
+ * not listed keeps its own name. A word typed whole in the main search puts
+ * its layer before places, so the name's own key words are listed too.
+ */
+const LAYERS = {
+  WAHIS: {
+    name: 'Animal disease outbreaks (WAHIS)',
+    words:
+      'illness, infection, epidemic, bird flu, avian influenza, rabies, zoonotic, zoonoses, one health, livestock, poultry, WOAH',
+  },
+  GDACS: {
+    name: 'Global disaster alerts (GDACS)',
+    words:
+      'emergency, hazard, drought, flood, earthquake, cyclone, hurricane, volcano, wildfire',
+  },
+  'lib-hrsa-cms-hospitals': {
+    name: 'US hospitals (Medicare-certified)',
+    words:
+      'hospitals, health care, healthcare, medical center, emergency room, emergency department, beds, clinic, CMS, HRSA',
+  },
+  'lib-fema-open-shelters': {
+    name: 'Open emergency shelters (FEMA & Red Cross)',
+    words:
+      'shelters, emergency shelters, evacuation, evacuees, displaced, housing, mass care',
+  },
+  'lib-hrsa-cms-nursing-homes': {
+    name: 'US nursing homes (Medicare & Medicaid)',
+    words:
+      'nursing homes, health care, healthcare, elderly, seniors, older adults, long-term care, skilled nursing, CMS',
+  },
+  'lib-fema-dialysis-centers': {
+    name: 'US dialysis centers (Sep 2025)',
+    words: 'dialysis, health care, healthcare, kidney, renal, clinic, FEMA',
+  },
+  'lib-cdc-svi-2022-county': {
+    name: 'Social vulnerability by US county (CDC SVI 2022)',
+    words:
+      'social vulnerability, vulnerable, at risk, poverty, income, equity, disability, demographics, census, population, elderly',
+  },
+  'lib-hhs-empower-county': {
+    name: 'Medicare patients who need powered devices (HHS emPOWER)',
+    words:
+      'vulnerable, at risk, power outage, electricity, oxygen, ventilator, medical equipment, elderly',
+  },
+  earthquakes: {
+    name: 'Earthquakes, last 24 hours',
+    words: 'quakes, seismic, disaster',
+  },
+  'local-firms': {
+    name: 'Active fires seen by satellite (NASA)',
+    words: 'wildfires, burning, hotspots, FIRMS',
+  },
+  'fire-perimeters': {
+    name: 'US wildfire perimeters',
+    words: 'wildfires, burned area, NIFC',
+  },
+  'lib-wfigs-incident-locations': {
+    name: 'US active wildfire incidents (NIFC)',
+    words: 'wildfires, burning, WFIGS',
+  },
+  'rocket-launches': {
+    name: 'Space launches and missions',
+    words: 'rockets, NASA',
+  },
+  'cdc-travel-notices': {
+    name: 'CDC travel health notices',
+    words:
+      'travel health, travel notices, traveler, travel advisory, travel warning, disease, outbreak, vaccine',
+  },
+  'weather-cyclones': {
+    name: 'Hurricanes and tropical cyclones',
+    words: 'storms, typhoons, advisories, disaster',
+  },
+  'lib-nws-heatrisk-today': {
+    name: 'US heat health risk today (NWS HeatRisk)',
+    words: 'heat, heat wave, hot, temperature, weather, extreme heat',
+  },
+  'gnss-integrity': {
+    name: 'GPS signal quality (GNSS)',
+    words: 'navigation, interference, jamming',
+  },
+  'drone-airspace': {
+    name: 'Prohibited & restricted airspace',
+    words: 'no-fly zones, drones',
+  },
+  'air-quality': {
+    name: 'Air quality (Canada)',
+    words: 'air quality, smoke, pollution, AQHI',
+  },
+  'lib-epa-airnow-aqi': {
+    name: 'US air quality now (EPA AirNow)',
+    words: 'air quality, smoke, pollution, AQI, ozone, particulate, PM2.5',
+  },
+  'lib-nws-river-flood-gauges': {
+    name: 'US rivers near or above flood stage (NWS)',
+    words: 'floods, rivers, flooding, water level, gauges, high water',
+  },
+  'lib-epa-radnet-monitors': {
+    name: 'US radiation monitor locations (EPA RadNet)',
+    words: 'radiation, nuclear, radiological',
+  },
+  'weather-radar': {
+    name: 'Rain radar',
+    words: 'weather, precipitation, storms, snow',
+  },
+  'weather-satellite': { name: 'Satellite clouds', words: 'weather' },
+  'weather-lightning': {
+    name: 'Lightning density',
+    words: 'weather, storms, thunder',
+  },
+  wind: { name: 'Wind', words: 'weather' },
+  flights: { name: 'Live flights', words: 'planes, aircraft, air travel' },
+  military: { name: 'Military flights', words: 'planes, aircraft' },
+  'local-adsb': {
+    name: 'Aircraft heard by your own receiver (ADS-B)',
+    words: 'planes, flights',
+  },
+  'ais-live-vessels': {
+    name: 'Live ships (AIS)',
+    words: 'vessels, boats, cruise, cargo',
+  },
+  transit: { name: 'Public transit', words: 'buses, trains, subway' },
+  rail: { name: 'Live trains', words: 'rail, railroad' },
+  cctv: {
+    name: 'Public cameras (CCTV)',
+    words: 'webcams, traffic cameras, video',
+  },
+  'lib-epa-wastewater-plants': {
+    name: 'US wastewater treatment plants (EPA)',
+    words: 'wastewater, sewage, sewer, sanitation, water treatment',
+  },
+  'lib-faa-airports-heliports': {
+    name: 'US airports and medical heliports (FAA)',
+    words: 'airports, heliports, helipad, helicopter, air ambulance, medevac',
+  },
+  'lib-usgs-fire-ems-stations': {
+    name: 'US fire stations (USGS)',
+    words:
+      'fire stations, fire department, firefighters, first responders, emergency',
+  },
+  'fra-rail-lines': { name: 'US rail lines (FRA)', words: 'trains, railroad' },
+  'fra-rail-yards': { name: 'US rail yards (FRA)', words: 'trains, railroad' },
+  'alpr-cameras': { name: 'License plate cameras (ALPR)', words: 'police' },
+  'military-installations': {
+    name: 'Military sites',
+    words: 'military bases, installations',
+  },
+  'local-datacenters': { name: 'Data centers', words: 'servers, internet' },
+  'telegeography-submarine-cables': {
+    name: 'Undersea internet cables',
+    words: 'submarine cables, telecom',
+  },
+  'local-dams': { name: 'Dams', words: 'reservoir, flood' },
+  'sea-marks': { name: 'Buoys and sea marks', words: 'navigation, lighthouse' },
+  'ski-pistes': { name: 'Ski runs', words: 'pistes' },
+  'state-boundaries': {
+    name: 'Country boundaries (State Department)',
+    words: 'borders, nations',
+  },
+};
+
+const has = (id) => Object.hasOwn(LAYERS, id);
+
+/** The plain name of a layer, or undefined where its own name stands. */
+export const plainLayerName = (id) => (has(id) ? LAYERS[id].name : undefined);
+
+/** Everyday words and phrases that find a layer, lower case. */
+export const layerWords = (id) =>
+  has(id) ? LAYERS[id].words.toLowerCase().split(', ') : [];
+
+/** Every layer id named here. */
+export const PLAIN_LAYER_IDS = Object.freeze(Object.keys(LAYERS));
