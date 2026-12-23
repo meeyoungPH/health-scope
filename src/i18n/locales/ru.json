@@ -4695,7 +4695,7 @@
   "Import map files": "Импорт файлов карт",
   "Or drop a GeoJSON file on the map.": "Или перетащите файл GeoJSON на карту.",
   "Show the map as a globe": "Показать карту в виде глобуса",
-  "Show the whole world as a flat map": "Показать весь мир на плоской карте",
+  "Show the map as a flat map": "Показать карту плоской",
   "Flat map": "Плоская карта",
   "Topic": "Тема",
   "CDC Travel Health Notices": "Медицинские уведомления CDC для путешественников",

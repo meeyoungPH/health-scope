@@ -4377,7 +4377,7 @@
   "Import map files": "导入地图文件",
   "Or drop a GeoJSON file on the map.": "或将 GeoJSON 文件拖放到地图上。",
   "Show the map as a globe": "以地球仪显示地图",
-  "Show the whole world as a flat map": "以平面地图显示整个世界",
+  "Show the map as a flat map": "以平面地图显示",
   "Flat map": "平面地图",
   "Topic": "主题",
   "CDC Travel Health Notices": "CDC 旅行健康通告",

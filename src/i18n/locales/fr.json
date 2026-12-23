@@ -4589,7 +4589,7 @@
   "Import map files": "Importer des fichiers de carte",
   "Or drop a GeoJSON file on the map.": "Ou déposez un fichier GeoJSON sur la carte.",
   "Show the map as a globe": "Afficher la carte sous forme de globe",
-  "Show the whole world as a flat map": "Afficher le monde entier sur une carte plane",
+  "Show the map as a flat map": "Afficher la carte à plat",
   "Flat map": "Carte plane",
   "Topic": "Thème",
   "CDC Travel Health Notices": "Avis sanitaires aux voyageurs des CDC",

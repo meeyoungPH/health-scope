@@ -656,26 +656,78 @@ export function createCesiumGlobe(
   /** Height of the globe view a flat map returns to, as the app opens. */
   const GLOBE_RETURN_HEIGHT_M = 23_000_000;
 
+  /**
+   * From this much ground across (half the Earth round), a view is of the
+   * whole world rather than of a place.
+   */
+  const WORLD_ACROSS_M = Math.PI * Cesium.Ellipsoid.WGS84.maximumRadius;
+
   const isFlat = () => scene.mode === Cesium.SceneMode.SCENE2D;
+
+  /** How wide the ground is that a globe view `1` m away shows. */
+  const acrossPerMetre = () => {
+    const { fov, aspectRatio = 1 } = scene.camera.frustum;
+    // Cesium's `fov` is the wider angle of the two.
+    const across = 2 * Math.tan((fov ?? Math.PI / 3) / 2);
+    return aspectRatio < 1 ? across * aspectRatio : across;
+  };
+
+  /** The place the globe view looks at, and the ground across it. */
+  function globePlace() {
+    const { camera, canvas } = scene;
+    const at = camera.pickEllipsoid(
+      new Cesium.Cartesian2(canvas.clientWidth / 2, canvas.clientHeight / 2),
+      Cesium.Ellipsoid.WGS84,
+    );
+    const eye = camera.positionCartographic;
+    const place = at ? Cesium.Cartographic.fromCartesian(at) : eye;
+    const away = at
+      ? Cesium.Cartesian3.distance(camera.positionWC, at)
+      : eye.height;
+    return {
+      longitude: place.longitude,
+      latitude: place.latitude,
+      across: away * acrossPerMetre(),
+    };
+  }
 
   /**
    * Morph at once (no animation, which the app's camera would fight) and
-   * frame the world: all of it flat, or the globe over the flat map's centre.
+   * keep the place in view, as wide as it was, north up. A view of the
+   * whole world stays one: all of it flat, or the globe over the flat map's
+   * centre.
    */
   function setFlat(flat) {
     if (Boolean(flat) === isFlat()) return;
     const camera = scene.camera;
     if (flat) {
+      const { longitude, latitude, across } = globePlace();
       scene.morphTo2D(0);
-      camera.setView({ destination: FLAT_WORLD });
+      // A flat map stretches the ground by its latitude, and its camera's
+      // height is how much of the map it shows across.
+      const width = across / Math.max(0.05, Math.cos(latitude));
+      camera.setView({
+        destination:
+          across >= WORLD_ACROSS_M || width >= 2 * WORLD_ACROSS_M
+            ? FLAT_WORLD
+            : Cesium.Cartesian3.fromRadians(longitude, latitude, width),
+      });
     } else {
       const centre = camera.positionCartographic;
+      const longitude = centre?.longitude ?? 0;
+      const latitude = centre?.latitude ?? 0;
+      const width = camera.getMagnitude();
+      const across = width * Math.cos(latitude);
+      // Near a pole the whole flat map is little ground across.
+      const world = across >= WORLD_ACROSS_M || width >= 1.9 * WORLD_ACROSS_M;
       scene.morphTo3D(0);
       camera.setView({
         destination: Cesium.Cartesian3.fromRadians(
-          centre?.longitude ?? 0,
-          Math.max(-1.2, Math.min(1.2, centre?.latitude ?? 0)),
-          GLOBE_RETURN_HEIGHT_M,
+          longitude,
+          world ? Math.max(-1.2, Math.min(1.2, latitude)) : latitude,
+          world
+            ? GLOBE_RETURN_HEIGHT_M
+            : Math.min(GLOBE_RETURN_HEIGHT_M, across / acrossPerMetre()),
         ),
       });
     }

@@ -4377,7 +4377,7 @@
   "Import map files": "地図ファイルを読み込む",
   "Or drop a GeoJSON file on the map.": "または GeoJSON ファイルを地図にドロップしてください。",
   "Show the map as a globe": "地図を地球儀で表示",
-  "Show the whole world as a flat map": "世界全体を平面地図で表示",
+  "Show the map as a flat map": "平面地図で表示",
   "Flat map": "平面地図",
   "Topic": "トピック",
   "CDC Travel Health Notices": "CDC 渡航者向け健康情報",

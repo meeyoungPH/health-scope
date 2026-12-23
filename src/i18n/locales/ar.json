@@ -4907,7 +4907,7 @@
   "Import map files": "استيراد ملفات الخرائط",
   "Or drop a GeoJSON file on the map.": "أو أفلت ملف GeoJSON على الخريطة.",
   "Show the map as a globe": "عرض الخريطة ككرة أرضية",
-  "Show the whole world as a flat map": "عرض العالم كله كخريطة مسطحة",
+  "Show the map as a flat map": "عرض الخريطة كخريطة مسطحة",
   "Flat map": "خريطة مسطحة",
   "Topic": "الموضوع",
   "CDC Travel Health Notices": "إشعارات CDC الصحية للمسافرين",

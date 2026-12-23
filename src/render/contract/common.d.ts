@@ -233,5 +233,5 @@ export type Capability =
   | 'cameraChangeThreshold'
   /** Hearing every hold taken or released (`frame.onHoldsChange`). */
   | 'holdChanges'
-  /** Showing the whole world as a flat map (`globe.setFlat`). */
+  /** Showing the world as a flat map (`globe.setFlat`). */
   | 'flatMap';
