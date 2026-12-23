@@ -17,6 +17,7 @@ import MapKey from './MapKey.vue';
 import TopicGlyph from './TopicGlyph.vue';
 import { markerChoiceId } from './eventClusters.js';
 import { EVENT_TOPICS, eventGlyph, eventTopic } from './topics.js';
+import { layerKeyFor } from './layerKeys.js';
 import {
   isSecondaryLayer,
   layerGlyph,
@@ -303,6 +304,7 @@ mapLayerPanelOutlet.grouping = {
   glyphFor: layerGlyph,
   nameFor: plainLayerName,
   wordsFor: layerWords,
+  keyFor: layerKeyFor,
   isSecondary: isSecondaryLayer,
   glyphComponent: TopicGlyph,
 };
@@ -568,6 +570,10 @@ const mapKeyUse = computed(() => {
     gdacs: mapped.some(({ source }) => source === 'GDACS'),
     boundaries,
     travel: travelNoticesState.enabled && travelMappedCount.value > 0,
+    // Travel notices and reference boundaries have key entries of their own.
+    layers: mapLayerPanelOutlet.layerKeys.filter(
+      ({ id }) => id !== TRAVEL_ID && id !== 'state-boundaries',
+    ),
   };
 });
 const sourceNames = computed(() =>
@@ -943,6 +949,7 @@ onUnmounted(() => {
   clearInterval(wahisTimer);
   mapLayerPanelOutlet.grouping = null;
   mapLayerPanelOutlet.eventSources = null;
+  mapLayerPanelOutlet.layerKeys = [];
   mapLayerPanelOutlet.showMore = false;
   travelNoticesState.eventView = null;
 });

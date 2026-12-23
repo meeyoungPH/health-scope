@@ -61,7 +61,13 @@ const VISIBLE_HALF_PER_METRE = 1.2;
  * @param {(() => void) | null} onZoom
  * @param {(() => void) | null} onRemove
  */
-function libraryRowControls(getExtent, onZoom, onRemove, legend = []) {
+function libraryRowControls(
+  getExtent,
+  onZoom,
+  onRemove,
+  legend = [],
+  swatch = null,
+) {
   const chips = [];
   if (typeof onZoom === 'function')
     chips.push({
@@ -83,7 +89,9 @@ function libraryRowControls(getExtent, onZoom, onRemove, legend = []) {
       title: t('Remove from Data Layers · add it again from the library'),
       onClick: onRemove,
     });
-  return legend.length ? { chips, legend } : { chips };
+  if (legend.length) return { chips, legend };
+  // One colour for every feature: a map key can show it, the row needs none.
+  return swatch ? { chips, swatch } : { chips };
 }
 
 /**
@@ -342,6 +350,7 @@ export function createLibraryDatasetLayer(
         onZoom,
         onRemove,
         colorByLegend(entry.display, legendCounts),
+        entry.display.color || DEFAULT_DATASET_COLOR,
       ),
     setRowControlsListener(listener) {
       rowListener = typeof listener === 'function' ? listener : null;
@@ -1084,6 +1093,7 @@ export function createLibraryViewLayer(
         onZoom,
         onRemove,
         colorByLegend(entry.display, legendCounts),
+        entry.display.color || DEFAULT_DATASET_COLOR,
       ),
     /** QA/test view of the current load. */
     getDiagnostics() {

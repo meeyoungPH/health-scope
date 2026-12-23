@@ -180,7 +180,7 @@ function headingDegrees(viewer) {
   return toDegrees(normalizedHeading(poseOf(findCamera(viewer))?.heading));
 }
 
-/** Ease an orbit without handing off the entity that owns the follow camera. */
+/** Ease an orbit (its heading, pitch and, when given, range) without handing off the entity that owns the follow camera. */
 export function createCameraOrientationAnimator(
   viewer,
   { now = () => performance.now(), duration = 650 } = {},
@@ -200,6 +200,7 @@ export function createCameraOrientationAnimator(
     const followed = followedOf(viewer);
     pending = destination;
     const start = now();
+    const range = destination.range ?? frame.range;
     const headingDelta = negativePiToPi(destination.heading - frame.heading);
     remove = frames.on('preUpdate', () => {
       if (viewer.isDestroyed?.() || followedOf(viewer) !== followed) {
@@ -216,6 +217,7 @@ export function createCameraOrientationAnimator(
           target,
           heading: frame.heading + headingDelta * eased,
           pitch: (1 - eased) * frame.pitch + eased * destination.pitch,
+          range: frame.range * (range / frame.range) ** eased,
         })
       ) {
         cancel();

@@ -682,6 +682,16 @@ export function createCesiumGlobe(
     requestRender('base');
   }
 
+  /** Resize the flat map's view about its centre: below 1 is closer in. */
+  function zoomFlat(factor) {
+    if (!isFlat() || !(factor > 0)) return;
+    const { camera } = scene;
+    const across = camera.getMagnitude();
+    if (factor < 1) camera.zoomIn(across * (1 - factor));
+    else camera.zoomOut(across * (factor - 1));
+    requestRender('base');
+  }
+
   // --- Port ------------------------------------------------------------------
 
   const port = {
@@ -710,6 +720,7 @@ export function createCesiumGlobe(
   if (can('flatMap')) {
     port.isFlat = isFlat;
     port.setFlat = setFlat;
+    port.zoomFlat = zoomFlat;
   }
   if (can('surfaceIdentity')) port.surfaceVersion = readSurfaceVersion;
   if (can('surfaceShading')) port.setSurfaceShading = setSurfaceShading;

@@ -158,6 +158,7 @@ export const PORTS = deepFreeze({
     ['isGlobeVisible', 'globeVisibility'],
     ['isFlat', 'flatMap'],
     ['setFlat', 'flatMap'],
+    ['zoomFlat', 'flatMap'],
     ['surfaceVersion', 'surfaceIdentity'],
     ['setSurfaceShading', 'surfaceShading'],
     ['imagery.getSplit', 'splitSwipe'],

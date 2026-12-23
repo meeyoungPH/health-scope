@@ -21,9 +21,16 @@ const flagImage = `data:image/svg+xml,${encodeURIComponent(example.image.svg)}`;
 
 <template>
   <p
-    v-if="!use.glyphs.length && !use.boundaries && !use.travel"
+    v-if="
+      !use.glyphs.length &&
+      !use.boundaries &&
+      !use.travel &&
+      !use.layers.length &&
+      !stateBoundariesState.enabled
+    "
     class="hs-key-explanation"
-    >No event symbols are on the map.</p
+    >Nothing is on the map yet. Turn on a layer to see what its symbols and
+    colors mean.</p
   >
   <ul v-if="use.glyphs.length" class="hs-map-key hs-key-topics">
     <li v-for="glyph in use.glyphs" :key="glyph.label">
@@ -114,6 +121,34 @@ const flagImage = `data:image/svg+xml,${encodeURIComponent(example.image.svg)}`;
       notices.</span
     >
   </p>
+  <section v-for="layer in use.layers" :key="layer.id" class="hs-key-layer">
+    <h4>
+      <span
+        v-if="layer.items.length === 1"
+        class="hs-key-swatch"
+        :style="{ background: layer.items[0].color }"
+        aria-hidden="true"
+      ></span
+      >{{ layer.name }}
+    </h4>
+    <ul v-if="layer.items.length > 1" class="hs-map-key hs-key-topics">
+      <li
+        v-for="item in layer.items"
+        :key="`${item.label} ${item.color}`"
+        :title="item.title"
+      >
+        <span
+          class="hs-key-swatch"
+          :style="{ background: item.color }"
+          aria-hidden="true"
+        ></span
+        >{{ item.label }}
+      </li>
+    </ul>
+    <p v-if="layer.note || !layer.items.length" class="hs-key-note">{{
+      layer.note || 'Select a symbol on the map to see what it is.'
+    }}</p>
+  </section>
 </template>
 
 <style scoped>
@@ -173,6 +208,33 @@ const flagImage = `data:image/svg+xml,${encodeURIComponent(example.image.svg)}`;
 .hs-key-explanation,
 .hs-key-travel {
   margin-block-start: 0.45rem;
+  color: var(--hs-muted);
+}
+
+.hs-key-layer {
+  margin-block-start: 0.6rem;
+}
+
+.hs-key-layer h4 {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin: 0 0 0.2rem;
+  font-size: inherit;
+  font-weight: 600;
+}
+
+/* The outline keeps pale and dark colors visible on the panel. */
+.hs-key-swatch {
+  width: 0.75rem;
+  height: 0.75rem;
+  flex: none;
+  border: 1px solid #f2f5f780;
+  border-radius: 50%;
+}
+
+.hs-key-note {
+  margin: 0;
   color: var(--hs-muted);
 }
 

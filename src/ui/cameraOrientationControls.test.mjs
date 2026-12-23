@@ -627,6 +627,33 @@ for (const [label, altitude, range] of [
   });
 }
 
+test('an animated range eases evenly by ratio and holds the heading and pitch', () => {
+  const target = Cesium.Cartesian3.fromDegrees(10, 20);
+  const { viewer } = createRealViewer(target);
+  viewer.scene.preUpdate = new Cesium.Event();
+  orbit(viewer, target, 90, OBLIQUE_PITCH, 4_000);
+  let time = 0;
+  const animator = createCameraOrientationAnimator(viewer, {
+    now: () => time,
+    duration: 1000,
+  });
+  const frame = readCameraTargetFrame(viewer);
+  const { heading, pitch } = frame;
+  animator.animate(frame, { heading, pitch, range: frame.range / 4 });
+  for (const [at, share] of [
+    [500, 1 / 2],
+    [1000, 1 / 4],
+  ]) {
+    time = at;
+    viewer.scene.preUpdate.raiseEvent();
+    const actual = readCameraTargetFrame(viewer);
+    assert.ok(Math.abs(actual.range / frame.range - share) < 1e-3);
+    assert.ok(Math.abs(actual.pitch - pitch) < 1e-3);
+    assert.ok(Math.abs(actual.heading - heading) < 1e-3);
+  }
+  assert.equal(animator.destination, null);
+});
+
 test('orientation animation cancels on replacement and explicit cancellation', () => {
   const { viewer } = createRealViewer(Cesium.Cartesian3.fromDegrees(0, 0));
   orbit(viewer, Cesium.Cartesian3.fromDegrees(0, 0), 90, OBLIQUE_PITCH, 1000);

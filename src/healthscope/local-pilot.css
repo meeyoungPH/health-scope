@@ -178,6 +178,7 @@
     var(--hs-credit-edge) + var(--credit-line-height, 28px) + 0.75rem
   );
   --hs-search-field-height: 2.75rem;
+  --hs-map-button: #15212de6;
   --hs-search-clearance: calc(
     var(--hs-credit-clearance) +
       var(--hs-search-height, var(--hs-search-field-height)) + 0.75rem
@@ -273,8 +274,39 @@
 }
 
 :global(body.healthscope-local #top-center-actions button) {
-  width: 2.75rem;
-  height: 2.75rem;
+  flex-direction: column;
+  gap: 0.15rem;
+  width: 4rem;
+  height: 3.25rem;
+  border-radius: 0.6rem;
+  background: var(--hs-map-button);
+  color: #f2f5f7;
+}
+
+/* A word under each icon; the button's own label says it in full. */
+:global(body.healthscope-local #top-center-actions button::after) {
+  font: 600 0.6875rem / 1 var(--font-sans);
+  white-space: nowrap;
+}
+
+:global(body.healthscope-local #flat-map-view::after) {
+  content: 'Flat map';
+}
+
+:global(body.healthscope-local #flat-map-view[aria-pressed='true']::after) {
+  content: 'Globe';
+}
+
+:global(body.healthscope-local #tilt-map-view::after) {
+  content: 'Tilt';
+}
+
+:global(body.healthscope-local #north-up-view::after) {
+  content: 'North up';
+}
+
+:global(body.healthscope-local #reset-globe-view::after) {
+  content: 'World';
 }
 
 :global(body.healthscope-local :is(#global-loading-status, #toast)) {
@@ -287,7 +319,8 @@
 }
 
 :global(body.healthscope-local #global-loading-status) {
-  inset-block-start: calc(var(--hs-top) + 3.25rem);
+  inset-block-start: calc(var(--hs-top) + 3.75rem);
+  inset-inline-end: calc(var(--hs-edge) + 4.5rem);
 }
 
 :global(body.healthscope-local #toast) {
