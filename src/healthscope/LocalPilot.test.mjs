@@ -18,6 +18,7 @@ import { mapLocations } from './countryContext.js';
 import { mapLayerPanelOutlet } from '../ui/mapLayerPanelOutlet.js';
 import { stateBoundariesState } from './stateBoundariesState.js';
 import { travelNoticesState } from './travelNoticesState.js';
+import { showSearchedArea } from './searchedAreaState.js';
 
 const wahis = {
   key: 'WAHIS:10',
@@ -1170,4 +1171,73 @@ test('the pilot moves the existing map import into its header and keeps it avail
   await nextTick();
   assert.equal(disclosure.getAttribute('aria-expanded'), 'true');
   assert.equal($('.hs-filters select').value, 'Rabies');
+});
+
+test('a place search limits events to that place and offers its country and the world', async (t) => {
+  t.after(() => showSearchedArea(null));
+  const at = (key, name, latitude, longitude) => ({
+    ...gdacs,
+    key,
+    countries: name ? [{ name }] : [],
+    countryLabels: name ? [name] : [],
+    sourcePoints: [{ latitude, longitude }],
+  });
+  const sent = [];
+  mount(
+    t,
+    {
+      setRecords(rows) {
+        sent.push(rows.map(({ key }) => key));
+        return { byEvent: new Map() };
+      },
+    },
+    [
+      at('GDACS:DR:1', 'United States', 41, -100),
+      at('GDACS:DR:2', 'Kenya', 0, 37),
+      at('GDACS:DR:3', 'United States', 33.9, -84.3),
+    ],
+  );
+  await settle();
+  await settle();
+  const keys = () =>
+    [...document.querySelectorAll('[data-event-key]')].map(
+      (row) => row.dataset.eventKey,
+    );
+  const choice = (id) => $(`[data-scope="${id}"]`);
+  assert.equal(keys().length, 3);
+  assert.equal(choice('all'), null);
+
+  const atlanta = {
+    lat: 33.75,
+    lng: -84.39,
+    name: 'Atlanta',
+    label: 'Atlanta, Georgia, United States',
+  };
+  showSearchedArea(atlanta);
+  await settle();
+  await settle();
+  assert.deepEqual(keys(), ['GDACS:DR:3']);
+  assert.deepEqual(sent.at(-1), ['GDACS:DR:3']);
+  assert.match(choice('area').textContent, /Within 50 km of Atlanta \(1\)/);
+  assert.match(choice('country').textContent, /United States \(2\)/);
+  assert.match(choice('all').textContent, /Worldwide \(3\)/);
+  choice('country').click();
+  await settle();
+  assert.deepEqual(keys(), ['GDACS:DR:1', 'GDACS:DR:3']);
+
+  // An empty place says so and offers the next wider one that has events.
+  showSearchedArea({ ...atlanta, lat: 47.6, lng: -122.3, name: 'Seattle' });
+  await settle();
+  await settle();
+  assert.deepEqual(keys(), []);
+  assert.match($('.healthscope').textContent, /No events listed for: Within 50 km of Seattle/);
+  $('.hs-wider-scope').click();
+  await settle();
+  assert.equal(keys().length, 2);
+
+  showSearchedArea(null);
+  await settle();
+  await settle();
+  assert.equal(keys().length, 3);
+  assert.equal(choice('all'), null);
 });

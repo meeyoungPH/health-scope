@@ -34,6 +34,7 @@ import { travelNoticesState } from './travelNoticesState.js';
 import { fraRailState } from './fraRailState.js';
 import { linkedFeaturesState } from './linkedFeaturesState.js';
 import { searchedAreaState, showSearchedArea } from './searchedAreaState.js';
+import { eventScopes } from './eventScope.js';
 import { stateBoundariesState } from './stateBoundariesState.js';
 import { geoFileImportOutlet } from '../ui/geoFileImportOutlet.js';
 import { mapLayerPanelOutlet } from '../ui/mapLayerPanelOutlet.js';
@@ -309,18 +310,75 @@ const otherFilters = computed(() => ({
   query: query.value,
   keys: clusterKeys.value,
 }));
-const rows = computed(() =>
+// A place search limits events to that place until the reader widens it.
+const scopes = shallowRef([]);
+const scopeId = ref('');
+watch(
+  () => searchedAreaState.place,
+  async (place, _, onCleanup) => {
+    let current = true;
+    onCleanup(() => (current = false));
+    const found = await eventScopes(place);
+    if (!current) return;
+    scopes.value = found;
+    scopeId.value = found[0]?.id ?? '';
+  },
+  { immediate: true },
+);
+const scopeKeys = computed(
+  () =>
+    new Map(
+      scopes.value.map(({ id, has }) => [
+        id,
+        new Set(
+          layerRows.value
+            .filter((row) =>
+              has(row, { includeHistorical: includeHistorical.value }),
+            )
+            .map(({ key }) => key),
+        ),
+      ]),
+    ),
+);
+function inScope(records, id = scopeId.value) {
+  const keys = scopeKeys.value.get(id);
+  return keys ? records.filter(({ key }) => keys.has(key)) : records;
+}
+const unscopedRows = computed(() =>
   filterEvents(layerRows.value, {
     ...otherFilters.value,
     geography: geography.value,
   }),
 );
+const rows = computed(() => inScope(unscopedRows.value));
+const scopeChoices = computed(() =>
+  scopes.value.length
+    ? [...scopes.value, { id: '', label: 'Worldwide' }].map(
+        ({ id, label }) => ({
+          id,
+          label,
+          count: inScope(unscopedRows.value, id).length,
+        }),
+      )
+    : [],
+);
+const scopeLabel = computed(
+  () => scopes.value.find(({ id }) => id === scopeId.value)?.label ?? '',
+);
+// The nearest wider choice that has events, offered when this one has none.
+const widerScope = computed(() => {
+  if (rows.value.length || !scopeId.value) return null;
+  const index = scopeChoices.value.findIndex(({ id }) => id === scopeId.value);
+  return scopeChoices.value.slice(index + 1).find(({ count }) => count) ?? null;
+});
 const unknownCount = computed(
   () =>
-    filterEvents(layerRows.value, {
-      ...otherFilters.value,
-      geography: UNKNOWN_LOCATION,
-    }).length,
+    inScope(
+      filterEvents(layerRows.value, {
+        ...otherFilters.value,
+        geography: UNKNOWN_LOCATION,
+      }),
+    ).length,
 );
 const selected = computed(() =>
   rows.value.find(({ key, notice }) => key === selectedKey.value && !notice),
@@ -545,7 +603,11 @@ const activeFilters = computed(() =>
   ].filter(Boolean),
 );
 const canClear = computed(
-  () => activeFilters.value.length || query.value || clusterKeys.value,
+  () =>
+    activeFilters.value.length ||
+    query.value ||
+    clusterKeys.value ||
+    scopeId.value,
 );
 
 const filteredCount = computed(
@@ -577,6 +639,7 @@ function resetEventFilters() {
   travelLevel.value = '';
   includeUnlisted.value = false;
   clusterKeys.value = null;
+  scopeId.value = '';
 }
 
 const GDACS_FAILED =
@@ -917,14 +980,41 @@ onUnmounted(() => {
         >
       </div>
 
-      <div v-if="searchedAreaState.area" class="hs-searched-area" role="status">
-        <span
-          ><span class="hs-muted">Outlined area</span>
-          <strong>{{ searchedAreaState.label }}</strong></span
+      <div
+        v-if="searchedAreaState.area || scopes.length"
+        class="hs-searched-area"
+      >
+        <div class="hs-searched-place">
+          <span role="status"
+            ><span class="hs-muted">{{
+              searchedAreaState.area ? 'Outlined area' : 'Searched place'
+            }}</span>
+            <strong>{{ searchedAreaState.label }}</strong></span
+          >
+          <UiButton
+            type="button"
+            class="hs-link"
+            @click="showSearchedArea(null)"
+            >Clear<span class="hs-sr"> searched place</span></UiButton
+          >
+        </div>
+        <div
+          v-if="scopeChoices.length"
+          class="hs-scopes"
+          role="group"
+          aria-label="Show events in"
         >
-        <UiButton type="button" class="hs-link" @click="showSearchedArea(null)"
-          >Clear<span class="hs-sr"> outlined area</span></UiButton
-        >
+          <span class="hs-muted" aria-hidden="true">Show events in</span>
+          <UiButton
+            v-for="choice in scopeChoices"
+            :key="choice.id"
+            type="button"
+            :data-scope="choice.id || 'all'"
+            :pressed="scopeId === choice.id"
+            @click="scopeId = choice.id"
+            >{{ choice.label }} ({{ choice.count }})</UiButton
+          >
+        </div>
       </div>
 
       <div ref="views" class="hs-views">
@@ -1255,6 +1345,12 @@ onUnmounted(() => {
               </div>
               <details class="hs-coverage">
                 <summary>About these results</summary>
+                <p v-if="scopeLabel"
+                  >A county, state or city lists events whose source gives a
+                  point there. A wide hazard, such as a drought, can affect a
+                  place its point lies outside, so check the country too. A
+                  country also lists every event whose source names it.</p
+                >
                 <p
                   >Each result is a source record, not a unique incident.
                   Different sources may describe the same incident. Source
@@ -1569,13 +1665,22 @@ onUnmounted(() => {
                 </UiButton>
               </li>
             </ul>
-            <p v-else class="hs-section" role="status">
-              {{
-                eventSources.length
-                  ? 'No events match these filters.'
-                  : 'Select a source layer to view events.'
-              }}
-            </p>
+            <div v-else class="hs-section" role="status">
+              <p>{{
+                !eventSources.length
+                  ? 'Select a source layer to view events.'
+                  : scopeLabel
+                    ? `No events listed for: ${scopeLabel}.`
+                    : 'No events match these filters.'
+              }}</p>
+              <UiButton
+                v-if="widerScope"
+                type="button"
+                class="hs-action hs-wider-scope"
+                @click="scopeId = widerScope.id"
+                >Show {{ widerScope.label }} ({{ widerScope.count }})</UiButton
+              >
+            </div>
 
             <Teleport
               :to="detailOutlet || 'body'"
