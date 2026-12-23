@@ -175,6 +175,8 @@ export const MAX_TILE_ZOOM = 22;
 /** View-bounded datasets load only below this camera height range (m). */
 export const MIN_VIEW_ALTITUDE_M = 300;
 export const MAX_VIEW_ALTITUDE_M = 50_000;
+/** The same limit for a sparse layer that loads the whole visible area. */
+export const MAX_WHOLE_VIEW_ALTITUDE_M = 150_000;
 
 const TOP_LEVEL_KEYS = new Set([
   'id',
@@ -395,17 +397,20 @@ function checkSource(entry, errors) {
     const valid =
       isObject(view) &&
       Object.keys(view).every((key) =>
-        ['maxAltitudeM', 'sample'].includes(key),
+        ['maxAltitudeM', 'sample', 'window'].includes(key),
       ) &&
       boundedInteger(
         view.maxAltitudeM,
         MIN_VIEW_ALTITUDE_M,
-        MAX_VIEW_ALTITUDE_M,
+        view.window === 'visible'
+          ? MAX_WHOLE_VIEW_ALTITUDE_M
+          : MAX_VIEW_ALTITUDE_M,
       ) &&
+      (view.window === undefined || view.window === 'visible') &&
       (view.sample === undefined || validBbox(view.sample));
     if (!valid)
       errors.push(
-        `source.view needs maxAltitudeM (${MIN_VIEW_ALTITUDE_M}–${MAX_VIEW_ALTITUDE_M}) and an optional sample bbox`,
+        `source.view needs maxAltitudeM (${MIN_VIEW_ALTITUDE_M}–${MAX_VIEW_ALTITUDE_M}, or up to ${MAX_WHOLE_VIEW_ALTITUDE_M} with window "visible") and an optional sample bbox`,
       );
     // View-bounded loading queries the camera's box; this build does that
     // for ArcGIS layers and partitioned GeoParquet, fetched by the browser

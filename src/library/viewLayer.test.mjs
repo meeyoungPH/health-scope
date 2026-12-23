@@ -324,3 +324,35 @@ test('features draw as the GeoJSON loader drew them: rhumb edges and their own s
   assert.ok(line.positions.length > 40);
   await layer.destroy(viewer);
 });
+
+test('a whole-view layer loads everything on screen, and reads PARTIAL when a tilted view is cut short', async (t) => {
+  const calls = [];
+  const layer = createLibraryViewLayer(libraryEntry('usgs-fire-ems-stations'), {
+    source: {
+      loadDataset: async (target, options) => {
+        calls.push(options.bbox);
+        return { features: [polygon], truncated: false };
+      },
+    },
+  });
+  const { viewer, camera, moveTo } = fakeViewer(t, {
+    height: 30_000,
+    lon: -84.4,
+    lat: 33.75,
+  });
+  // What a 16:9 screen shows from 30 km straight up.
+  const screen = { west: -84.59, south: 33.65, east: -84.21, north: 33.85 };
+  camera.setViewRectangle(screen);
+  await layer.init(viewer);
+  await layer.enable(viewer);
+  assert.deepEqual(calls[0], [-84.59, 33.65, -84.21, 33.85]);
+  assert.equal(layer.getStats().partial, undefined);
+  await layer.disable(viewer);
+  // Tilted toward the horizon: bounded by height, and says so.
+  moveTo(-84.4, 33.75);
+  camera.setViewRectangle({ ...screen, north: 36 });
+  await layer.enable(viewer);
+  assert.ok(calls[1][3] < 34.2, String(calls[1]));
+  assert.equal(layer.getStats().partial, true);
+  await layer.destroy(viewer);
+});
