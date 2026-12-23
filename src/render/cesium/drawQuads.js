@@ -24,9 +24,11 @@
  * - Quads are lit by the scene's light and always draw translucent, their
  *   image's own alpha read, as a plane entity's transparent image material
  *   does.
+ * - A flat map shows no quads: Cesium poses a plane on the globe only.
  */
 import * as Cesium from 'cesium';
 import { toCartesian } from './common.js';
+import { globeOnly } from './globeOnly.js';
 
 const scratchQuaternion = new Cesium.Quaternion();
 const scratchScale = new Cesium.Cartesian3();
@@ -53,7 +55,7 @@ const outlineKey = (outline) =>
  * The quads part of a Cesium draw port.
  * @param {{toColor: Function, toImage: Function, holdImage?: Function,
  *   pickId: Function, replaceHost: Function, lineWidth: (px: number) => number,
- *   requestRender: () => void}} options From the draw port.
+ *   requestRender: () => void, onGlobe?: () => boolean}} options From the draw port.
  */
 export function createQuadSets({
   toColor,
@@ -63,6 +65,7 @@ export function createQuadSets({
   replaceHost,
   lineWidth,
   requestRender,
+  onGlobe = () => true,
 }) {
   /** Materials replaced this frame, destroyed once it has drawn. */
   let retired = [];
@@ -161,47 +164,51 @@ export function createQuadSets({
     holdImage(entry.material, entry.image);
     entry.videoSize = null;
     entry.fill = host.add(
-      new Cesium.Primitive({
-        geometryInstances: new Cesium.GeometryInstance({
-          geometry: new Cesium.PlaneGeometry({
-            vertexFormat:
-              Cesium.MaterialAppearance.MaterialSupport.TEXTURED.vertexFormat,
+      globeOnly(
+        new Cesium.Primitive({
+          geometryInstances: new Cesium.GeometryInstance({
+            geometry: new Cesium.PlaneGeometry({
+              vertexFormat:
+                Cesium.MaterialAppearance.MaterialSupport.TEXTURED.vertexFormat,
+            }),
+            id: entry.pickId,
           }),
-          id: entry.pickId,
+          appearance: new Cesium.MaterialAppearance({
+            material: entry.material,
+            translucent: true,
+            closed: false,
+          }),
+          modelMatrix,
+          allowPicking,
+          asynchronous: false,
+          show: item.show !== false,
         }),
-        appearance: new Cesium.MaterialAppearance({
-          material: entry.material,
-          translucent: true,
-          closed: false,
-        }),
-        modelMatrix,
-        allowPicking,
-        asynchronous: false,
-        show: item.show !== false,
-      }),
+      ),
     );
     entry.outline = null;
     if (item.outline) {
       const color = toColor(item.outline.color);
       entry.outline = host.add(
-        new Cesium.Primitive({
-          geometryInstances: new Cesium.GeometryInstance({
-            geometry: new Cesium.PlaneOutlineGeometry(),
-            attributes: {
-              color: Cesium.ColorGeometryInstanceAttribute.fromColor(color),
-            },
-            id: entry.pickId,
+        globeOnly(
+          new Cesium.Primitive({
+            geometryInstances: new Cesium.GeometryInstance({
+              geometry: new Cesium.PlaneOutlineGeometry(),
+              attributes: {
+                color: Cesium.ColorGeometryInstanceAttribute.fromColor(color),
+              },
+              id: entry.pickId,
+            }),
+            appearance: new Cesium.PerInstanceColorAppearance({
+              flat: true,
+              translucent: color.alpha < 1,
+              renderState: { lineWidth: lineWidth(item.outline.widthPx ?? 1) },
+            }),
+            modelMatrix: Cesium.Matrix4.clone(modelMatrix),
+            allowPicking,
+            asynchronous: false,
+            show: item.show !== false,
           }),
-          appearance: new Cesium.PerInstanceColorAppearance({
-            flat: true,
-            translucent: color.alpha < 1,
-            renderState: { lineWidth: lineWidth(item.outline.widthPx ?? 1) },
-          }),
-          modelMatrix: Cesium.Matrix4.clone(modelMatrix),
-          allowPicking,
-          asynchronous: false,
-          show: item.show !== false,
-        }),
+        ),
       );
     }
     entry.pickable = allowPicking;
@@ -339,6 +346,8 @@ export function createQuadSets({
   function afterRender(sets) {
     for (const material of retired) freeMaterial(material);
     retired = [];
+    // Off the globe no quad draws, so none takes an image or needs a frame.
+    if (!onGlobe()) return false;
     let playing = false;
     for (const record of sets) {
       if (record.kind !== 'quads' || !record.quads) continue;

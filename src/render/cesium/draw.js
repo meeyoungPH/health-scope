@@ -39,6 +39,7 @@ import { provideUnboundDraw } from '../rendererOf.js';
 import { blobUrl, listenerList, toCartesian, uncaught } from './common.js';
 import { blockFits, createGpuIcons, gpuIconCapabilities } from './gpuIcons.js';
 import { isViewRef, viewLayout } from '../../data/viewSheet.js';
+import { globeOnly } from './globeOnly.js';
 import { blendHost } from './setBlend.js';
 import { createModelSets } from './drawModels.js';
 import { materialTexture } from './internals.js';
@@ -3502,8 +3503,10 @@ export function createCesiumDraw({
       // Ground pieces swap in with the set's other ground primitives.
       if (draped) groundOut.push(primitive);
       else if (!inCollection) host.add(primitive);
-      if (item.frame === 'inertial' && item.mode !== 'draped')
-        (record.inertialPieces ??= []).push(primitive);
+      if (item.frame === 'inertial' && item.mode !== 'draped') {
+        // Turned with the sky by its matrix, which only the globe draws.
+        (record.inertialPieces ??= []).push(globeOnly(primitive));
+      }
       // Drawn over the surface for a draped line: hidden past the horizon
       // (`cullOverlayLines`), as a line of one run is.
       const overlay =
@@ -6304,6 +6307,8 @@ export function createCesiumDraw({
     replaceHost,
     lineWidth,
     requestRender,
+    onGlobe: () =>
+      (scene.mode ?? Cesium.SceneMode.SCENE3D) === Cesium.SceneMode.SCENE3D,
   });
   const meshSets = createMeshSets({
     toColor,
