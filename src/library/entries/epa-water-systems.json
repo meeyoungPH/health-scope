@@ -1,0 +1,86 @@
+{
+  "id": "epa-water-systems",
+  "kind": "dataset",
+  "family": "infrastructure",
+  "title": "Drinking water systems and areas served (EPA)",
+  "provider": "EPA",
+  "description": "The community water system that serves each area, in view below 150 km. EPA modeled about 4 in 10 boundaries, so confirm with the utility. Private wells are not shown.",
+  "icon": "◍",
+  "maintainer": "github:parkmee",
+  "coverage": {
+    "countries": [
+      "US"
+    ],
+    "bbox": [
+      -180,
+      13,
+      -64,
+      72
+    ]
+  },
+  "source": {
+    "format": "arcgis",
+    "url": "https://services.arcgis.com/cJ9YHowT8TU7DUyn/arcgis/rest/services/Water_System_Boundaries/FeatureServer/0",
+    "query": {
+      "outFields": "PWS_Name,PWSID,Population_Served_Count,Symbology_Field",
+      "maxAllowableOffset": "0.0005",
+      "geometryPrecision": "4"
+    },
+    "fetch": "browser-direct",
+    "view": {
+      "maxAltitudeM": 150000,
+      "window": "visible",
+      "sample": [
+        -84.5,
+        33.65,
+        -84.3,
+        33.85
+      ]
+    },
+    "cacheSeconds": 86400,
+    "maxBytes": 16777216,
+    "maxFeatures": 2000,
+    "maxPages": 2
+  },
+  "display": {
+    "color": "#4fa3ff",
+    "label": "PWS_Name",
+    "fields": [
+      "Population_Served_Count",
+      "Symbology_Field"
+    ],
+    "fieldLabels": {
+      "PWSID": "Water system ID",
+      "Population_Served_Count": "People served",
+      "Symbology_Field": "Boundary source"
+    },
+    "rank": {
+      "field": "Population_Served_Count",
+      "order": "desc"
+    },
+    "colorBy": {
+      "field": "Symbology_Field",
+      "colors": {
+        "System Sourced": "#2f7fd6",
+        "Modeled": "#9cc9f5"
+      },
+      "labels": {
+        "System Sourced": "Boundary from the system",
+        "Modeled": "Boundary estimated by EPA"
+      }
+    }
+  },
+  "freshness": {
+    "cadence": "yearly"
+  },
+  "licence": {
+    "name": "EPA data: U.S. public domain",
+    "url": "https://www.epa.gov/web-policies-and-procedures/epa-disclaimers"
+  },
+  "attribution": {
+    "text": "US EPA Community Water System Service Areas",
+    "url": "https://www.epa.gov/ground-water-and-drinking-water/community-water-system-service-area-boundaries"
+  },
+  "status": "community",
+  "reviewed": "2026-12-23"
+}

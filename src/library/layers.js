@@ -330,8 +330,11 @@ export function createLibraryDatasetLayer(
       return destroy(viewer, ...rest);
     },
     getStats() {
+      const drawn = getStats();
       const stats = {
-        ...getStats(),
+        ...drawn,
+        // Places, not the pieces their outlines are drawn in: Hawaii is one.
+        count: drawn.count > 0 && loaded ? loaded : drawn.count,
         ...(loadedAt
           ? libraryFreshnessStats(entry, dataAsOf, Date.now(), recordTimes)
           : {}),

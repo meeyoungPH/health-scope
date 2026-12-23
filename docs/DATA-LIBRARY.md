@@ -103,6 +103,7 @@ Unknown fields are errors, so a typo cannot silently drop a cap or a licence.
 | `source.fetch` | datasets, tiles | `browser-direct` when the upstream sends CORS headers and needs no key; otherwise `proxied`. |
 | `source.query` | no | Query parameters added to the URL. For `arcgis`, `where` and `outFields`; geometry is always WGS84 GeoJSON. |
 | `source.columns` | no | CSV or JSON: `{ "lat": "…", "lon": "…" }` when the fields are not lat/latitude/y and lon/lng/longitude/x. |
+| `source.join` | no | JSON only: `{ "shapes": "us-counties" \| "us-states", "key": "fips" }`, for records that name an area by code and carry no geometry. Each record takes the bundled outline of its county (FIPS code, with or without the leading zero) or state (postal code), and the outline's name as `area`. Records without a matching outline are left out. Pair it with `freshness.latestPer` to keep each area's newest row. |
 | `source.cacheSeconds` | no | 60–86,400, default 3,600. How long the proxy keeps a response. |
 | `source.maxBytes` | no | Body cap, default 16 MiB, at most 32 MiB. |
 | `source.maxFeatures` | no | Feature cap, default 10,000, at most 20,000. A capped dataset reads PARTIAL. |

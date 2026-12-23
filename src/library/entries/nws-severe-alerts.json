@@ -1,0 +1,83 @@
+{
+  "id": "nws-severe-alerts",
+  "kind": "dataset",
+  "family": "weather",
+  "title": "Severe weather warnings and watches (NWS)",
+  "provider": "NWS",
+  "description": "National Weather Service alerts rated severe or extreme, including zone-wide ones such as winter storms. Lesser advisories and open-sea storm alerts are left out.",
+  "icon": "⚠",
+  "maintainer": "github:parkmee",
+  "coverage": {
+    "countries": [
+      "US"
+    ],
+    "bbox": [
+      -180,
+      13,
+      -64,
+      72
+    ]
+  },
+  "source": {
+    "format": "arcgis",
+    "url": "https://services9.arcgis.com/RHVPKKiFTONKtxq3/arcgis/rest/services/NWS_Watches_Warnings_v1/FeatureServer/6",
+    "query": {
+      "where": "Severity IN ('Extreme','Severe') AND Event NOT IN ('Storm Warning','Storm Watch','Special Marine Warning','Heavy Freezing Spray Warning','Heavy Freezing Spray Watch','Hurricane Force Wind Warning','Hurricane Force Wind Watch')",
+      "outFields": "Event,Severity,Affected,Start,End_,Updated",
+      "maxAllowableOffset": "0.01",
+      "geometryPrecision": "3"
+    },
+    "fetch": "browser-direct",
+    "cacheSeconds": 300,
+    "maxBytes": 16777216,
+    "maxFeatures": 2000,
+    "maxPages": 2
+  },
+  "display": {
+    "color": "#a0aec0",
+    "label": "Event",
+    "fields": [
+      "Severity",
+      "Affected"
+    ],
+    "fieldLabels": {
+      "Severity": "Severity",
+      "Affected": "Area",
+      "Start": "Starts",
+      "End_": "Ends",
+      "Updated": "Issued"
+    },
+    "rank": {
+      "field": "Severity",
+      "values": [
+        "Extreme",
+        "Severe"
+      ]
+    },
+    "colorBy": {
+      "field": "Severity",
+      "colors": {
+        "Extreme": "#d03b3b",
+        "Severe": "#ec835a"
+      },
+      "labels": {
+        "Extreme": "Extreme",
+        "Severe": "Severe"
+      }
+    }
+  },
+  "freshness": {
+    "field": "Updated",
+    "cadence": "live"
+  },
+  "licence": {
+    "name": "NWS data: U.S. public domain",
+    "url": "https://www.weather.gov/disclaimer"
+  },
+  "attribution": {
+    "text": "NOAA National Weather Service, served by Esri",
+    "url": "https://www.weather.gov/alerts"
+  },
+  "status": "community",
+  "reviewed": "2026-12-23"
+}

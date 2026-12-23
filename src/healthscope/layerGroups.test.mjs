@@ -59,7 +59,11 @@ test('the main search finds health layers by everyday words', () => {
     ['emergency room', 'lib-hrsa-cms-hospitals'],
     ['kidney', 'lib-fema-dialysis-centers'],
     ['sewage', 'lib-epa-wastewater-plants'],
-    ['smoke', 'lib-epa-airnow-aqi'],
+    ['smoke', 'lib-noaa-wildfire-smoke'],
+    ['flu', 'lib-cdc-respiratory-ed-visits'],
+    ['hospital beds', 'lib-cdc-hospital-beds-state'],
+    ['tornado', 'lib-nws-severe-alerts'],
+    ['drinking water', 'lib-epa-water-systems'],
     ['evacuation', 'lib-fema-open-shelters'],
   ])
     assert.equal(first(text)?.id, id, text);
