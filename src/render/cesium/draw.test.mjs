@@ -7756,6 +7756,47 @@ test('quads draw a posed plane and its outline, changed in place', () =>
     assert.equal(scene.added.length, 0);
   }));
 
+test('a flat map leaves quads out, and asks for no frames for them', () =>
+  withImageClasses(() => {
+    const scene = fakeScene();
+    let renders = 0;
+    scene.requestRender = () => (renders += 1);
+    const part = createCesiumDraw({
+      scene,
+      report: (error) => assert.fail(error),
+    });
+    const set = part.port.quads({ id: 'monitors' });
+    set.set([
+      {
+        id: 'q',
+        center: { x: 6378137, y: 10, z: 20 },
+        orientation: { x: 0, y: 0, z: 0, w: 1 },
+        size: [40, 20],
+        source: { canvas: { width: 4, height: 4 } },
+        outline: { color: '#0ff', widthPx: 1 },
+      },
+    ]);
+    const host = scene.added[0];
+    for (const mode of [
+      Cesium.SceneMode.SCENE2D,
+      Cesium.SceneMode.COLUMBUS_VIEW,
+      Cesium.SceneMode.MORPHING,
+    ]) {
+      const frameState = { mode, commandList: [] };
+      host.get(0).update(frameState);
+      host.get(1).update(frameState);
+      assert.equal(frameState.commandList.length, 0);
+    }
+    scene.mode = Cesium.SceneMode.SCENE2D;
+    renders = 0;
+    part.afterRender();
+    assert.equal(renders, 0);
+    scene.mode = Cesium.SceneMode.SCENE3D;
+    part.afterRender();
+    assert.ok(renders > 0, 'back on the globe, its image is still to take');
+    set.dispose();
+  }));
+
 test('a video quad keeps frames coming while it plays, read anew at a new size', () =>
   withImageClasses(() => {
     const realVideo = globalThis.HTMLVideoElement;
@@ -7971,6 +8012,10 @@ test('an inertial line with a depth-fail style draws behind the surface too, tur
       new Cesium.Cartesian3(),
     );
     assert.ok(Cesium.Cartesian3.equalsEpsilon(turned, expected, 1e-6));
+    // Cesium throws on a turned primitive in a flat map: it sits those out.
+    const flat = { mode: Cesium.SceneMode.SCENE2D, commandList: [] };
+    found[0].update(flat);
+    assert.equal(flat.commandList.length, 0);
     set.dispose();
   }));
 

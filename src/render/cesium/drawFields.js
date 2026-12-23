@@ -26,6 +26,7 @@
  */
 import * as Cesium from 'cesium';
 import { listenerList, uncaught } from './common.js';
+import { unraisedOffGlobe } from './globeOnly.js';
 import { createWindStreamlines } from './drawStreamlines.js';
 
 const MATERIAL_TYPE = 'DrawRasterShell';
@@ -149,6 +150,8 @@ export function createShellSurface({
     asynchronous: true,
     allowPicking: false,
   });
+  // A flat map draws the shell where it lies, not raised (`setLift`).
+  unraisedOffGlobe(primitive);
   primitives.add(primitive);
   orderShells(primitives, primitive, height);
   let lift = 0;
