@@ -262,6 +262,7 @@ export function createLibraryDatasetLayer(
       icon: entry.icon,
       source: entry.provider,
       labels: true,
+      areasAlwaysShown: true,
       // The pointer input the layer's clicks come through (tests pass one).
       ...(inputFor ? { inputFor } : {}),
       featureColor: colorBy

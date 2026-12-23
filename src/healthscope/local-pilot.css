@@ -662,6 +662,19 @@
   font-size: 0;
 }
 
+/* A state word needs the room that a count with nothing to say would take. */
+.hs-map-layer-content
+  :deep(
+    .data-toggle-right:has(
+        .data-toggle-btn:not(
+          :is([data-feed-state='off'], [data-feed-state='nominal'])
+        )
+      )
+      .data-count-empty
+  ) {
+  display: none;
+}
+
 .hs-map-layers .hs-more-layers {
   min-height: 2.25rem;
   padding: 0 0.25rem;
