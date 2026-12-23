@@ -14,7 +14,7 @@ import { foldPlaceText } from '../data/placeNames.js';
 import { countryName, foldName, loadCities } from '../data/wikidataCities.js';
 import { requestWithDeadline } from '../sources/requestDeadline.js';
 import { showSearchedArea } from './searchedAreaState.js';
-import { frameInOpenMap } from './visibleFrame.js';
+import { frameInOpenMap, mainBox } from './visibleFrame.js';
 
 const BUNDLED_LOOKUP_TIMEOUT_MS = 2500;
 
@@ -112,6 +112,7 @@ const wrapLongitude = (lon) =>
 /** A country, state or county as a place that frames and outlines its area. */
 function adminPlace(area) {
   const { lat, lon } = area.label;
+  const box = area.kind === 'country' ? mainBox(area.polygons) : area.bbox;
   const american = area.country === UNITED_STATES;
   // The boundary data calls the District "Washington", like the state.
   const district = american && area.regionCode === 'DC';
@@ -138,7 +139,7 @@ function adminPlace(area) {
     types: [ADMIN_TYPES[area.kind], 'political'],
     // Read at each flight: the open part of the map changes with the window.
     get viewport() {
-      const [west, south, east, north] = frameInOpenMap(area.bbox);
+      const [west, south, east, north] = frameInOpenMap(box);
       return {
         southwest: { lat: south, lng: wrapLongitude(west) },
         northeast: { lat: north, lng: wrapLongitude(east) },
