@@ -216,6 +216,29 @@ test('readout rows contain only toggles and metadata; ordinary rows retain contr
   }
 });
 
+test('a hosting dashboard shows the color key of a library row only while the layer is on', async () => {
+  const { LayerPanel } = await import('./layerPanel.js');
+  const { mapLayerPanelOutlet } = await import('./mapLayerPanelOutlet.js');
+  const panel = new LayerPanel({
+    getRowControls: () => ({
+      legend: [{ label: 'Acute care', color: '#abcdef' }],
+    }),
+  });
+  const layer = { id: 'lib-x', libraryEntryId: 'x', enabled: false };
+  const key = (enabled) =>
+    panel._presentControls({}, { ...layer, enabled }).legend.length;
+  const { grouping } = mapLayerPanelOutlet;
+  try {
+    mapLayerPanelOutlet.grouping = null;
+    assert.equal(key(false), 1);
+    mapLayerPanelOutlet.grouping = {};
+    assert.equal(key(false), 0);
+    assert.equal(key(true), 1);
+  } finally {
+    mapLayerPanelOutlet.grouping = grouping;
+  }
+});
+
 test('the Recent Imagery readout mounts in its rail body like the weather readout and is rebuilt or released with the panel', async () => {
   const { LayerPanel } = await import('./layerPanel.js');
   document.body.replaceChildren();

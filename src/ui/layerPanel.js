@@ -625,7 +625,9 @@ export class LayerPanel {
         ? { ...chip, countText: formatCount(chip.count) }
         : chip,
     );
-    const legend = (controls?.legend || []).map((item) => ({
+    // A hosting dashboard's list stays short: colours are explained once drawn.
+    const explained = layer.enabled || !mapLayerPanelOutlet.grouping;
+    const legend = ((explained && controls?.legend) || []).map((item) => ({
       color: item.color,
       blurb: item.blurb,
       text:
