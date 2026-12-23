@@ -381,7 +381,7 @@ test('desktop navigation keeps the map key before results and returns to event f
   assert.notEqual($('#hs-panel-events').style.display, 'none');
 });
 
-test('clearing event filters preserves source choices and fixed snapshot totals', async (t) => {
+test('clearing event filters preserves source choices, and source totals follow only the historical filter', async (t) => {
   const rendered = [];
   mount(t, {
     async setRecords(records) {
@@ -394,9 +394,9 @@ test('clearing event filters preserves source choices and fixed snapshot totals'
     mapLayerPanelOutlet.eventSources.map(({ count }) => count);
   assert.match(
     $('.hs-coverage').textContent.replace(/\s+/g, ' '),
-    /Source totals in Layers include historical and unlisted records/,
+    /Source totals in Layers include resolved or ended events only when Include historical is on/,
   );
-  assert.deepEqual(sourceTotals(), [3, 1]);
+  assert.deepEqual(sourceTotals(), [2, 1]);
   assert.equal(button('Clear event filters'), undefined);
   // Both sources report when their data was retrieved, not "never".
   assert.deepEqual(
@@ -451,7 +451,7 @@ test('clearing event filters preserves source choices and fixed snapshot totals'
   assert.equal($('.hs-history-filter input').checked, false);
   assert.equal(source('GDACS').enabled, false);
   assert.deepEqual(rendered.at(-1), [wahis.key, stable.key]);
-  assert.deepEqual(sourceTotals(), [3, 1]);
+  assert.deepEqual(sourceTotals(), [2, 1]);
 });
 
 test('State boundary mode changes the map key and keeps the event list and focus references', async (t) => {

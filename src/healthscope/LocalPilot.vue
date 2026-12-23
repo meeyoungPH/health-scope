@@ -241,14 +241,18 @@ const statuses = computed(() =>
     layerRows.value.some((row) => row.status === status),
   ),
 );
-const snapshotTotals = computed(() =>
-  Object.fromEntries(
+// Each source's row counts what the source can show now, whether it is on or not.
+const sourceTotals = computed(() => {
+  const shown = filterEvents(events.value, {
+    includeHistorical: includeHistorical.value,
+  });
+  return Object.fromEntries(
     SOURCE_LAYERS.map(({ id }) => [
       id,
-      events.value.filter((row) => row.source === id).length,
+      shown.filter((row) => row.source === id).length,
     ]),
-  ),
-);
+  );
+});
 const pilotLayerSources = computed(() =>
   SOURCE_LAYERS.map((layer) => ({
     ...layer,
@@ -260,7 +264,7 @@ const pilotLayerSources = computed(() =>
         : layer.id === 'GDACS'
           ? gdacsError.value
           : null,
-    count: snapshot.value ? snapshotTotals.value[layer.id] : null,
+    count: snapshot.value ? sourceTotals.value[layer.id] : null,
     lastUpdate: sourceUpdatedAt(snapshot.value, layer.id),
     toggle() {
       layers.value = layers.value.includes(layer.id)
@@ -1357,7 +1361,9 @@ onUnmounted(() => {
                 <p
                   >Each result is a source record, not a unique incident.
                   Different sources may describe the same incident. Source
-                  totals in Layers include historical and unlisted records.</p
+                  totals in Layers include resolved or ended events only when
+                  Include historical is on. Other event filters do not change
+                  them.</p
                 >
                 <p v-if="mapSummary">
                   {{ mapSummary.pointEvents }} with source points ·
