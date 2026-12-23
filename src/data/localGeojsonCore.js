@@ -518,7 +518,9 @@ function wideFov(pose) {
  * sampled surface. Clicking any of it selects the feature and flies there.
  * @param {object} options Dataset URL (or a `loadFeatures({signal})` loader
  *   resolving to GeoJSON features), identity, appearance (an optional
- *   `featureColor(properties)` returns a CSS colour per feature) and optional
+ *   `featureColor(properties)` returns a CSS colour per feature), whether its
+ *   ground areas keep their fill past the stem budget (`areasAlwaysShown`: a
+ *   map of areas with some left out reads as "nothing here"), and optional
  *   adapters.
  * @param {object} services Caller-owned operations; see docs/INFRASTRUCTURE-LAYERS.md.
  *   An optional `getSelectedEntityContext()` lets `replaceFeatures` keep the
@@ -541,6 +543,7 @@ export function createLocalGeoJsonLayer(
     labelGridPx = DEFAULT_LABEL_GRID_PX,
     loadFeatures = null,
     featureColor = null,
+    areasAlwaysShown = false,
     inputFor = defaultInputFor,
     projectToWindow = (viewer, position) =>
       findQuery(viewer)?.project(position) ?? null,
@@ -859,6 +862,8 @@ export function createLocalGeoJsonLayer(
           properties,
           rgba: own.rgba,
           visible: true,
+          // The fill or pin: with its stem, unless areas always show.
+          bodyVisible: true,
           entry: labels
             ? createLocalInfrastructureOverlayEntry({
                 id: recordId,
@@ -886,7 +891,7 @@ export function createLocalGeoJsonLayer(
         carrier.record = record;
         // A context record is active while its feature shows.
         Object.defineProperty(carrier, 'show', {
-          get: () => record.visible,
+          get: () => record.bodyVisible,
           enumerable: true,
         });
         built.records.push(record);
@@ -1255,8 +1260,18 @@ export function createLocalGeoJsonLayer(
               const record = _stemRecords[i];
               const isActive = !_lodComputed || _activeLodIds.has(record.id);
               const isVisible = isActive && inView(record.base);
-              if (record.visible !== isVisible) {
+              const bodyVisible =
+                areasAlwaysShown &&
+                record.part.kind === 'polygon' &&
+                !record.part.raised
+                  ? isVisible || inView(record.base)
+                  : isVisible;
+              if (
+                record.visible !== isVisible ||
+                record.bodyVisible !== bodyVisible
+              ) {
                 record.visible = isVisible;
+                record.bodyVisible = bodyVisible;
                 shown.add(record);
               }
 
@@ -1522,7 +1537,7 @@ const fillItem = (record) =>
         // The loader's entities drew a raised polygon lit by the sun.
         lit: true,
         meta: record.carrier,
-        show: record.visible,
+        show: record.bodyVisible,
       }
     : {
         id: record.id,
@@ -1530,7 +1545,7 @@ const fillItem = (record) =>
         fill: record.part.fill,
         height: 'clampGround',
         meta: record.carrier,
-        show: record.visible,
+        show: record.bodyVisible,
       };
 
 /** A point's pin, in its own marker colour and size, showing as its record does. */
@@ -1545,7 +1560,7 @@ const pinItem = (record) => ({
   size: [record.part.pinSize, record.part.pinSize],
   anchor: 'bottom',
   meta: record.carrier,
-  show: record.visible,
+  show: record.bodyVisible,
 });
 
 /** A record's stem, from its base to its tip, in the feature's colour. */
