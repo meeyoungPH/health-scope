@@ -369,6 +369,11 @@ export interface GlobePort {
    */
   setFlat?(flat: boolean): void;
   /**
+   * `flatMap`: show `factor` times as much of the flat map about its centre
+   * (0.5 is twice as close). Does nothing on the globe.
+   */
+  zoomFlat?(factor: number): void;
+  /**
    * `surfaceIdentity`: a number that changes whenever what heights answer
    * against changes (base, terrain or photoreal route swapped, the globe
    * shown or hidden) and never otherwise (not on camera moves or tile

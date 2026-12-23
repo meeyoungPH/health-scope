@@ -1907,6 +1907,7 @@ export function createStubRenderer(options = {}) {
       flat = Boolean(next);
       requestRender('base');
     };
+    globe.zoomFlat = (factor) => log('globe', 'zoomFlat', [factor]);
   }
   if (capabilities.has('globeVisibility'))
     globe.isGlobeVisible = () => globeVisible;

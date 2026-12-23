@@ -351,7 +351,7 @@ test('desktop navigation keeps the map key before results and returns to event f
       Node.DOCUMENT_POSITION_FOLLOWING,
   );
   key.open = true;
-  assert.match(key.textContent, /No event symbols are on the map/);
+  assert.match(key.textContent, /Nothing is on the map yet/);
   assert.equal(key.querySelector('.hs-topic-glyph'), null);
 
   events.focus();
@@ -1035,6 +1035,15 @@ test('HealthScope moves the live layer controls and keeps their state across col
   assert.equal(flightToggle.textContent, 'ON');
   assert.equal(document.activeElement, flightToggle);
   assert.match($('.hs-results').textContent, /3 matching source records/);
+  const keyed = () =>
+    [...document.querySelectorAll('.hs-key-layer')].map((node) =>
+      [...node.querySelectorAll('h4, li')].map((part) =>
+        part.textContent.trim(),
+      ),
+    );
+  assert.deepEqual(keyed(), [
+    ['Live flights', 'Aircraft', 'Military aircraft'],
+  ]);
 
   search.click();
   await settle();
@@ -1073,6 +1082,7 @@ test('HealthScope moves the live layer controls and keeps their state across col
   await settle();
   assert.equal(dataManager.isEnabled('flights'), false);
   assert.equal(flightToggle.textContent, 'OFF');
+  assert.deepEqual(keyed(), []);
   $('#layer-finder-input').value = '';
   $('#layer-finder-input').dispatchEvent(new Event('input', { bubbles: true }));
   await settle();

@@ -3,6 +3,8 @@ import { createEventMap } from './countryContext.js';
 import { searchedAreaState } from './searchedAreaState.js';
 import { stateBoundariesState } from './stateBoundariesState.js';
 import LocalPilot from './LocalPilot.vue';
+import MapTools from './MapTools.vue';
+import { installMapTools } from './mapTools.js';
 import { applicationPinia } from '../ui/vueRuntime.js';
 import { applicationI18n } from '../ui/i18n.js';
 import { installLinkedFeatures } from './linkedFeatures.js';
@@ -43,17 +45,20 @@ export function mountLocalPilot(application, started) {
   const mapContext = shallowRef(null);
   const mapUnavailable = shallowRef(false);
   const view = createApp({
-    render: () =>
+    render: () => [
       h(LocalPilot, {
         mapContext: mapContext.value,
         mapUnavailable: mapUnavailable.value,
       }),
+      h(MapTools),
+    ],
   });
   view.use(applicationPinia()).use(applicationI18n());
   view.mount(host);
   let stopLinkedFeatures;
   let stopBoundaryVisibility;
   let stopFlatMap;
+  let stopMapTools;
   let stopSearchedArea;
   // Keep the compact dashboard and status messages above the search results.
   const omnibar = document.getElementById('gev-omnibar');
@@ -105,6 +110,7 @@ export function mountLocalPilot(application, started) {
       stopLinkedFeatures?.();
       stopBoundaryVisibility?.();
       stopFlatMap?.();
+      stopMapTools?.();
       stopSearchedArea?.();
       mapContext.value?.dispose();
       host.remove();
@@ -136,6 +142,11 @@ export function mountLocalPilot(application, started) {
       // Stars behind the globe compete with the event symbols on it.
       globe?.sky?.set({ stars: false, milkyWay: 0 });
       stopFlatMap = offerFlatMap(globe);
+      stopMapTools = installMapTools({
+        viewer: scene.viewer,
+        globe,
+        basemap: scene.mapStackController,
+      });
     })
     .catch(() => {
       mapUnavailable.value = true;

@@ -13,7 +13,7 @@ import {
 export { localizeLayerName } from './layerNames.js';
 import { createWeatherPanel } from './weatherPanel.js';
 import { createNewsPanel } from './newsPanel.js';
-import { mapLayerPanelOutlet } from './mapLayerPanelOutlet.js';
+import { layerKey, mapLayerPanelOutlet } from './mapLayerPanelOutlet.js';
 import {
   translateFeedError,
   translateStatusLine,
@@ -549,6 +549,7 @@ export class LayerPanel {
       }
       if (item) lists.get(row.container ?? null).push(item);
     }
+    this._publishLayerKeys(layers);
     const generation = this._generation;
     for (const [id, items] of lists)
       renderVue(
@@ -566,6 +567,28 @@ export class LayerPanel {
         }),
         id === null ? this._toggleContainer : this._groupContainers.get(id),
       );
+  }
+
+  /** Tell a hosting dashboard's map key what each layer that is on looks like. */
+  _publishLayerKeys(layers) {
+    const { grouping } = mapLayerPanelOutlet;
+    if (!grouping) return;
+    const keys = this._rows
+      .map(({ id }) => layers.get(id))
+      .filter((layer) => layer?.enabled)
+      .map((layer) =>
+        layerKey({
+          id: layer.id,
+          name: grouping.nameFor?.(layer.id) ?? panelLabel(layer),
+          controls: this._rowControlsFor(layer.id),
+          keyFor: grouping.keyFor,
+        }),
+      );
+    // A paint follows every refresh; the key changes far less often.
+    const signature = JSON.stringify(keys);
+    if (signature === this._layerKeySignature) return;
+    this._layerKeySignature = signature;
+    mapLayerPanelOutlet.layerKeys = keys;
   }
 
   _presentRow(row, layer) {
