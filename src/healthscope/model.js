@@ -2,8 +2,10 @@ import { eventTopic } from './topics.js';
 
 export const PILOT_ENDPOINT = '/api/healthscope/local-pilot';
 export const GDACS_ENDPOINT = '/api/healthscope/gdacs';
+export const WAHIS_STATUS_ENDPOINT = '/api/healthscope/wahis-status';
 /** The server asks GDACS at most every 15 minutes; asking it more often catches up soon after sleep or a failure. */
 export const GDACS_POLL_MS = 5 * 60_000;
+export const WAHIS_POLL_MS = 5 * 60_000;
 export const PILOT_HEADERS = {
   Accept: 'application/json',
   'X-HealthScope-Local-Pilot': '1',
@@ -424,17 +426,47 @@ export function withLiveGdacs(snapshot, live) {
 
 /**
  * When a pilot source's data was last retrieved, in epoch milliseconds: the
- * source's own `retrievedAt`, else the snapshot's date, else null.
+ * source's own `retrievedAt` or export date, else the snapshot's, else null.
  */
 export function sourceUpdatedAt(snapshot, sourceId) {
   for (const value of [
     snapshot?.sources?.[sourceId]?.retrievedAt,
+    snapshot?.sources?.[sourceId]?.exportDate,
     snapshot?.retrievedAt,
     snapshot?.snapshotDate,
   ]) {
     const time = typeof value === 'string' ? Date.parse(value) : NaN;
     if (Number.isFinite(time)) return time;
   }
+  return null;
+}
+
+/** The snapshot with everything but its GDACS events taken from a newer one. */
+export function withNewSnapshot(snapshot, next) {
+  const { GDACS } = snapshot.sources;
+  return {
+    ...next,
+    sources: { ...next.sources, ...(GDACS ? { GDACS } : {}) },
+    records: [
+      ...next.records.filter(({ source }) => source !== 'GDACS'),
+      ...snapshot.records.filter(({ source }) => source === 'GDACS'),
+    ],
+  };
+}
+
+/** New WAHIS files usually arrive within a week, so a longer gap is worth saying. */
+export const WAHIS_LATE_DAYS = 14;
+
+/** What a reader should know about the WAHIS data's currency, or null. */
+export function wahisNotice(status, exportDate, now = Date.now()) {
+  const shown = `Showing WAHIS data from ${exportDate || 'an unknown date'}.`;
+  if (status?.state === 'held')
+    return `The newest WAHIS file${status.heldFile ? ` (${status.heldFile})` : ''} did not pass HealthScope's checks${status.reason ? `: ${status.reason}` : ''}. ${shown}`;
+  if (status?.state === 'unavailable')
+    return `HealthScope could not check for new WAHIS files. ${shown}`;
+  const age = now - Date.parse(`${exportDate}T00:00:00Z`);
+  if (age > WAHIS_LATE_DAYS * 24 * 60 * 60 * 1000)
+    return `No new WAHIS file has arrived in over ${WAHIS_LATE_DAYS} days. ${shown}`;
   return null;
 }
 
