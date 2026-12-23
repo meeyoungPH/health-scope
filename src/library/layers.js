@@ -48,6 +48,9 @@ const VIEW_DEBOUNCE_MS = 450;
 const VIEW_HALF_PER_METRE = 0.5;
 const VIEW_MIN_HALF_DEG = 0.003;
 const VIEW_MAX_HALF_DEG = 0.05;
+// A sparse layer (`view.window: "visible"`) queries all that is on screen.
+// The limit only matters when a tilted view reaches toward the horizon.
+const VISIBLE_HALF_PER_METRE = 1.2;
 
 /**
  * The row's chips. Unlike other layers' row controls they stay visible while
@@ -750,7 +753,8 @@ export function createLibraryViewLayer(
   },
 ) {
   const id = libraryLayerId(entry.id);
-  const { maxAltitudeM, sample } = entry.source.view;
+  const { maxAltitudeM, sample, window: viewWindow } = entry.source.view;
+  const wholeView = viewWindow === 'visible';
   // Zoom lands on the sample area, low enough for the layer to load.
   const extent = {
     ...(sample
@@ -891,6 +895,7 @@ export function createLibraryViewLayer(
    * The box to query: a window around the point the camera looks at, sized
    * by camera height (an oblique view's visible area reaches the horizon,
    * far beyond what one page can fill), clipped to what is in view.
+   * `clipped` says a whole-view layer still leaves some of the screen out.
    */
   function viewBox(camera, pose) {
     const canvas = canvasOf(viewer);
@@ -904,25 +909,35 @@ export function createLibraryViewLayer(
     if (!target) return null;
     const { lon, lat } = toLonLatH(target);
     const halfLat = Math.min(
-      VIEW_MAX_HALF_DEG,
+      wholeView ? Infinity : VIEW_MAX_HALF_DEG,
       Math.max(
         VIEW_MIN_HALF_DEG,
-        (pose.height * VIEW_HALF_PER_METRE) / 111_320,
+        (pose.height *
+          (wholeView ? VISIBLE_HALF_PER_METRE : VIEW_HALF_PER_METRE)) /
+          111_320,
       ),
     );
     const halfLon = halfLat / Math.max(0.2, Math.cos((lat * Math.PI) / 180));
     let box = [lon - halfLon, lat - halfLat, lon + halfLon, lat + halfLat];
+    let clipped = false;
     const visible = camera.viewRectangle?.();
-    if (visible && visible.west < visible.east)
+    if (visible && visible.west < visible.east) {
+      clipped =
+        wholeView &&
+        (visible.west < box[0] ||
+          visible.south < box[1] ||
+          visible.east > box[2] ||
+          visible.north > box[3]);
       box = [
         Math.max(box[0], visible.west),
         Math.max(box[1], visible.south),
         Math.min(box[2], visible.east),
         Math.min(box[3], visible.north),
       ];
+    }
     // A view across the antimeridian or off the globe is skipped.
     return box[0] < box[2] && box[1] < box[3] && box[0] >= -180 && box[2] <= 180
-      ? box
+      ? { box, clipped }
       : null;
   }
 
@@ -941,8 +956,9 @@ export function createLibraryViewLayer(
       return;
     }
     tooHigh = false;
-    const box = viewBox(camera, pose);
-    if (!box) return;
+    const target = viewBox(camera, pose);
+    if (!target) return;
+    const { box, clipped } = target;
     const key = box.map((value) => value.toFixed(4)).join(',');
     // Back on the view already drawn: a request for the view in between is
     // obsolete and must not replace it.
@@ -974,7 +990,7 @@ export function createLibraryViewLayer(
       for (const set of Object.values(sets)) set.show = true;
       disposeSets(previous);
       count = result.features.length;
-      truncated = result.truncated;
+      truncated = result.truncated || clipped;
       if (colorBy) legendCounts = countColorKeys(result.features);
       lastUpdate = Date.now();
       loadedKey = key;

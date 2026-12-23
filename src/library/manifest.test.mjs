@@ -240,3 +240,22 @@ test('aerial tiles may be bounded, kept on top and hide a no-data fill', () => {
   assert.ok(pointErrors.includes('display.aerial is a boolean for tiles'));
   assert.ok(pointErrors.includes('display.noDataColor applies to tiles only'));
 });
+
+test('only a whole-view layer may load above 50 km', () => {
+  const at = (view) =>
+    validateLibraryManifest(
+      dataset({
+        source: {
+          format: 'arcgis',
+          url: 'https://data.example.org/FeatureServer/0',
+          fetch: 'browser-direct',
+          view,
+        },
+      }),
+    ).ok;
+  assert.equal(at({ maxAltitudeM: 50_000 }), true);
+  assert.equal(at({ maxAltitudeM: 150_000 }), false);
+  assert.equal(at({ maxAltitudeM: 150_000, window: 'visible' }), true);
+  assert.equal(at({ maxAltitudeM: 200_000, window: 'visible' }), false);
+  assert.equal(at({ maxAltitudeM: 50_000, window: 'wide' }), false);
+});

@@ -2,9 +2,9 @@
   "id": "usgs-fire-ems-stations",
   "kind": "dataset",
   "family": "infrastructure",
-  "title": "US fire and EMS stations (USGS)",
+  "title": "US fire stations (USGS)",
   "provider": "USGS",
-  "description": "About 52,000 fire and EMS stations from The National Map. Loads the stations in view below 50 km. Many records are several years old, so confirm a station before relying on it.",
+  "description": "About 52,000 fire stations in view below 150 km. Newer stations may be missing, so a gap on the map is not proof of a gap in coverage. Ambulance services, which USGS lists separately, are not included.",
   "icon": "⛑",
   "maintainer": "github:parkmee",
   "coverage": {
@@ -19,13 +19,14 @@
     },
     "fetch": "browser-direct",
     "view": {
-      "maxAltitudeM": 50000,
+      "maxAltitudeM": 150000,
+      "window": "visible",
       "sample": [-84.5, 33.65, -84.3, 33.85]
     },
     "cacheSeconds": 86400,
     "maxBytes": 8388608,
-    "maxFeatures": 2000,
-    "maxPages": 1
+    "maxFeatures": 4000,
+    "maxPages": 2
   },
   "display": {
     "color": "#ff6b4a",
