@@ -1010,7 +1010,7 @@ onUnmounted(() => {
             :key="choice.id"
             type="button"
             :data-scope="choice.id || 'all'"
-            :aria-pressed="scopeId === choice.id"
+            :pressed="scopeId === choice.id"
             @click="scopeId = choice.id"
             >{{ choice.label }} ({{ choice.count }})</UiButton
           >
