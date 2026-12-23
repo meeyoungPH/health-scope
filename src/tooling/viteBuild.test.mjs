@@ -142,6 +142,7 @@ test('build helper does not discover environment values or construct local provi
 
 const HEALTHSCOPE_PLUGINS = [
   'healthscope-local-pilot',
+  'healthscope-wahis-refresh',
   'healthscope-gdacs',
   'healthscope-fra-rail',
   'healthscope-travel-notices',
@@ -153,7 +154,7 @@ test('root config retains existing named exports and standalone provider order',
     assert.equal(compatibility[name], value, name);
   const config = standaloneConfig({ mode: 'test' }, { nominatimStorageDir });
   const standaloneProviders = config.plugins
-    .slice(4, -12)
+    .slice(4, -13)
     .map((plugin) => plugin.name);
   assert.equal(
     standaloneProviders.filter((name) => name === 'gemini-live-proxy').length,
@@ -169,16 +170,16 @@ test('root config retains existing named exports and standalone provider order',
       .localProviderPlugins({ nominatimStorageDir })
       .map((plugin) => plugin.name),
   );
-  assert.equal(config.plugins.at(-13).name, 'gev-key-setup');
+  assert.equal(config.plugins.at(-14).name, 'gev-key-setup');
   // Token fallback follows real providers and local MCP before the API 404.
-  assert.equal(config.plugins.at(-12).name, 'local-mcp');
-  assert.equal(config.plugins.at(-11).name, 'google-token-unavailable');
+  assert.equal(config.plugins.at(-13).name, 'local-mcp');
+  assert.equal(config.plugins.at(-12).name, 'google-token-unavailable');
   // Dev-only, under its own path.
-  assert.equal(config.plugins.at(-10).name, 'conformance-references');
+  assert.equal(config.plugins.at(-11).name, 'conformance-references');
   // HealthScope's local routes, off unless HEALTHSCOPE_LOCAL_PILOT=1, answer
   // before the API 404.
   assert.deepEqual(
-    config.plugins.slice(-9, -4).map((plugin) => plugin.name),
+    config.plugins.slice(-10, -4).map((plugin) => plugin.name),
     HEALTHSCOPE_PLUGINS,
   );
   assert.equal(config.plugins.at(-4).name, 'api-not-found');

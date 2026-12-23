@@ -85,11 +85,13 @@ function mount(
   records = [wahis, stable, historical, gdacs],
   wahisSource = {},
   liveGdacs = () => new Response('{}', { status: 503 }),
+  wahisStatus = () => new Response('{}', { status: 404 }),
 ) {
   const requests = [];
   t.mock.method(globalThis, 'fetch', async (url, options) => {
     requests.push({ url, options });
     if (url === '/api/healthscope/gdacs') return liveGdacs();
+    if (url === '/api/healthscope/wahis-status') return wahisStatus();
     return new Response(
       JSON.stringify({
         scope: 'local-healthscope-pilot',
@@ -115,6 +117,34 @@ function mount(
   t.after(unmount);
   return { requests, unmount };
 }
+
+test('a new WAHIS import reloads the snapshot, and a held file is explained', async (t) => {
+  const { requests } = mount(
+    t,
+    { render() {} },
+    [wahis, gdacs],
+    { exportDate: '2099-12-15' },
+    undefined,
+    () =>
+      new Response(
+        JSON.stringify({
+          state: 'held',
+          exportDate: '2099-12-17',
+          heldFile: 'infur_20991218.xlsx',
+          reason: 'Too few rows',
+        }),
+      ),
+  );
+  await settle();
+  assert.equal(
+    requests.filter(({ url }) => url === '/api/healthscope/local-pilot').length,
+    2,
+  );
+  assert.match(
+    $('.hs-results').textContent,
+    /infur_20991218\.xlsx\) did not pass HealthScope's checks: Too few rows/,
+  );
+});
 
 test('search result blur leaves the dashboard in place through a pointer click', async (t) => {
   const omnibar = document.body.appendChild(document.createElement('section'));
@@ -200,7 +230,11 @@ test('dashboard sends all filtered rows to the globe and requests only the read-
   await settle();
   assert.deepEqual(
     requests.map(({ url }) => url),
-    ['/api/healthscope/local-pilot', '/api/healthscope/gdacs'],
+    [
+      '/api/healthscope/local-pilot',
+      '/api/healthscope/gdacs',
+      '/api/healthscope/wahis-status',
+    ],
   );
   assert.equal(requests[0].options.headers['X-HealthScope-Local-Pilot'], '1');
   assert.deepEqual(render.at(-1), [wahis.key, stable.key, gdacs.key]);
@@ -232,7 +266,11 @@ test('live GDACS events replace the snapshot ones and refresh without disturbing
   t.mock.timers.enable({ apis: ['setInterval'] });
   const live = (retrievedAt, records, extra) =>
     new Response(
-      JSON.stringify({ source: { live: true, retrievedAt }, records, ...extra }),
+      JSON.stringify({
+        source: { live: true, retrievedAt },
+        records,
+        ...extra,
+      }),
     );
   const flood = {
     ...gdacs,
@@ -1261,7 +1299,10 @@ test('a place search limits events to that place and offers its country and the 
   await settle();
   await settle();
   assert.deepEqual(keys(), []);
-  assert.match($('.healthscope').textContent, /No events listed for: Within 50 km of Seattle/);
+  assert.match(
+    $('.healthscope').textContent,
+    /No events listed for: Within 50 km of Seattle/,
+  );
   $('.hs-wider-scope').click();
   await settle();
   assert.equal(keys().length, 2);

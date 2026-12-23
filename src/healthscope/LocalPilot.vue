@@ -70,7 +70,11 @@ import {
   wahisOutbreakActivity,
   wahisPointFacts,
   wahisVisibleOutbreaks,
+  WAHIS_POLL_MS,
+  WAHIS_STATUS_ENDPOINT,
+  wahisNotice,
   withLiveGdacs,
+  withNewSnapshot,
   WAHIS_UNKNOWN_STATUS,
 } from './model.js';
 
@@ -80,7 +84,9 @@ const snapshot = shallowRef(null);
 const loadStatus = ref('loading');
 const loadError = ref('');
 const gdacsError = ref(null);
+const wahisStatus = ref(null);
 let gdacsTimer;
+let wahisTimer;
 const open = ref(true);
 const mapLayersOpen = ref(false);
 const desktopMedia = window.matchMedia('(min-width: 721px)');
@@ -254,6 +260,11 @@ const sourceTotals = computed(() => {
     ]),
   );
 });
+const wahisWarning = computed(() =>
+  snapshot.value
+    ? wahisNotice(wahisStatus.value, snapshot.value.sources.WAHIS?.exportDate)
+    : null,
+);
 const pilotLayerSources = computed(() =>
   SOURCE_LAYERS.map((layer) => ({
     ...layer,
@@ -264,7 +275,7 @@ const pilotLayerSources = computed(() =>
         ? loadError.value
         : layer.id === 'GDACS'
           ? gdacsError.value
-          : null,
+          : wahisWarning.value,
     count: snapshot.value ? sourceTotals.value[layer.id] : null,
     lastUpdate: sourceUpdatedAt(snapshot.value, layer.id),
     toggle() {
@@ -662,16 +673,7 @@ async function load() {
   loadStatus.value = 'loading';
   loadError.value = '';
   try {
-    const response = await fetch(PILOT_ENDPOINT, {
-      cache: 'no-store',
-      headers: PILOT_HEADERS,
-      signal: abort.signal,
-    });
-    if (!response.ok)
-      throw new Error(
-        'Check that the local pilot is enabled and its verified data is available.',
-      );
-    snapshot.value = normalizePilot(await response.json());
+    snapshot.value = await fetchSnapshot();
     loadStatus.value = 'ready';
   } catch (error) {
     if (abort.signal.aborted) return;
@@ -681,7 +683,44 @@ async function load() {
   }
   clearInterval(gdacsTimer);
   gdacsTimer = setInterval(loadGdacs, GDACS_POLL_MS);
-  await loadGdacs();
+  clearInterval(wahisTimer);
+  wahisTimer = setInterval(checkWahis, WAHIS_POLL_MS);
+  await Promise.all([loadGdacs(), checkWahis()]);
+}
+
+async function fetchSnapshot() {
+  const response = await fetch(PILOT_ENDPOINT, {
+    cache: 'no-store',
+    headers: PILOT_HEADERS,
+    signal: abort.signal,
+  });
+  if (!response.ok)
+    throw new Error(
+      'Check that the local pilot is enabled and its verified data is available.',
+    );
+  return normalizePilot(await response.json());
+}
+
+// The server imports new WAHIS files by itself; this picks up the result.
+async function checkWahis() {
+  try {
+    const response = await fetch(WAHIS_STATUS_ENDPOINT, {
+      cache: 'no-store',
+      headers: PILOT_HEADERS,
+      signal: abort.signal,
+    });
+    // A server without the import script has no status to give.
+    if (!response.ok) return;
+    const status = await response.json();
+    const shown = snapshot.value.sources.WAHIS?.exportDate ?? '';
+    if (status.exportDate > shown) {
+      const next = await fetchSnapshot();
+      snapshot.value = withNewSnapshot(snapshot.value, next);
+    }
+    wahisStatus.value = status;
+  } catch {
+    // The next check tries again. The export date on screen stays correct.
+  }
 }
 
 // The snapshot's GDACS events stand in until live ones arrive.
@@ -907,6 +946,7 @@ onUnmounted(() => {
   desktopMedia.removeEventListener('change', updateDesktop);
   abort.abort();
   clearInterval(gdacsTimer);
+  clearInterval(wahisTimer);
   mapLayerPanelOutlet.grouping = null;
   mapLayerPanelOutlet.eventSources = null;
   mapLayerPanelOutlet.layerKeys = [];
@@ -936,9 +976,10 @@ onUnmounted(() => {
           >
           <p class="hs-muted"
             >Local read-only pilot<span v-if="snapshot">
-              ·
-              {{ snapshot.sources.GDACS?.live ? 'WAHIS snapshot' : 'Snapshot' }}
-              {{ snapshot.snapshotDate }}</span
+              · WAHIS data
+              {{
+                snapshot.sources.WAHIS?.exportDate || snapshot.snapshotDate
+              }}</span
             ></p
           >
         </div>
@@ -1261,6 +1302,12 @@ onUnmounted(() => {
                   role="status"
                   >{{ gdacsError }}</p
                 >
+                <p
+                  v-if="layers.includes('WAHIS') && wahisWarning"
+                  class="hs-muted"
+                  role="status"
+                  >{{ wahisWarning }}</p
+                >
                 <p v-if="loadError" class="hs-muted" role="status"
                   >The current snapshot could not load. Showing the last loaded
                   results.</p
@@ -1437,6 +1484,11 @@ onUnmounted(() => {
                     >Coverage is partial. HealthScope filters the export to the
                     approved zoonoses and infestations, matches outbreak and
                     report IDs, and uses source-reported coordinates.</p
+                  >
+                  <p v-if="wahisStatus?.unknownDiseases?.length"
+                    >Not shown, because HealthScope does not recognize the
+                    disease name:
+                    {{ wahisStatus.unknownDiseases.join(', ') }}.</p
                   >
                   <p v-if="wahisCoverage.latestAssociatedReportDate"
                     >Latest associated report in scope

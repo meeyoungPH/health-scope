@@ -17,6 +17,8 @@ import {
   UNKNOWN_LOCATION,
   utcTime,
   sourceUpdatedAt,
+  wahisNotice,
+  withNewSnapshot,
   wahisRecentlyUpdated,
 } from './model.js';
 
@@ -516,4 +518,54 @@ test('a pilot source reports its own retrieval time, else the snapshot date', ()
   assert.equal(sourceUpdatedAt(snapshot, 'GDACS'), Date.parse('2026-12-04'));
   assert.equal(sourceUpdatedAt({ sources: {} }, 'GDACS'), null);
   assert.equal(sourceUpdatedAt(null, 'GDACS'), null);
+});
+
+test('a newer WAHIS snapshot keeps the live GDACS events', () => {
+  const live = { source: 'GDACS', key: 'GDACS:FL:2' };
+  const merged = withNewSnapshot(
+    {
+      sources: { WAHIS: { exportDate: '2026-12-15' }, GDACS: { live: true } },
+      records: [{ source: 'WAHIS', key: 'WAHIS:1' }, live],
+    },
+    {
+      sources: { WAHIS: { exportDate: '2026-12-17' }, GDACS: {} },
+      records: [
+        { source: 'WAHIS', key: 'WAHIS:2' },
+        { source: 'GDACS', key: 'GDACS:FL:1' },
+      ],
+    },
+  );
+  assert.deepEqual(
+    merged.records.map(({ key }) => key),
+    ['WAHIS:2', 'GDACS:FL:2'],
+  );
+  assert.equal(merged.sources.WAHIS.exportDate, '2026-12-17');
+  assert.equal(merged.sources.GDACS.live, true);
+});
+
+test('WAHIS says when its newest file was held, unreadable or late', () => {
+  const now = Date.parse('2026-12-23T12:00:00Z');
+  assert.equal(wahisNotice({ state: 'current' }, '2026-12-17', now), null);
+  assert.equal(wahisNotice(null, '2026-12-17', now), null);
+  assert.equal(wahisNotice(null, undefined, now), null);
+  assert.match(
+    wahisNotice(
+      {
+        state: 'held',
+        heldFile: 'infur_20261222.xlsx',
+        reason: 'Too few rows',
+      },
+      '2026-12-17',
+      now,
+    ),
+    /infur_20261222\.xlsx\) did not pass .*: Too few rows\. Showing WAHIS data from 2026-12-17/,
+  );
+  assert.match(
+    wahisNotice({ state: 'unavailable' }, '2026-12-17', now),
+    /could not check/,
+  );
+  assert.match(
+    wahisNotice({ state: 'current' }, '2026-12-01', now),
+    /over 14 days/,
+  );
 });

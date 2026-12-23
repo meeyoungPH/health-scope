@@ -6,8 +6,13 @@ const PROJECTION = new URL(
   '../../.gev-cache/healthscope/wahis-2026-pilot.json',
   import.meta.url,
 );
+// Written by the automatic WAHIS import after a new file passes its checks.
+const AUTOMATIC_APPROVAL = new URL(
+  '../../.gev-cache/healthscope/wahis-approval.json',
+  import.meta.url,
+);
 const ENDPOINT = '/api/healthscope/local-pilot';
-const LOOPBACK_BINDINGS = new Set(['localhost', '127.0.0.1', '::1']);
+export const LOOPBACK_BINDINGS = new Set(['localhost', '127.0.0.1', '::1']);
 const LOOPBACK_ADDRESS = /^(?:127\.0\.0\.1|::1|::ffff:127\.0\.0\.1)$/i;
 const LOOPBACK_HOST = /^(?:localhost|127\.0\.0\.1|\[::1\])(?::[0-9]+)?$/i;
 
@@ -33,15 +38,38 @@ function jsonResponse(res, status, body) {
   res.end(body);
 }
 
-async function readApprovedProjection() {
-  const bytes = await readFile(PROJECTION);
-  const digest = createHash('sha256').update(bytes).digest('hex');
-  if (digest !== approval.projection_sha256)
-    throw new Error('Local pilot data differs from the approved projection');
-  return bytes;
+/**
+ * Reads the projection when its hash matches the reviewed approval or the
+ * automatic import's. An import replaces its files one at a time, so a reader
+ * that lands between two of them gets the last verified bytes.
+ */
+export function createProjectionReader({
+  projection = PROJECTION,
+  automaticApproval = AUTOMATIC_APPROVAL,
+  reviewedDigest = approval.projection_sha256,
+} = {}) {
+  let verified = null;
+  return async () => {
+    try {
+      const bytes = await readFile(projection);
+      const digest = createHash('sha256').update(bytes).digest('hex');
+      if (digest !== reviewedDigest) {
+        const automatic = JSON.parse(await readFile(automaticApproval, 'utf8'));
+        if (digest !== automatic.projection_sha256)
+          throw new Error('Local pilot data differs from its approval');
+      }
+      verified = bytes;
+    } catch (error) {
+      if (!verified) throw error;
+    }
+    return verified;
+  };
 }
 
-export function healthScopeLocalPilotPlugin({ enabled = false } = {}) {
+export function healthScopeLocalPilotPlugin({
+  enabled = false,
+  readProjection = createProjectionReader(),
+} = {}) {
   return {
     name: 'healthscope-local-pilot',
     apply: 'serve',
@@ -68,7 +96,7 @@ export function healthScopeLocalPilotPlugin({ enabled = false } = {}) {
         )
           return next();
         try {
-          jsonResponse(res, 200, await readApprovedProjection());
+          jsonResponse(res, 200, await readProjection());
         } catch {
           jsonResponse(
             res,
