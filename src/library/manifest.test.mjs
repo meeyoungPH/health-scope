@@ -259,3 +259,25 @@ test('only a whole-view layer may load above 50 km', () => {
   assert.equal(at({ maxAltitudeM: 200_000, window: 'visible' }), false);
   assert.equal(at({ maxAltitudeM: 50_000, window: 'wide' }), false);
 });
+
+test('a join needs JSON records, a known outline set and a key', () => {
+  const at = (source) =>
+    validateLibraryManifest(
+      dataset({
+        source: {
+          format: 'json',
+          url: 'https://data.example.org/rows.json',
+          fetch: 'browser-direct',
+          query: { $limit: '10' },
+          ...source,
+        },
+      }),
+    ).ok;
+  const join = { shapes: 'us-counties', key: 'fips' };
+  assert.equal(at({ join }), true);
+  assert.equal(at({ join, format: 'geojson' }), false);
+  assert.equal(at({ join, columns: { lat: 'y', lon: 'x' } }), false);
+  assert.equal(at({ join: { ...join, shapes: 'moons' } }), false);
+  assert.equal(at({ join: { shapes: 'us-states' } }), false);
+  assert.equal(at({ query: { $$limit: '10' } }), false);
+});

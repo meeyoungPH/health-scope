@@ -1,0 +1,94 @@
+{
+  "id": "cdc-respiratory-ed-visits",
+  "kind": "dataset",
+  "family": "health",
+  "title": "Emergency visits for flu, COVID-19 and RSV by county (CDC)",
+  "provider": "CDC NSSP",
+  "description": "Weekly CDC activity levels. Colour is the highest of the three. A county shows its whole health service area. Some states share no county data; Connecticut is one area.",
+  "icon": "✚",
+  "maintainer": "github:parkmee",
+  "coverage": {
+    "countries": [
+      "US"
+    ],
+    "bbox": [
+      -180,
+      13,
+      -64,
+      72
+    ]
+  },
+  "source": {
+    "format": "json",
+    "url": "https://data.cdc.gov/resource/rdmq-nq56.json",
+    "query": {
+      "$select": "week_end,ed_flu_level,percent_visits_influenza as flu_pct,ed_covid_level,percent_visits_covid as covid_pct,ed_rsv_level,percent_visits_rsv as rsv_pct,hsa_counties,case('Very High' in(ed_flu_level,ed_covid_level,ed_rsv_level),'Very High','High' in(ed_flu_level,ed_covid_level,ed_rsv_level),'High','Moderate' in(ed_flu_level,ed_covid_level,ed_rsv_level),'Moderate','Low' in(ed_flu_level,ed_covid_level,ed_rsv_level),'Low','Very Low' in(ed_flu_level,ed_covid_level,ed_rsv_level),'Very Low',true,'No data') as level,fips",
+      "$where": "county!='All' or fips='9000'",
+      "$order": "week_end DESC,fips",
+      "$limit": "3400"
+    },
+    "join": {
+      "shapes": "us-counties",
+      "key": "fips"
+    },
+    "fetch": "browser-direct",
+    "cacheSeconds": 21600,
+    "maxBytes": 4194304,
+    "maxFeatures": 3300
+  },
+  "display": {
+    "color": "#8a94a6",
+    "label": "area",
+    "fields": [
+      "level",
+      "ed_flu_level"
+    ],
+    "fieldLabels": {
+      "level": "Highest of the three",
+      "ed_flu_level": "Flu activity",
+      "ed_covid_level": "COVID-19 activity",
+      "ed_rsv_level": "RSV activity",
+      "flu_pct": "Flu, % of emergency visits",
+      "covid_pct": "COVID-19, % of emergency visits",
+      "rsv_pct": "RSV, % of emergency visits",
+      "hsa_counties": "Counties in this figure",
+      "week_end": "Week ending",
+      "fips": "County code"
+    },
+    "colorBy": {
+      "field": "level",
+      "colors": {
+        "Very High": "#7a0177",
+        "High": "#c51b8a",
+        "Moderate": "#f768a1",
+        "Low": "#fbb4b9",
+        "Very Low": "#feebe2",
+        "No data": "#5b6472"
+      },
+      "labels": {
+        "Very High": "Very High",
+        "High": "High",
+        "Moderate": "Moderate",
+        "Low": "Low",
+        "Very Low": "Very Low",
+        "No data": "No data"
+      }
+    }
+  },
+  "freshness": {
+    "field": "week_end",
+    "cadence": "weekly",
+    "latestPer": "fips",
+    "staleAfterHours": 384
+  },
+  "licence": {
+    "name": "CDC data: U.S. government public domain",
+    "url": "https://www.usa.gov/government-works"
+  },
+  "attribution": {
+    "text": "CDC National Syndromic Surveillance Program",
+    "url": "https://data.cdc.gov/d/rdmq-nq56"
+  },
+  "status": "community",
+  "reviewed": "2026-12-23"
+}

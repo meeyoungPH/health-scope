@@ -15,6 +15,16 @@ const LAYERS = {
     words:
       'emergency, hazard, drought, flood, earthquake, cyclone, hurricane, volcano, wildfire',
   },
+  'lib-cdc-respiratory-ed-visits': {
+    name: 'Flu, COVID-19 and RSV emergency visits by US county (CDC)',
+    words:
+      'flu, influenza, covid, covid-19, rsv, respiratory, respiratory illness, er visits, emergency visits, syndromic, NSSP',
+  },
+  'lib-cdc-hospital-beds-state': {
+    name: 'Hospital beds in use by US state (CDC)',
+    words:
+      'hospital capacity, hospital beds, bed occupancy, occupancy, ICU, intensive care, surge, NHSN',
+  },
   'lib-hrsa-cms-hospitals': {
     name: 'US hospitals (Medicare-certified)',
     words:
@@ -87,11 +97,11 @@ const LAYERS = {
   },
   'air-quality': {
     name: 'Air quality (Canada)',
-    words: 'air quality, smoke, pollution, AQHI',
+    words: 'air quality, pollution, AQHI',
   },
   'lib-epa-airnow-aqi': {
     name: 'US air quality now (EPA AirNow)',
-    words: 'air quality, smoke, pollution, AQI, ozone, particulate, PM2.5',
+    words: 'air quality, pollution, AQI, ozone, particulate, PM2.5',
   },
   'lib-nws-river-flood-gauges': {
     name: 'US rivers near or above flood stage (NWS)',
@@ -100,6 +110,15 @@ const LAYERS = {
   'lib-epa-radnet-monitors': {
     name: 'US radiation monitor locations (EPA RadNet)',
     words: 'radiation, nuclear, radiological',
+  },
+  'lib-nws-severe-alerts': {
+    name: 'US severe weather warnings and watches (NWS)',
+    words:
+      'weather alerts, weather warnings, tornado, winter storm, blizzard, snow storm, flash flood, extreme heat warning, extreme cold',
+  },
+  'lib-noaa-wildfire-smoke': {
+    name: 'Wildfire smoke seen by satellite (NOAA)',
+    words: 'smoke, wildfire smoke, haze, plume, HMS',
   },
   'weather-radar': {
     name: 'Rain radar',
@@ -126,6 +145,11 @@ const LAYERS = {
   cctv: {
     name: 'Public cameras (CCTV)',
     words: 'webcams, traffic cameras, video',
+  },
+  'lib-epa-water-systems': {
+    name: 'US drinking water systems (EPA)',
+    words:
+      'drinking water, water system, water supply, water utility, tap water, public water, boil water',
   },
   'lib-epa-wastewater-plants': {
     name: 'US wastewater treatment plants (EPA)',

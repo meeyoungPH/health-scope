@@ -1,0 +1,76 @@
+{
+  "id": "noaa-wildfire-smoke",
+  "kind": "dataset",
+  "family": "environment",
+  "title": "Wildfire smoke seen by satellite (NOAA)",
+  "provider": "NOAA",
+  "description": "Smoke plumes NOAA analysts draw from satellite images, by day. Shows smoke overhead, which may not be at ground level: check air quality too.",
+  "icon": "≋",
+  "maintainer": "github:parkmee",
+  "coverage": {
+    "countries": [
+      "US",
+      "CA",
+      "MX"
+    ],
+    "bbox": [
+      -180,
+      5,
+      -50,
+      75
+    ]
+  },
+  "source": {
+    "format": "arcgis",
+    "url": "https://services2.arcgis.com/C8EMgrsFcRFL6LrL/arcgis/rest/services/NOAA_Satellite_Smoke_Detection_(v1)/FeatureServer/0",
+    "query": {
+      "outFields": "Density,Satellite,End_",
+      "maxAllowableOffset": "0.01",
+      "geometryPrecision": "3"
+    },
+    "fetch": "browser-direct",
+    "cacheSeconds": 3600,
+    "maxFeatures": 3000,
+    "maxPages": 3
+  },
+  "display": {
+    "color": "#a0aec0",
+    "label": "Density",
+    "fields": [
+      "Satellite"
+    ],
+    "fieldLabels": {
+      "Density": "Smoke density",
+      "Satellite": "Satellite",
+      "End_": "Last image"
+    },
+    "colorBy": {
+      "field": "Density",
+      "colors": {
+        "Light": "#d9c9a3",
+        "Medium": "#b08d57",
+        "Heavy": "#6b4423"
+      },
+      "labels": {
+        "Light": "Light smoke",
+        "Medium": "Medium smoke",
+        "Heavy": "Heavy smoke"
+      }
+    }
+  },
+  "freshness": {
+    "field": "End_",
+    "cadence": "daily",
+    "staleAfterHours": 48
+  },
+  "licence": {
+    "name": "NOAA data: U.S. public domain",
+    "url": "https://www.noaa.gov/disclaimer"
+  },
+  "attribution": {
+    "text": "NOAA Hazard Mapping System",
+    "url": "https://www.ospo.noaa.gov/products/land/hms.html"
+  },
+  "status": "community",
+  "reviewed": "2026-12-23"
+}

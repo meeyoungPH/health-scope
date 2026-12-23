@@ -550,4 +550,14 @@ test('a Data Library card leads with when its record was last updated', () => {
   });
   assert.equal(day.observedAgeMs, null);
   assert.equal(day.facts[0].value, '2026-11-26');
+  // Two different facts may share a value; an alert's end reads as a time.
+  const twins = card({ flu: 'Low', covid: 'Low', End_: at });
+  assert.deepEqual(
+    twins.facts.map(({ field, value }) => [field, value]),
+    [
+      ['flu', 'Low'],
+      ['covid', 'Low'],
+      ['End_', '2026-12-20 10:00 UTC'],
+    ],
+  );
 });

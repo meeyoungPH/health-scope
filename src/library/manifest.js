@@ -30,6 +30,9 @@ export const DATASET_FORMATS = Object.freeze([
   'geoparquet',
 ]);
 
+/** Bundled outline sets `source.join` can give a source without geometry. */
+export const JOIN_SHAPES = Object.freeze(['us-counties', 'us-states']);
+
 /** Raster formats a `tiles` entry may declare. */
 export const TILE_FORMATS = Object.freeze(['xyz', 'bbox']);
 /**
@@ -205,6 +208,7 @@ const SOURCE_KEYS = new Set([
   'fetch',
   'query',
   'columns',
+  'join',
   'records',
   'partitions',
   'view',
@@ -386,9 +390,10 @@ function checkSource(entry, errors) {
       isObject(source.query) &&
       Object.entries(source.query).every(
         ([name, value]) =>
-          FIELD_PATTERN.test(name) &&
+          // Socrata's own parameters start with a dollar sign ($select).
+          FIELD_PATTERN.test(name.replace(/^\$/, '')) &&
           typeof value === 'string' &&
-          value.length <= 512,
+          value.length <= 1024,
       );
     if (!valid) errors.push('source.query must map field names to strings');
   }
@@ -461,6 +466,20 @@ function checkSource(entry, errors) {
     if (!valid)
       errors.push(
         'source.columns needs lat and lon column names (csv or json only)',
+      );
+  }
+  if (source.join !== undefined) {
+    const { join } = source;
+    const valid =
+      source.format === 'json' &&
+      source.columns === undefined &&
+      isObject(join) &&
+      Object.keys(join).every((key) => ['shapes', 'key'].includes(key)) &&
+      JOIN_SHAPES.includes(join.shapes) &&
+      FIELD_PATTERN.test(join.key ?? '');
+    if (!valid)
+      errors.push(
+        `source.join needs shapes (${JOIN_SHAPES.join(', ')}) and a key field (json only, without columns)`,
       );
   }
   if (source.bounded !== undefined) {

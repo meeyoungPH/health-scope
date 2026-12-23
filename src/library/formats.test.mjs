@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   arcgisPageUrl,
   boundLibraryFeatures,
+  libraryFeatureTime,
   loadLibraryDataset,
   parseCsvRows,
   parseLibraryBody,
@@ -367,4 +368,65 @@ test('every field a HealthScope layer shows has a plain name', () => {
         `${id}: ${field}`,
       );
   }
+});
+
+test('a joined source draws each area once, from its newest week', async () => {
+  const square = {
+    type: 'MultiPolygon',
+    coordinates: [
+      [
+        [
+          [0, 0],
+          [1, 0],
+          [1, 1],
+          [0, 0],
+        ],
+      ],
+    ],
+  };
+  const entry = {
+    source: {
+      format: 'json',
+      url: 'https://data.example.gov/visits.json',
+      join: { shapes: 'us-counties', key: 'fips' },
+      maxBytes: 10_000,
+      maxFeatures: 10,
+    },
+    display: { label: 'area', fields: ['level'] },
+    freshness: { field: 'week_end', cadence: 'weekly', latestPer: 'fips' },
+  };
+  const load = (rows) =>
+    loadLibraryDataset(entry, async () => JSON.stringify(rows), {
+      loadShapes: async () =>
+        new Map([['01001', { area: 'Autauga County, AL', geometry: square }]]),
+    });
+  const { features } = await load([
+    { fips: '1001', week_end: '2026-12-05T00:00:00.000', level: 'High' },
+    { fips: '1001', week_end: '2026-12-12T00:00:00.000', level: 'Low' },
+    { fips: '99999', week_end: '2026-12-12T00:00:00.000', level: 'Low' },
+  ]);
+  assert.equal(features.length, 1);
+  assert.equal(features[0].properties.name, 'Autauga County, AL');
+  assert.deepEqual(features[0].properties.__gevDetails, [
+    'level: Low',
+    'Updated 12 Dec 2026',
+  ]);
+  // A source whose codes all stopped matching is an error, not an empty map.
+  await assert.rejects(load([{ fips: 'x' }]), /no record matches/);
+  assert.deepEqual((await load([])).features, []);
+});
+
+test('NOAA day-of-year stamps are read as UTC', () => {
+  assert.equal(
+    libraryFeatureTime({ end: '2026356 1600' }, 'end'),
+    Date.UTC(2026, 11, 22, 16),
+  );
+});
+
+test('a feature named by its class goes by the legend words', () => {
+  const { display } = libraryEntry('noaa-wildfire-smoke');
+  assert.equal(
+    presentLibraryProperties({ Density: 'Heavy' }, display).name,
+    'Heavy smoke',
+  );
 });

@@ -19,6 +19,8 @@ import bkgTopplusOpen from './entries/bkg-topplus-open.json' with { type: 'json'
 import cctvFloridaFl511 from './entries/cctv-florida-fl511.json' with { type: 'json' };
 import cctvLithuania from './entries/cctv-lithuania.json' with { type: 'json' };
 import cctvNycDot from './entries/cctv-nyc-dot.json' with { type: 'json' };
+import cdcHospitalBedsState from './entries/cdc-hospital-beds-state.json' with { type: 'json' };
+import cdcRespiratoryEdVisits from './entries/cdc-respiratory-ed-visits.json' with { type: 'json' };
 import cdcSvi2022County from './entries/cdc-svi-2022-county.json' with { type: 'json' };
 import ctStatewideImagery from './entries/ct-statewide-imagery.json' with { type: 'json' };
 import dakotaCountyMn from './entries/dakota-county-mn.json' with { type: 'json' };
@@ -31,6 +33,7 @@ import epaRadnetMonitors from './entries/epa-radnet-monitors.json' with { type: 
 import epaSuperfundSites from './entries/epa-superfund-sites.json' with { type: 'json' };
 import epaToxicReleaseFacilities from './entries/epa-toxic-release-facilities.json' with { type: 'json' };
 import epaWastewaterPlants from './entries/epa-wastewater-plants.json' with { type: 'json' };
+import epaWaterSystems from './entries/epa-water-systems.json' with { type: 'json' };
 import epcEnglandWales from './entries/epc-england-wales.json' with { type: 'json' };
 import faaAirportsHeliports from './entries/faa-airports-heliports.json' with { type: 'json' };
 import femaDialysisCenters from './entries/fema-dialysis-centers.json' with { type: 'json' };
@@ -89,6 +92,7 @@ import newOrleansRpcLa from './entries/new-orleans-rpc-la.json' with { type: 'js
 import nhStatewideImagery from './entries/nh-statewide-imagery.json' with { type: 'json' };
 import njStatewideImagery from './entries/nj-statewide-imagery.json' with { type: 'json' };
 import noaaTideStations from './entries/noaa-tide-stations.json' with { type: 'json' };
+import noaaWildfireSmoke from './entries/noaa-wildfire-smoke.json' with { type: 'json' };
 import nrwDop from './entries/nrw-dop.json' with { type: 'json' };
 import nswImagery from './entries/nsw-imagery.json' with { type: 'json' };
 import ntadNationalBridges from './entries/ntad-national-bridges.json' with { type: 'json' };
@@ -96,6 +100,7 @@ import nwaBentonWashingtonAr from './entries/nwa-benton-washington-ar.json' with
 import nwsActiveAlerts from './entries/nws-active-alerts.json' with { type: 'json' };
 import nwsHeatriskToday from './entries/nws-heatrisk-today.json' with { type: 'json' };
 import nwsRiverFloodGauges from './entries/nws-river-flood-gauges.json' with { type: 'json' };
+import nwsSevereAlerts from './entries/nws-severe-alerts.json' with { type: 'json' };
 import nyStatewideImagery from './entries/ny-statewide-imagery.json' with { type: 'json' };
 import oaklandCountyMi from './entries/oakland-county-mi.json' with { type: 'json' };
 import ohStatewideImagery from './entries/oh-statewide-imagery.json' with { type: 'json' };
@@ -132,6 +137,8 @@ export const LIBRARY_MANIFESTS = Object.freeze([
   cctvFloridaFl511,
   cctvLithuania,
   cctvNycDot,
+  cdcHospitalBedsState,
+  cdcRespiratoryEdVisits,
   cdcSvi2022County,
   ctStatewideImagery,
   dakotaCountyMn,
@@ -144,6 +151,7 @@ export const LIBRARY_MANIFESTS = Object.freeze([
   epaSuperfundSites,
   epaToxicReleaseFacilities,
   epaWastewaterPlants,
+  epaWaterSystems,
   epcEnglandWales,
   faaAirportsHeliports,
   femaDialysisCenters,
@@ -202,6 +210,7 @@ export const LIBRARY_MANIFESTS = Object.freeze([
   nhStatewideImagery,
   njStatewideImagery,
   noaaTideStations,
+  noaaWildfireSmoke,
   nrwDop,
   nswImagery,
   ntadNationalBridges,
@@ -209,6 +218,7 @@ export const LIBRARY_MANIFESTS = Object.freeze([
   nwsActiveAlerts,
   nwsHeatriskToday,
   nwsRiverFloodGauges,
+  nwsSevereAlerts,
   nyStatewideImagery,
   oaklandCountyMi,
   ohStatewideImagery,

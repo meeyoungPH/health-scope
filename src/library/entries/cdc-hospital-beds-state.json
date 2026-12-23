@@ -1,0 +1,95 @@
+{
+  "id": "cdc-hospital-beds-state",
+  "kind": "dataset",
+  "family": "health",
+  "title": "Hospital beds in use by state (CDC)",
+  "provider": "CDC NHSN",
+  "description": "Weekly share of staffed inpatient and ICU beds in use, as hospitals report to CDC. Preliminary, statewide, not for single hospitals. Check the share of hospitals reporting.",
+  "icon": "▤",
+  "maintainer": "github:parkmee",
+  "coverage": {
+    "countries": [
+      "US"
+    ],
+    "bbox": [
+      -180,
+      13,
+      -64,
+      72
+    ]
+  },
+  "source": {
+    "format": "json",
+    "url": "https://data.cdc.gov/resource/mpgq-jmmr.json",
+    "query": {
+      "$select": "weekendingdate,round(pctinptbedsocc,0) as beds_pct,round(pcticubedsocc,0) as icu_pct,round(pctinptbedsoccperchosprep,0) as reporting_pct,round(numinptbeds,0) as beds,round(totalconffluhosppats,0) as flu_patients,round(totalconfc19hosppats,0) as covid_patients,round(totalconfrsvhosppats,0) as rsv_patients,jurisdiction",
+      "$where": "pctinptbedsocc is not null",
+      "$order": "weekendingdate DESC",
+      "$limit": "140"
+    },
+    "join": {
+      "shapes": "us-states",
+      "key": "jurisdiction"
+    },
+    "fetch": "browser-direct",
+    "cacheSeconds": 21600,
+    "maxBytes": 1048576,
+    "maxFeatures": 200
+  },
+  "display": {
+    "color": "#8a94a6",
+    "label": "area",
+    "fields": [
+      "beds_pct",
+      "reporting_pct"
+    ],
+    "fieldLabels": {
+      "beds_pct": "Inpatient beds in use, %",
+      "icu_pct": "ICU beds in use, %",
+      "beds": "Inpatient beds",
+      "flu_patients": "Patients with flu",
+      "covid_patients": "Patients with COVID-19",
+      "rsv_patients": "Patients with RSV",
+      "reporting_pct": "Hospitals reporting, %",
+      "weekendingdate": "Week ending",
+      "jurisdiction": "State code"
+    },
+    "colorBy": {
+      "field": "beds_pct",
+      "breaks": [
+        0,
+        70,
+        80,
+        90
+      ],
+      "colors": {
+        "0": "#d4e4bc",
+        "70": "#fecc5c",
+        "80": "#fd8d3c",
+        "90": "#bd0026"
+      },
+      "labels": {
+        "0": "Under 70% in use",
+        "70": "70–79%",
+        "80": "80–89%",
+        "90": "90% or more"
+      }
+    }
+  },
+  "freshness": {
+    "field": "weekendingdate",
+    "cadence": "weekly",
+    "latestPer": "jurisdiction",
+    "staleAfterHours": 384
+  },
+  "licence": {
+    "name": "CDC data: U.S. government public domain",
+    "url": "https://www.usa.gov/government-works"
+  },
+  "attribution": {
+    "text": "CDC National Healthcare Safety Network",
+    "url": "https://data.cdc.gov/d/mpgq-jmmr"
+  },
+  "status": "community",
+  "reviewed": "2026-12-23"
+}

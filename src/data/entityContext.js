@@ -528,6 +528,14 @@ export function formatFact(
       isEpochMs(number)
     )
       return { value: '', age: Math.max(0, nowMs - number) };
+    // When an alert starts and ends matters to the minute.
+    if (/^(Start|End)_?$/.test(field) && isEpochMs(number)) {
+      const iso = new Date(number).toISOString();
+      return {
+        value: `${iso.slice(0, 10)} ${iso.slice(11, 16)} UTC`,
+        words: { dateTime: number },
+      };
+    }
     // Any other moment reads as a date.
     if (
       (/(Time|Ms|At)$/.test(field) || /_(date|dt)$/i.test(field)) &&
@@ -1058,14 +1066,19 @@ export function describeEntity(
     ? recordFacts(record, { nowMs, kind: kind.kind })
     : null;
   const fromStore = stored ? propertyFacts(stored.properties, nowMs) : null;
-  const facts = [...(fromRecord?.facts || [])];
+  // A stored fact the live record already gives, under either's name, is left
+  // out. Two stored facts may share a value: flu and COVID-19 can both be Low.
+  const recorded = fromRecord?.facts || [];
+  const facts = [...recorded];
   for (const fact of fromStore?.facts || []) {
     if (facts.length >= MAX_FACTS) break;
-    const same = facts.some(
-      (known) =>
-        known.label.toLowerCase() === fact.label.toLowerCase() ||
-        known.value.toLowerCase() === fact.value.toLowerCase(),
-    );
+    const same =
+      facts.some(
+        (known) => known.label.toLowerCase() === fact.label.toLowerCase(),
+      ) ||
+      recorded.some(
+        (known) => known.value.toLowerCase() === fact.value.toLowerCase(),
+      );
     if (!same) facts.push(fact);
   }
   // An item with only a database number goes by what it is.

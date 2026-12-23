@@ -144,7 +144,11 @@ export function presentLibraryProperties(
       : {};
   const result = { ...source };
   const label = display.label
-    ? cleanValue(readPath(source, display.label), MAX_NAME_CHARS)
+    ? valueLabel(
+        display.label,
+        cleanValue(readPath(source, display.label), MAX_NAME_CHARS),
+        display,
+      )
     : cleanValue(source.name ?? source.title, MAX_NAME_CHARS);
   if (label) result.name = label;
   else delete result.name;
@@ -198,7 +202,10 @@ export function breakKey(value, breaks) {
   return key;
 }
 
-const DATE_ONLY = /^\d{4}[-/]\d{2}[-/]\d{2}$/;
+// A day, also as Socrata writes one: midnight to the millisecond, no zone.
+const DATE_ONLY = /^\d{4}[-/]\d{2}[-/]\d{2}(T00:00:00\.000)?$/;
+// Year, day of the year and UTC time, as NOAA stamps smoke: "2026356 1600".
+const DAY_OF_YEAR_TIME = /^(\d{4})(\d{3}) (\d{2})(\d{2})$/;
 const ZONELESS_TIME = /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(:\d{2}(\.\d+)?)?$/;
 
 /**
@@ -215,6 +222,11 @@ export function libraryFeatureTime(properties, field) {
   }
   if (typeof raw !== 'string' || !raw.trim()) return null;
   const text = raw.trim();
+  const ordinal = DAY_OF_YEAR_TIME.exec(text);
+  if (ordinal) {
+    const [year, day, hour, minute] = ordinal.slice(1).map(Number);
+    return Date.UTC(year, 0, day, hour, minute);
+  }
   if (/^\d+$/.test(text)) return libraryFeatureTime({ t: Number(text) }, 't');
   const time = Date.parse(
     DATE_ONLY.test(text)
@@ -463,6 +475,37 @@ function jsonCandidates(payload, { records, columns } = {}) {
 }
 
 /**
+ * Features from records that name an area by code and carry no geometry: each
+ * takes its area's outline, and the outline's name as `area`. Records for an
+ * area without an outline are left out. County codes regain the leading zero
+ * that sources storing them as numbers drop.
+ * @param {unknown} payload Parsed JSON.
+ * @param {{ records?: string, join: { shapes: string, key: string } }} source
+ * @param {Map<string, { area: string, geometry: object }>} shapes
+ */
+export function joinedCandidates(payload, { records, join }, shapes) {
+  const list = records ? readPath(payload, records) : payload;
+  if (!Array.isArray(list))
+    throw new LibraryFormatError('JSON has no record list to join');
+  const features = [];
+  for (const record of list) {
+    const code = String(record?.[join.key] ?? '').trim();
+    const shape = shapes.get(
+      join.shapes === 'us-counties' ? code.padStart(5, '0') : code,
+    );
+    if (shape)
+      features.push({
+        type: 'Feature',
+        geometry: shape.geometry,
+        properties: { ...record, area: shape.area },
+      });
+  }
+  if (list.length && !features.length)
+    throw new LibraryFormatError('no record matches an outline');
+  return features;
+}
+
+/**
  * Parse one upstream body in a declared vector format.
  * @param {'geojson'|'geojsonl'|'csv'|'json'|'arcgis'} format
  * @param {string} text
@@ -558,13 +601,17 @@ export function datasetRequestUrl(source) {
  * @param {object} entry A validated library entry (kind dataset).
  * @param {(url: string, budget: { remainingBytes: number }) => Promise<string>} readPage
  * @param {{ bbox?: number[]|null }} [options] A view-bounded ArcGIS load's
- *   `[west, south, east, north]`.
+ *   `[west, south, east, north]`. `loadShapes` reads the outlines a
+ *   `source.join` names.
  * @returns {Promise<{ type: 'FeatureCollection', features: object[], dropped: number, truncated: boolean }>}
  */
 export async function loadLibraryDataset(
   entry,
   readPage,
-  { bbox = null } = {},
+  {
+    bbox = null,
+    loadShapes = async (name) => (await import('./shapes.js')).loadShapes(name),
+  } = {},
 ) {
   const { source, display } = entry;
   const budget = { remainingBytes: source.maxBytes };
@@ -592,6 +639,14 @@ export async function loadLibraryDataset(
         break;
       }
     }
+  } else if (source.join) {
+    const [text, shapes] = await Promise.all([
+      readPage(datasetRequestUrl(source), budget),
+      loadShapes(source.join.shapes),
+    ]);
+    candidates.push(
+      ...joinedCandidates(parseLibraryJson(text), source, shapes),
+    );
   } else {
     const parsed = parseLibraryBody(
       source.format,

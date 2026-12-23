@@ -16,6 +16,11 @@ export const PILOT_LIBRARY_ENTRIES = Object.freeze([
   'epa-wastewater-plants',
   'faa-airports-heliports',
   'usgs-fire-ems-stations',
+  'cdc-respiratory-ed-visits',
+  'cdc-hospital-beds-state',
+  'nws-severe-alerts',
+  'noaa-wildfire-smoke',
+  'epa-water-systems',
 ]);
 
 export const PILOT_LAYER_GROUPS = [
@@ -26,6 +31,8 @@ export const PILOT_LAYER_GROUPS = [
   {
     label: 'Health care & vulnerable people',
     ids: [
+      'lib-cdc-respiratory-ed-visits',
+      'lib-cdc-hospital-beds-state',
       'lib-hrsa-cms-hospitals',
       'lib-cdc-svi-2022-county',
       'lib-fema-open-shelters',
@@ -49,6 +56,7 @@ export const PILOT_LAYER_GROUPS = [
   {
     label: 'Advisories & forecasts',
     ids: [
+      'lib-nws-severe-alerts',
       'cdc-travel-notices',
       'weather-cyclones',
       'lib-nws-heatrisk-today',
@@ -62,6 +70,7 @@ export const PILOT_LAYER_GROUPS = [
     ids: [
       'air-quality',
       'lib-epa-airnow-aqi',
+      'lib-noaa-wildfire-smoke',
       'lib-nws-river-flood-gauges',
       'lib-epa-radnet-monitors',
       'weather-radar',
@@ -87,6 +96,7 @@ export const PILOT_LAYER_GROUPS = [
   {
     label: 'Infrastructure',
     ids: [
+      'lib-epa-water-systems',
       'lib-epa-wastewater-plants',
       'lib-faa-airports-heliports',
       'lib-usgs-fire-ems-stations',
@@ -128,6 +138,9 @@ const PRIMARY_LAYER_IDS = new Set([
   'lib-fema-open-shelters',
   'lib-hrsa-cms-hospitals',
   'lib-cdc-svi-2022-county',
+  'lib-cdc-respiratory-ed-visits',
+  'lib-cdc-hospital-beds-state',
+  'lib-nws-severe-alerts',
 ]);
 export const isSecondaryLayer = (id) => !PRIMARY_LAYER_IDS.has(id);
 
@@ -155,6 +168,8 @@ const layerTypes = new Map([
   ['lib-wfigs-incident-locations', 'Wildfire'],
   ['lib-nws-heatrisk-today', 'Weather'],
   ['lib-epa-airnow-aqi', 'Weather'],
+  ['lib-noaa-wildfire-smoke', 'Wildfire'],
+  ['lib-nws-severe-alerts', 'Weather'],
   ['lib-nws-river-flood-gauges', 'Flood'],
 ]);
 
@@ -169,6 +184,8 @@ const CARE = 'M12 5v14M5 12h14';
 const neutralGlyphs = new Map([
   ['lib-fema-open-shelters', 'M4 19 12 5l8 14H4Zm8-6v6'],
   ['lib-hrsa-cms-hospitals', CARE],
+  ['lib-cdc-respiratory-ed-visits', CARE],
+  ['lib-cdc-hospital-beds-state', CARE],
   ['lib-hrsa-cms-nursing-homes', CARE],
   ['lib-fema-dialysis-centers', CARE],
   [

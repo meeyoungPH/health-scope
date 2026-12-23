@@ -105,5 +105,10 @@
   ["epa-radnet-monitors", "2v"],
   ["epa-wastewater-plants", "2w"],
   ["faa-airports-heliports", "2x"],
-  ["usgs-fire-ems-stations", "2y"]
+  ["usgs-fire-ems-stations", "2y"],
+  ["cdc-respiratory-ed-visits", "2z"],
+  ["cdc-hospital-beds-state", "30"],
+  ["nws-severe-alerts", "31"],
+  ["noaa-wildfire-smoke", "32"],
+  ["epa-water-systems", "33"]
 ]
