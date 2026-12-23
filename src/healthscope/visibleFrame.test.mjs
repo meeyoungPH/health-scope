@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { frameInOpenMap } from './visibleFrame.js';
+import { findAdminCandidates } from '../data/adminBoundaries.js';
+import { frameInOpenMap, mainBox } from './visibleFrame.js';
 
 const open = { width: 1440, height: 900, left: 430, bottom: 800 };
 
@@ -23,4 +24,31 @@ test('a country-sized area, or a map nothing covers, keeps its own box', () => {
   assert.equal(frameInOpenMap(alaska, open), alaska);
   const county = [-84.85, 33.5, -84.1, 34.19];
   assert.equal(frameInOpenMap(county, null), county);
+});
+
+test('a country is framed around its main land, without far territories', async () => {
+  const boxes = {};
+  for (const name of [
+    'France',
+    'Netherlands',
+    'Norway',
+    'United States of America',
+    'Portugal',
+    'New Zealand',
+  ]) {
+    const area = (await findAdminCandidates(name)).find(
+      ({ kind }) => kind === 'country',
+    );
+    boxes[name] = [mainBox(area.polygons), area.bbox];
+  }
+  const [france] = boxes.France;
+  assert.ok(france[0] > -6 && france[1] > 41 && france[2] < 10);
+  const [netherlands] = boxes.Netherlands;
+  assert.ok(netherlands[0] > 3 && netherlands[1] > 50);
+  // Svalbard is near enough; Bouvet Island, off Antarctica, is not.
+  const [norway] = boxes.Norway;
+  assert.ok(norway[1] > 57 && norway[3] > 80);
+  // Alaska, Hawaii, the Azores and the Chatham Islands stay in the frame.
+  for (const name of ['United States of America', 'Portugal', 'New Zealand'])
+    assert.deepEqual(...boxes[name]);
 });

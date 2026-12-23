@@ -874,7 +874,9 @@ export function createLibraryViewLayer(
             id: part.id,
             pos: { lon: part.coordinates[0], lat: part.coordinates[1] },
             height: 'clampGround',
-            pixelSize: 6,
+            pixelSize: 8,
+            // Whole on uneven ground, which would otherwise hide half a dot.
+            disableDepthTest: Infinity,
             color: own,
             outlineColor: [0, 0, 0, 0.55],
             outlineWidth: 1,

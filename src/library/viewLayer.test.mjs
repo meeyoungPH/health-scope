@@ -356,3 +356,36 @@ test('a whole-view layer loads everything on screen, and reads PARTIAL when a ti
   assert.equal(layer.getStats().partial, true);
   await layer.destroy(viewer);
 });
+
+test('a point draws as a whole dot on uneven ground', async (t) => {
+  const layer = createLibraryViewLayer(
+    libraryEntry('usgs-fire-ems-stations'),
+    {
+      source: {
+        loadDataset: async () => ({
+          features: [
+            {
+              type: 'Feature',
+              geometry: { type: 'Point', coordinates: [-84.4, 33.75] },
+              properties: {},
+            },
+          ],
+        }),
+      },
+    },
+  );
+  const { viewer, draw } = fakeViewer(t, {
+    height: 40_000,
+    lon: -84.4,
+    lat: 33.75,
+  });
+  await layer.init(viewer);
+  await layer.enable(viewer);
+  const dots = [...draw.sets.values()].find(({ spec }) =>
+    spec.id.endsWith(':dots'),
+  );
+  const [dot] = dots.items.values();
+  assert.equal(dot.height, 'clampGround');
+  assert.equal(dot.disableDepthTest, Infinity);
+  await layer.disable(viewer);
+});
