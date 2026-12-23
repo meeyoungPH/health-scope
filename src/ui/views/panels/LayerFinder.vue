@@ -60,6 +60,21 @@ const topicLabel = computed(() => topics.value.find(({ id }) => id === topic.val
 // row under the pointer or keyboard focus.
 const keptSecondary = new Set();
 
+// "hospital beds" finds a row holding both words, in any order; a word finds
+// its singular too ("shelters").
+function findsWords(name, q) {
+  if (name.includes(q)) return true;
+  const words = q.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  const starts = name.split(/[^\p{L}\p{N}]+/u);
+  return (
+    words.length > 0 &&
+    words.every((word) => {
+      const single = word.length >= 4 ? word.replace(/s$/, '') : word;
+      return starts.some((start) => start.startsWith(single));
+    })
+  );
+}
+
 function apply() {
   const list = document.getElementById('data-toggles');
   if (!list) return;
@@ -85,8 +100,9 @@ function apply() {
     if (!el.classList.contains('data-toggle-row')) continue;
     const rowTopics = el.dataset.layerTopics?.split('|').map((value) => value.split(':')) ?? [];
     for (const [id, label] of rowTopics) availableTopics.set(id, label);
-    // The name on screen, in the UI language, and the English name too.
-    const name = [el.querySelector('.data-name')?.textContent, el.dataset.layerName, ...rowTopics.map(([, label]) => label)]
+    // The name on screen, in the UI language, the English name, and the
+    // everyday words the hosting dashboard gives the layer.
+    const name = [el.querySelector('.data-name')?.textContent, el.dataset.layerName, el.dataset.layerWords, ...rowTopics.map(([, label]) => label)]
       .filter(Boolean)
       .join(' ')
       .toLocaleLowerCase();
@@ -105,7 +121,7 @@ function apply() {
     }
     const match =
       !tucked &&
-      (!q || name.includes(q)) &&
+      (!q || findsWords(name, q)) &&
       (show.value === 'all' || (show.value === 'on') === on) &&
       (!category.value || group === category.value) &&
       (!topic.value || rowTopics.some(([id]) => id === topic.value));

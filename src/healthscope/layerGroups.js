@@ -20,10 +20,23 @@ export const PILOT_LIBRARY_ENTRIES = Object.freeze([
 
 export const PILOT_LAYER_GROUPS = [
   {
-    label: 'Events',
+    label: 'Outbreaks & disasters',
+    ids: ['WAHIS', 'GDACS'],
+  },
+  {
+    label: 'Health care & vulnerable people',
     ids: [
-      'WAHIS',
-      'GDACS',
+      'lib-hrsa-cms-hospitals',
+      'lib-cdc-svi-2022-county',
+      'lib-fema-open-shelters',
+      'lib-hrsa-cms-nursing-homes',
+      'lib-fema-dialysis-centers',
+      'lib-hhs-empower-county',
+    ],
+  },
+  {
+    label: 'Hazards & other events',
+    ids: [
       'earthquakes',
       'local-firms',
       'fire-perimeters',
@@ -72,17 +85,6 @@ export const PILOT_LAYER_GROUPS = [
     fallback: true,
   },
   {
-    label: 'Health care & vulnerability',
-    ids: [
-      'lib-fema-open-shelters',
-      'lib-hrsa-cms-hospitals',
-      'lib-hrsa-cms-nursing-homes',
-      'lib-fema-dialysis-centers',
-      'lib-cdc-svi-2022-county',
-      'lib-hhs-empower-county',
-    ],
-  },
-  {
     label: 'Infrastructure',
     ids: [
       'lib-epa-wastewater-plants',
@@ -107,8 +109,8 @@ export const PILOT_LAYER_GROUPS = [
   },
 ];
 
-// Public-health events, hazards and reference areas. Every other layer sits
-// behind More layers until it is on.
+// Public-health events, hospitals, shelters, community vulnerability, hazards
+// and reference areas. Every other layer sits behind More layers until it is on.
 const PRIMARY_LAYER_IDS = new Set([
   'WAHIS',
   'GDACS',
@@ -124,6 +126,8 @@ const PRIMARY_LAYER_IDS = new Set([
   'lib-epa-airnow-aqi',
   'lib-nws-river-flood-gauges',
   'lib-fema-open-shelters',
+  'lib-hrsa-cms-hospitals',
+  'lib-cdc-svi-2022-county',
 ]);
 export const isSecondaryLayer = (id) => !PRIMARY_LAYER_IDS.has(id);
 

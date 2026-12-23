@@ -972,14 +972,22 @@ test('HealthScope moves the live layer controls and keeps their state across col
     [...panel.querySelectorAll('.data-layer-group-heading')].map(
       (heading) => heading.textContent,
     ),
-    ['Events', 'Observations & activity'],
+    [
+      'Outbreaks & disasters',
+      'Hazards & other events',
+      'Observations & activity',
+    ],
   );
   assert.ok(fixturesRow('WAHIS'));
   assert.ok(fixturesRow('GDACS'));
+  const nameOf = (id) =>
+    fixturesRow(id).querySelector('.data-name').textContent.trim();
+  assert.equal(nameOf('WAHIS'), 'Animal disease outbreaks (WAHIS)');
+  assert.equal(nameOf('earthquakes'), 'Earthquakes, last 24 hours');
   button('Layers').click();
   await settle();
   const tucked = (id) => fixturesRow(id).classList.contains('is-filtered');
-  const observations = panel.querySelectorAll('.data-layer-group-heading')[1];
+  const observations = panel.querySelectorAll('.data-layer-group-heading')[2];
   const frames = () => new Promise((resolve) => setTimeout(resolve, 40));
   await frames();
   assert.equal(tucked('earthquakes'), false);
@@ -1032,6 +1040,19 @@ test('HealthScope moves the live layer controls and keeps their state across col
   await settle();
   const field = $('#layer-finder-input');
   assert.equal(document.activeElement, field);
+  for (const [asked, found, hidden] of [
+    ['bird flu', 'WAHIS', 'earthquakes'],
+    ['outbreaks', 'WAHIS', 'flights'],
+    ['airplanes', null, 'flights'],
+    ['planes', 'flights', 'WAHIS'],
+    ['seismic', 'earthquakes', 'GDACS'],
+  ]) {
+    field.value = asked;
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+    await settle();
+    if (found) assert.equal(tucked(found), false, asked);
+    assert.equal(tucked(hidden), true, asked);
+  }
   field.value = 'Live Flights';
   field.dispatchEvent(new Event('input', { bubbles: true }));
   await settle();
