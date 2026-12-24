@@ -89,6 +89,8 @@ let _canvas = null;
 let _container = null;
 let _viewer = null;
 let _enabled = true;
+/** False where the page never shows the mask, whatever a saved view asks for. */
+let _available = true;
 let _featherRatio = SCOPE_FEATHER_RATIO_DEFAULT;
 /**
  * How strongly the whole mask shows, from the Display panel's Opacity slider:
@@ -304,7 +306,8 @@ function watchDevicePixelRatio() {
       watchDevicePixelRatio();
       // Dragging a window between monitors mid-descent lands a DPR change and a
       // terminus step on the same tick; fold both into the single paint below.
-      if (_enabled) updateScopeTerminusForHeight(currentCameraHeightM());
+      if (isScopeMaskEnabled())
+        updateScopeTerminusForHeight(currentCameraHeightM());
       draw();
     });
   };
@@ -366,7 +369,7 @@ function draw() {
   // backing-store resize + clear (a full-viewport allocation) that used to run
   // on every disabled draw. The last painted mask is cleared exactly once, on
   // the transition, and after that a disabled mask does no canvas work at all.
-  if (!_enabled) {
+  if (!isScopeMaskEnabled()) {
     if (!_painted) return;
     const clearCtx = _canvas.getContext('2d');
     if (clearCtx) {
@@ -420,7 +423,7 @@ function draw() {
 }
 
 /** Expose only the OFF state; an absent attribute preserves the original HUD. */
-function syncScopeMaskAppearance(enabled = _enabled) {
+function syncScopeMaskAppearance(enabled = isScopeMaskEnabled()) {
   const dataset = globalThis.document?.documentElement?.dataset;
   if (!dataset) return;
   if (enabled) delete dataset.scopeMask;
@@ -474,7 +477,7 @@ function watchCameraHeight(viewer) {
       // SCOPE OFF paints nothing, so it samples nothing: no height read, no
       // throttle bookkeeping, no quantize — the listener is a single compare.
       // setScopeMaskEnabled(true) re-syncs the alpha it skipped.
-      if (!_enabled) return;
+      if (!isScopeMaskEnabled()) return;
       const now =
         typeof performance !== 'undefined' ? performance.now() : Date.now();
       if (now - _lastTerminusSampleMs < SCOPE_TERMINUS_SAMPLE_MS) return;
@@ -485,7 +488,7 @@ function watchCameraHeight(viewer) {
   const camera = findCamera(viewer);
   if (camera) {
     _cameraMoveEndRemover = camera.on('moveEnd', () => {
-      if (!_enabled) return;
+      if (!isScopeMaskEnabled()) return;
       updateScopeTerminusForHeight(currentCameraHeightM());
     });
   }
@@ -508,11 +511,26 @@ function teardownCameraHeightWatch() {
  * @returns {void}
  */
 export function setScopeMaskEnabled(enabled) {
-  const next = Boolean(enabled);
-  const reEnabled = next && !_enabled;
-  _enabled = next;
+  const before = isScopeMaskEnabled();
+  _enabled = Boolean(enabled);
+  applyScopeMaskState(before);
+}
+
+/**
+ * Turn the mask off for good on a page whose map fills the whole screen. A
+ * share link or saved view that has the mask on cannot bring it back.
+ * @param {boolean} available
+ * @returns {void}
+ */
+export function setScopeMaskAvailable(available) {
+  const before = isScopeMaskEnabled();
+  _available = Boolean(available);
+  applyScopeMaskState(before);
+}
+
+function applyScopeMaskState(before) {
   syncScopeMaskAppearance();
-  if (reEnabled) {
+  if (isScopeMaskEnabled() && !before) {
     // The camera moved freely while the scope was off and nothing sampled it,
     // so the painted terminus can be a whole altitude band stale. Re-sync once
     // here (not a "step", so it does not count as a terminus repaint) and let
@@ -525,7 +543,7 @@ export function setScopeMaskEnabled(enabled) {
 
 /** @returns {boolean} */
 export function isScopeMaskEnabled() {
-  return _enabled;
+  return _enabled && _available;
 }
 
 /**
@@ -591,6 +609,7 @@ export function _resetScopeMaskForTest() {
   _container = null;
   _viewer = null;
   _enabled = true;
+  _available = true;
   _featherRatio = SCOPE_FEATHER_RATIO_DEFAULT;
   _maskOpacity = 1;
   _terminusAlpha = SCOPE_OUTSIDE_ALPHA;

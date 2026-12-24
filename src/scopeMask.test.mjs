@@ -14,6 +14,8 @@ import {
   installScopeMask,
   destroyScopeMask,
   setScopeMaskEnabled,
+  setScopeMaskAvailable,
+  isScopeMaskEnabled,
   setScopeMaskFeather,
   SCOPE_TERMINUS_MIN_PCT,
   SCOPE_TERMINUS_MAX_PCT,
@@ -202,6 +204,29 @@ test('scope appearance follows direct state changes and install/destroy lifecycl
     setScopeMaskEnabled(false);
     _resetScopeMaskForTest();
     assert.equal(dom.documentElement.dataset.scopeMask, undefined, 'test reset clears the marker');
+  } finally {
+    destroyScopeMask();
+    dom.restore();
+  }
+});
+
+test('where the scope is unavailable, turning it on does not bring it back', () => {
+  const dom = stubScopeMaskDom();
+  try {
+    installScopeMask({ container: dom.container });
+    assert.equal(isScopeMaskEnabled(), true);
+    setScopeMaskAvailable(false);
+    assert.equal(isScopeMaskEnabled(), false);
+    assert.equal(dom.documentElement.dataset.scopeMask, 'off');
+    const { fills } = dom.ops;
+    // What restoring a share link or saved view with the scope on does.
+    setScopeMaskEnabled(true);
+    setScopeMaskFeather(1);
+    assert.equal(isScopeMaskEnabled(), false);
+    assert.equal(dom.ops.fills, fills, 'nothing is painted');
+    setScopeMaskAvailable(true);
+    assert.equal(isScopeMaskEnabled(), true, 'the choice comes back with the scope');
+    assert.ok(dom.ops.fills > fills);
   } finally {
     destroyScopeMask();
     dom.restore();
