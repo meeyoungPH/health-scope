@@ -24,6 +24,7 @@ import { createGeojsonPins } from './geojsonPins.js';
 import { inputFor as defaultInputFor } from '../input/dispatcher.js';
 import { isUnderOtherCard } from './pickRegistry.js';
 import {
+  INFRA_LOD_ACTIVE_MAX,
   selectInfraLod,
   applyInfraEvictionGrace,
   shouldRecomputeInfraLod,
@@ -521,8 +522,9 @@ function wideFov(pose) {
  *   `featureColor(properties)` returns a CSS colour per feature), whether its
  *   ground areas keep their fill past the stem budget (`areasAlwaysShown`: a
  *   map of areas with some left out reads as "nothing here"), whether its
- *   points past that budget keep a small dot (`pointsAlwaysShown`), and
- *   optional adapters.
+ *   points past that budget keep a small dot (`pointsAlwaysShown`), whether a
+ *   zoomed-out view with more features than the budget goes without stems and
+ *   labels (`plainWhenCrowded`), and optional adapters.
  * @param {object} services Caller-owned operations; see docs/INFRASTRUCTURE-LAYERS.md.
  *   An optional `getSelectedEntityContext()` lets `replaceFeatures` keep the
  *   selection on a feature the new set still has.
@@ -546,6 +548,7 @@ export function createLocalGeoJsonLayer(
     featureColor = null,
     areasAlwaysShown = false,
     pointsAlwaysShown = false,
+    plainWhenCrowded = false,
     inputFor = defaultInputFor,
     projectToWindow = (viewer, position) =>
       findQuery(viewer)?.project(position) ?? null,
@@ -866,8 +869,9 @@ export function createLocalGeoJsonLayer(
           visible: true,
           // The fill or pin: with its stem, unless areas always show.
           bodyVisible: true,
-          // A point past the stem budget is a small dot on the ground.
-          smallDot: false,
+          // A point past the stem budget is a dot on the ground this many
+          // pixels wide; 0 when it has its stem or is out of view.
+          smallDot: 0,
           entry: labels
             ? createLocalInfrastructureOverlayEntry({
                 id: recordId,
@@ -895,7 +899,7 @@ export function createLocalGeoJsonLayer(
         carrier.record = record;
         // A context record is active while its feature shows.
         Object.defineProperty(carrier, 'show', {
-          get: () => record.bodyVisible || record.smallDot,
+          get: () => record.bodyVisible || record.smallDot > 0,
           enumerable: true,
         });
         built.records.push(record);
@@ -1240,6 +1244,9 @@ export function createLocalGeoJsonLayer(
               const selection = selectInfraLod(candidates, {
                 cameraHeightM: pose.height,
                 incumbentIds: _activeLodIds,
+                ...(plainWhenCrowded
+                  ? { incumbentBonus: 0, noneWhenCrowded: true }
+                  : {}),
               });
               const grace = applyInfraEvictionGrace({
                 selectedIds: selection.activeIds,
@@ -1260,6 +1267,8 @@ export function createLocalGeoJsonLayer(
               _lastLodProbeMs = now;
             }
 
+            const smallDotPx =
+              _lastLodBudgetLimit === INFRA_LOD_ACTIVE_MAX ? 7 : 5;
             for (let i = 0; i < _stemRecords.length; i++) {
               const record = _stemRecords[i];
               const isActive = !_lodComputed || _activeLodIds.has(record.id);
@@ -1274,7 +1283,9 @@ export function createLocalGeoJsonLayer(
                 pointsAlwaysShown &&
                 !isActive &&
                 record.part.kind === 'point' &&
-                inView(record.base);
+                inView(record.base)
+                  ? smallDotPx
+                  : 0;
               if (
                 record.visible !== isVisible ||
                 record.bodyVisible !== bodyVisible ||
@@ -1593,13 +1604,14 @@ const stemItem = (record) => ({
 const dotItem = (record) => ({
   id: record.id,
   pos: copy(record.smallDot ? record.base : record.tip),
-  pixelSize: record.smallDot ? 5 : 10,
+  pixelSize: record.smallDot || 10,
   color: record.rgba,
   outlineColor: BLACK,
-  outlineWidth: record.smallDot ? 1 : 2,
+  // Thousands of the smallest dots overlap, and outlines would turn them black.
+  outlineWidth: record.smallDot ? (record.smallDot > 5 ? 1 : 0) : 2,
   disableDepthTest: Number.POSITIVE_INFINITY,
   meta: record.carrier,
-  show: record.visible || record.smallDot,
+  show: record.visible || record.smallDot > 0,
 });
 
 /**
@@ -1778,7 +1790,8 @@ function updateLocalStemGeometry(sizing, record, now, knownDistance = null) {
   return true;
 }
 
-function featureLabelFromProperties(props, layerId) {
+/** The name a feature goes by on its label and card. */
+export function featureLabelFromProperties(props, layerId) {
   const tags = props.tags || {};
 
   const candidates = [

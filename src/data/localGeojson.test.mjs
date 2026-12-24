@@ -1676,6 +1676,35 @@ test('pointsAlwaysShown keeps a small dot for every point past the stem budget',
   assert.equal(dots(5).length + dots(10).length, 0);
 });
 
+test('plainWhenCrowded drops every stem while a zoomed-out view holds more than the budget', async (t) => {
+  const clock = installFakeClock(t);
+  for (const [featureCount, stems] of [
+    [150, 0],
+    [INFRA_LOD_ACTIVE_MIN, INFRA_LOD_ACTIVE_MIN],
+  ]) {
+    const env = await createMultiFeatureLodHarness({
+      featureCount,
+      cameraHeightM: 9_000_000,
+      points: true,
+      options: { pointsAlwaysShown: true, plainWhenCrowded: true },
+    });
+    try {
+      clock.advance(500);
+      env.preRender.raise();
+      assert.equal(env.shownCount(), stems);
+      assert.equal(
+        [...env.fake.set('dots').items.values()].filter((dot) => dot.show)
+          .length,
+        featureCount,
+        'every point still has a dot',
+      );
+    } finally {
+      env.layer.destroy(env.viewer);
+      env.cleanup();
+    }
+  }
+});
+
 test('globe-LOD selection is stable between camera moves (no per-frame churn)', async (t) => {
   const env = await createMultiFeatureLodHarness({
     featureCount: 150,

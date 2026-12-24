@@ -4,7 +4,7 @@
   "family": "health",
   "title": "Places that could open as shelters (FEMA)",
   "provider": "FEMA & Red Cross",
-  "description": "Schools, churches and other sites on FEMA's shelter list that are NOT open now, in view below 150 km. The list does not say when a site was last checked, and some may be gone. Confirm with local emergency managers.",
+  "description": "Schools, churches and other sites on FEMA's shelter list that are NOT open now, in view below 150 km. Some may be gone, and listed room can be wrong. No last-checked date: confirm with local emergency managers.",
   "icon": "⌂",
   "maintainer": "github:parkmee",
   "coverage": {
@@ -67,7 +67,7 @@
     "maxPages": 6
   },
   "display": {
-    "color": "#a0aec0",
+    "color": "#f4f1a6",
     "label": "shelter_name",
     "fields": [
       "evacuation_capacity",

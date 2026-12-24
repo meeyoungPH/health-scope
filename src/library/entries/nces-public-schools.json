@@ -49,7 +49,7 @@
     "maxPages": 3
   },
   "display": {
-    "color": "#8a94a6",
+    "color": "#e8edf5",
     "label": "SCH_NAME",
     "fields": [
       "SCHOOL_LEVEL",
