@@ -39,6 +39,11 @@ export const PILOT_LIBRARY_ENTRIES = Object.freeze([
   'hud-assisted-housing',
   'hrsa-primary-care-shortage',
   'usdm-drought',
+  'faa-airport-status',
+  'cbp-border-waits',
+  'nrc-reactor-status',
+  'uscg-bridge-closures',
+  'fema-recovery-centers',
 ]);
 
 export const PILOT_LAYER_GROUPS = [
@@ -56,6 +61,7 @@ export const PILOT_LAYER_GROUPS = [
       'lib-census-emergency-context-county',
       'lib-cdc-svi-2022-county',
       'lib-fema-open-shelters',
+      'lib-fema-recovery-centers',
       'lib-fema-potential-shelters',
       'lib-hrsa-cms-nursing-homes',
       'lib-fema-dialysis-centers',
@@ -139,6 +145,10 @@ export const PILOT_LAYER_GROUPS = [
     ids: [
       'lib-epa-water-systems',
       'lib-epa-wastewater-plants',
+      'lib-faa-airport-status',
+      'lib-cbp-border-waits',
+      'lib-nrc-reactor-status',
+      'lib-uscg-bridge-closures',
       'lib-faa-airports-heliports',
       'lib-usgs-fire-ems-stations',
       'lib-usdot-work-zones',
@@ -185,6 +195,11 @@ const PRIMARY_LAYER_IDS = new Set([
   'lib-nws-severe-alerts',
   'lib-fema-disaster-declarations',
   'lib-usdot-work-zones',
+  'lib-fema-recovery-centers',
+  'lib-faa-airport-status',
+  'lib-cbp-border-waits',
+  'lib-nrc-reactor-status',
+  'lib-uscg-bridge-closures',
   'lib-census-emergency-context-county',
   'lib-hrsa-cms-nursing-homes',
   'lib-ohs-head-start-centers',
@@ -215,6 +230,9 @@ const layerTypes = new Map([
   ['ais-live-vessels', 'Vessel'],
   ['traffic', 'Road'],
   ['lib-usdot-work-zones', 'Road'],
+  ['lib-cbp-border-waits', 'Road'],
+  ['lib-faa-airport-status', 'Flight'],
+  ['lib-uscg-bridge-closures', 'Maritime'],
   ['lib-noaa-storm-reports', 'Weather'],
   ['transit', 'Transport'],
   ['rail', 'Rail'],
@@ -245,6 +263,8 @@ const SCHOOL = 'M3 9l9-4 9 4-9 4-9-4Zm4 2v5c3 2 7 2 10 0v-5';
 const HOME = 'M5 20V4h14v16H5Zm4-12h2m2 0h2m-6 4h2m2 0h2m-4 8v-4h2v4';
 const neutralGlyphs = new Map([
   ['lib-fema-open-shelters', 'M4 19 12 5l8 14H4Zm8-6v6'],
+  ['lib-fema-recovery-centers', HOME],
+  ['lib-nrc-reactor-status', 'M13 3 5 14h6l-1 7 9-12h-6l0-6Z'],
   ['lib-fema-potential-shelters', 'M4 19 12 5l8 14H4Zm8-6v6'],
   ['lib-hud-public-housing', HOME],
   ['lib-hud-assisted-housing', HOME],

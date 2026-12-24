@@ -778,6 +778,21 @@ export async function loadLibraryDataset(
       throw new LibraryFormatError('no work zone feed answered');
     truncated = read.some(({ status }) => status === 'rejected');
     for (const { value } of read) if (value) candidates.push(...value);
+  } else if (source.format === 'status') {
+    const { readStatusFeed } = await import('./status.js');
+    const status = await readStatusFeed(source, {
+      now,
+      readFeed: () => readPage(datasetRequestUrl(source), budget),
+      readPlaces: (query) =>
+        readPage(arcgisPageUrl(source.places, query), budget),
+    }).catch((error) => {
+      // A reader's own refusal is about the body; transport errors keep theirs.
+      throw error.constructor === Error && !error.status
+        ? new LibraryFormatError(error.message)
+        : error;
+    });
+    candidates.push(...status.features);
+    truncated = status.partial;
   } else if (source.join) {
     const [text, shapes] = await Promise.all([
       readPage(datasetRequestUrl(source), budget),

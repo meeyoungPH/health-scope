@@ -1,0 +1,61 @@
+{
+  "id": "uscg-bridge-closures",
+  "kind": "dataset",
+  "family": "infrastructure",
+  "title": "Bridges closed to boats and ships (Coast Guard)",
+  "provider": "US Coast Guard",
+  "description": "Bridges that cannot open or are closed for vessels now, from Coast Guard notices to mariners. This is about boats and ships: the road or railway over the bridge may be open.",
+  "icon": "⚓",
+  "maintainer": "github:parkmee",
+  "coverage": {
+    "countries": [
+      "US"
+    ],
+    "bbox": [
+      -180,
+      13,
+      -64,
+      72
+    ]
+  },
+  "source": {
+    "format": "status",
+    "reader": "uscg-bridges",
+    "url": "https://navcen.uscg.gov/sites/default/files/msi/bridge_1.geojson",
+    "fetch": "proxied",
+    "cacheSeconds": 900,
+    "maxBytes": 8388608,
+    "maxFeatures": 1000
+  },
+  "display": {
+    "color": "#ff9f43",
+    "label": "bridge",
+    "fields": [
+      "waterway"
+    ],
+    "fieldLabels": {
+      "bridge": "Bridge",
+      "waterway": "Waterway",
+      "notice": "Coast Guard notice",
+      "ends": "Listed end",
+      "updated": "Notice updated"
+    }
+  },
+  "freshness": {
+    "cadence": "live",
+    "field": "updated",
+    "current": {
+      "until": "ends"
+    }
+  },
+  "licence": {
+    "name": "Coast Guard Navigation Center: U.S. government work",
+    "url": "https://www.usa.gov/government-works"
+  },
+  "attribution": {
+    "text": "US Coast Guard Navigation Center, bridge notices to mariners",
+    "url": "https://www.navcen.uscg.gov/"
+  },
+  "status": "community",
+  "reviewed": "2026-12-24"
+}

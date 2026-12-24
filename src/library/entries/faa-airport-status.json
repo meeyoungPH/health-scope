@@ -1,0 +1,83 @@
+{
+  "id": "faa-airport-status",
+  "kind": "dataset",
+  "family": "movement",
+  "title": "Airport closures and delays now (FAA)",
+  "provider": "FAA",
+  "description": "Airports with a closure, ground stop or delay program from the FAA right now. An airport that is not shown has no FAA event listed; single flights can still be late. Closures to only some aircraft are left out.",
+  "icon": "✈",
+  "maintainer": "github:parkmee",
+  "coverage": {
+    "countries": [
+      "US"
+    ],
+    "bbox": [
+      -180,
+      13,
+      -64,
+      72
+    ]
+  },
+  "source": {
+    "format": "status",
+    "reader": "faa-airports",
+    "url": "https://nasstatus.faa.gov/api/airport-status-information",
+    "places": "https://services.arcgis.com/xOi1kZaI0eWDREZv/arcgis/rest/services/NTAD_Aviation_Facilities/FeatureServer/0",
+    "fetch": "proxied",
+    "cacheSeconds": 300,
+    "maxBytes": 4194304,
+    "maxFeatures": 1000
+  },
+  "display": {
+    "color": "#ff9f43",
+    "label": "airport",
+    "fields": [
+      "status",
+      "detail"
+    ],
+    "fieldLabels": {
+      "airport": "Airport",
+      "code": "Airport code",
+      "city": "City",
+      "state": "State",
+      "status": "Status",
+      "detail": "Delay",
+      "until": "Until",
+      "reason": "FAA's reason",
+      "also": "Also",
+      "updated": "FAA update"
+    },
+    "colorBy": {
+      "field": "status",
+      "colors": {
+        "Closed": "#ff5d5d",
+        "Ground stop": "#ff5d5d",
+        "Ground delay": "#ff9f43",
+        "Arrival or departure delay": "#ffd43b"
+      },
+      "labels": {
+        "Closed": "Closed or ground stop",
+        "Ground stop": "Closed or ground stop"
+      }
+    }
+  },
+  "freshness": {
+    "cadence": "live",
+    "field": "updated",
+    "staleAfterHours": 1,
+    "current": {
+      "field": "updated",
+      "withinHours": 2
+    }
+  },
+  "licence": {
+    "name": "FAA National Airspace System Status: U.S. government work",
+    "url": "https://www.usa.gov/government-works"
+  },
+  "attribution": {
+    "text": "FAA National Airspace System Status; airport positions US DOT BTS",
+    "url": "https://nasstatus.faa.gov/"
+  },
+  "status": "community",
+  "reviewed": "2026-12-24"
+}

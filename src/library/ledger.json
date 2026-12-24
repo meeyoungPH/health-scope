@@ -127,5 +127,10 @@
   ["hud-public-housing", "3h"],
   ["hud-assisted-housing", "3i"],
   ["hrsa-primary-care-shortage", "3j"],
-  ["usdm-drought", "3k"]
+  ["usdm-drought", "3k"],
+  ["faa-airport-status", "3l"],
+  ["cbp-border-waits", "3m"],
+  ["nrc-reactor-status", "3n"],
+  ["uscg-bridge-closures", "3o"],
+  ["fema-recovery-centers", "3p"]
 ]

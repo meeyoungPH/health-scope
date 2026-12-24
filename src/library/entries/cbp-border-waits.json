@@ -1,0 +1,83 @@
+{
+  "id": "cbp-border-waits",
+  "kind": "dataset",
+  "family": "movement",
+  "title": "Border crossings: open or closed, and waits (CBP)",
+  "provider": "US CBP",
+  "description": "Land crossings with Canada and Mexico, one dot per port, colored by the longest current car wait. A wait older than 3 hours is not shown. Smaller ports that CBP gives no waits for are not here.",
+  "icon": "⇄",
+  "maintainer": "github:parkmee",
+  "coverage": {
+    "countries": [
+      "US"
+    ],
+    "bbox": [
+      -180,
+      13,
+      -64,
+      72
+    ]
+  },
+  "source": {
+    "format": "status",
+    "reader": "cbp-border",
+    "url": "https://bwt.cbp.gov/api/bwtnew",
+    "fetch": "proxied",
+    "cacheSeconds": 600,
+    "maxBytes": 4194304,
+    "maxFeatures": 500
+  },
+  "display": {
+    "color": "#3ddc97",
+    "label": "port",
+    "fields": [
+      "status",
+      "closed_crossings"
+    ],
+    "fieldLabels": {
+      "port": "Port",
+      "border": "Border",
+      "status": "Status",
+      "car_wait": "Longest car wait",
+      "truck_wait": "Longest truck wait",
+      "walking_wait": "Longest walking wait",
+      "crossings": "Car wait by crossing",
+      "closed_crossings": "Closed crossings",
+      "updated": "Wait measured"
+    },
+    "colorBy": {
+      "field": "status",
+      "colors": {
+        "Closed": "#ff5d5d",
+        "Open, wait of 60 minutes or more": "#ff9f43",
+        "Open, wait of 30 to 59 minutes": "#ffd43b",
+        "Open, wait under 30 minutes": "#3ddc97",
+        "Open, no current wait time": "#a0aec0"
+      },
+      "labels": {
+        "Open, wait of 60 minutes or more": "Wait of 60 minutes or more",
+        "Open, wait of 30 to 59 minutes": "Wait of 30 to 59 minutes",
+        "Open, wait under 30 minutes": "Wait under 30 minutes"
+      }
+    }
+  },
+  "freshness": {
+    "cadence": "hourly",
+    "field": "updated",
+    "staleAfterHours": 3,
+    "current": {
+      "field": "updated",
+      "withinHours": 4
+    }
+  },
+  "licence": {
+    "name": "CBP Border Wait Times: U.S. government work",
+    "url": "https://www.usa.gov/government-works"
+  },
+  "attribution": {
+    "text": "US Customs and Border Protection, Border Wait Times; port positions US DOT BTS",
+    "url": "https://bwt.cbp.gov/"
+  },
+  "status": "community",
+  "reviewed": "2026-12-24"
+}

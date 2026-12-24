@@ -16,6 +16,7 @@ import azStatewideImagery from './entries/az-statewide-imagery.json' with { type
 import bayernDop40 from './entries/bayern-dop40.json' with { type: 'json' };
 import bismarckMandanNd from './entries/bismarck-mandan-nd.json' with { type: 'json' };
 import bkgTopplusOpen from './entries/bkg-topplus-open.json' with { type: 'json' };
+import cbpBorderWaits from './entries/cbp-border-waits.json' with { type: 'json' };
 import cctvFloridaFl511 from './entries/cctv-florida-fl511.json' with { type: 'json' };
 import cctvLithuania from './entries/cctv-lithuania.json' with { type: 'json' };
 import cctvNycDot from './entries/cctv-nyc-dot.json' with { type: 'json' };
@@ -36,12 +37,14 @@ import epaToxicReleaseFacilities from './entries/epa-toxic-release-facilities.js
 import epaWastewaterPlants from './entries/epa-wastewater-plants.json' with { type: 'json' };
 import epaWaterSystems from './entries/epa-water-systems.json' with { type: 'json' };
 import epcEnglandWales from './entries/epc-england-wales.json' with { type: 'json' };
+import faaAirportStatus from './entries/faa-airport-status.json' with { type: 'json' };
 import faaAirportsHeliports from './entries/faa-airports-heliports.json' with { type: 'json' };
 import femaDialysisCenters from './entries/fema-dialysis-centers.json' with { type: 'json' };
 import femaDisasterDeclarations from './entries/fema-disaster-declarations.json' with { type: 'json' };
 import femaFloodZones from './entries/fema-flood-zones.json' with { type: 'json' };
 import femaOpenShelters from './entries/fema-open-shelters.json' with { type: 'json' };
 import femaPotentialShelters from './entries/fema-potential-shelters.json' with { type: 'json' };
+import femaRecoveryCenters from './entries/fema-recovery-centers.json' with { type: 'json' };
 import femaUsaStructures from './entries/fema-usa-structures.json' with { type: 'json' };
 import gbifOccurrenceDensity from './entries/gbif-occurrence-density.json' with { type: 'json' };
 import gdacsDisasterAlerts from './entries/gdacs-disaster-alerts.json' with { type: 'json' };
@@ -106,6 +109,7 @@ import njStatewideImagery from './entries/nj-statewide-imagery.json' with { type
 import noaaStormReports from './entries/noaa-storm-reports.json' with { type: 'json' };
 import noaaTideStations from './entries/noaa-tide-stations.json' with { type: 'json' };
 import noaaWildfireSmoke from './entries/noaa-wildfire-smoke.json' with { type: 'json' };
+import nrcReactorStatus from './entries/nrc-reactor-status.json' with { type: 'json' };
 import nrwDop from './entries/nrw-dop.json' with { type: 'json' };
 import nswImagery from './entries/nsw-imagery.json' with { type: 'json' };
 import ntadNationalBridges from './entries/ntad-national-bridges.json' with { type: 'json' };
@@ -128,6 +132,7 @@ import riStatewideImagery from './entries/ri-statewide-imagery.json' with { type
 import swisstopoSwissimage from './entries/swisstopo-swissimage.json' with { type: 'json' };
 import txStatewideImagery from './entries/tx-statewide-imagery.json' with { type: 'json' };
 import unionCountyOh from './entries/union-county-oh.json' with { type: 'json' };
+import uscgBridgeClosures from './entries/uscg-bridge-closures.json' with { type: 'json' };
 import usdaFarmsCounty from './entries/usda-farms-county.json' with { type: 'json' };
 import usdmDrought from './entries/usdm-drought.json' with { type: 'json' };
 import usdotWorkZones from './entries/usdot-work-zones.json' with { type: 'json' };
@@ -151,6 +156,7 @@ export const LIBRARY_MANIFESTS = Object.freeze([
   bayernDop40,
   bismarckMandanNd,
   bkgTopplusOpen,
+  cbpBorderWaits,
   cctvFloridaFl511,
   cctvLithuania,
   cctvNycDot,
@@ -171,12 +177,14 @@ export const LIBRARY_MANIFESTS = Object.freeze([
   epaWastewaterPlants,
   epaWaterSystems,
   epcEnglandWales,
+  faaAirportStatus,
   faaAirportsHeliports,
   femaDialysisCenters,
   femaDisasterDeclarations,
   femaFloodZones,
   femaOpenShelters,
   femaPotentialShelters,
+  femaRecoveryCenters,
   femaUsaStructures,
   gbifOccurrenceDensity,
   gdacsDisasterAlerts,
@@ -241,6 +249,7 @@ export const LIBRARY_MANIFESTS = Object.freeze([
   noaaStormReports,
   noaaTideStations,
   noaaWildfireSmoke,
+  nrcReactorStatus,
   nrwDop,
   nswImagery,
   ntadNationalBridges,
@@ -263,6 +272,7 @@ export const LIBRARY_MANIFESTS = Object.freeze([
   swisstopoSwissimage,
   txStatewideImagery,
   unionCountyOh,
+  uscgBridgeClosures,
   usdaFarmsCounty,
   usdmDrought,
   usdotWorkZones,
