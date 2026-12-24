@@ -1,6 +1,6 @@
 // The entity card's buttons and Material glyphs are the kit's: neither its
 // template nor the camera preview and nearby lists it renders hand-writes a
-// <button> or a Material Symbols span. The Ask GEV button's chat bubble is
+// <button> or a Material Symbols span. The Ask HealthScope button's chat bubble is
 // not a Material symbol the page loads, so it stays drawn as inline SVG; the
 // hero views (model, route globe, cockpit view, ground view, graphs) draw
 // their own pictures and have no controls.
@@ -32,7 +32,7 @@ test('the entity card hand-writes no button; each is a UiButton', () => {
   for (const markup of [card, camera, nearby, ...heroViews])
     assert.deepEqual(markup.match(/<button\b/gi) ?? [], []);
   // Photos, Route, 3D, Cockpit view, Find it, the cockpit entry, Fly to,
-  // Follow, Ask GEV and the title that flies to a HealthScope feature.
+  // Follow, Ask HealthScope and the title that flies to a HealthScope feature.
   assert.equal(card.match(/<UiButton\b/g)?.length, 10);
   assert.equal(card.match(/<UiCloseButton\b/g)?.length, 1);
   // A camera's bigger view and More info; its popup closes with a UiCloseButton.
@@ -76,7 +76,7 @@ test('the entity card hand-writes no Material glyph; each is a UiIcon', () => {
   }
 });
 
-test('the only inline SVG glyph is the Ask GEV chat bubble', () => {
+test('the only inline SVG glyph is the Ask HealthScope chat bubble', () => {
   const svgs = [...card.matchAll(/<svg\b[\s\S]*?<\/svg\s*>/g)].map((m) => m[0]);
   assert.equal(svgs.length, 1);
   assert.match(svgs[0], /<path d="M4 5h16v11H9l-5 4z" \/>/);

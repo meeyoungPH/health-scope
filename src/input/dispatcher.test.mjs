@@ -685,7 +685,7 @@ test('a move carries its pick-buffer position, sensor-corrected as a click is', 
 });
 
 test('the dispatcher is the package input export', async () => {
-  const exported = await import('gods-eye-view/input');
+  const exported = await import('healthscope/input');
   assert.equal(exported.inputFor, inputFor);
 });
 

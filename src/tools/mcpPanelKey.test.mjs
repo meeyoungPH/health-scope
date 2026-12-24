@@ -23,7 +23,7 @@ const readPage = async (server) => {
     jsonrpc: '2.0',
     id: 1,
     method: 'resources/read',
-    params: { uri: 'ui://gods-eye-view/globe' },
+    params: { uri: 'ui://healthscope/globe' },
   });
   return page.result.contents[0].text.match(/"panelKey":"([^"]+)"/)[1];
 };

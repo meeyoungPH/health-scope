@@ -32,12 +32,12 @@ try {
     );
     await page.waitForFunction(
       () =>
-        window.__godsEyeView?.styleManager?._cctvControls &&
+        window.__healthScope?.styleManager?._cctvControls &&
         document.getElementById('loading-screen')?.classList.contains('hidden'),
       { timeout: 60000 },
     );
     await page.evaluate(async () => {
-      const { dataManager, styleManager: manager } = window.__godsEyeView;
+      const { dataManager, styleManager: manager } = window.__healthScope;
       await dataManager.setEnabled('wind', true);
       manager.setPanelCollapsed('weather-panel', false, {
         persist: false,
@@ -119,7 +119,7 @@ try {
 
     for (const state of ['loading', 'error', 'retained', 'ready', 'idle']) {
       const result = await page.evaluate(async (state) => {
-        const owner = window.__godsEyeView.styleManager._cctvControls;
+        const owner = window.__healthScope.styleManager._cctvControls;
         const frame = owner._frame;
         owner._frame = {
           ...frame,
@@ -165,7 +165,7 @@ try {
     ]) {
       const result = await page.evaluate(
         async ({ calBadge, dirty }) => {
-          const owner = window.__godsEyeView.styleManager._cctvControls;
+          const owner = window.__healthScope.styleManager._cctvControls;
           document.getElementById('cctv-next-btn').focus();
           owner._renderCctvState({
             ...owner._cctvState,
@@ -196,14 +196,14 @@ try {
     }
     for (const theme of ['tactical', 'minimal']) {
       await page.evaluate(
-        (theme) => window.__godsEyeView.styleManager._setHudVariant(theme),
+        (theme) => window.__healthScope.styleManager._setHudVariant(theme),
         theme,
       );
       for (const width of [1440, 620, 390]) {
         await page.setViewport({ width, height: 900 });
         for (const panelId of ['cctv-panel', 'weather-panel']) {
           await page.evaluate(async (panelId) => {
-            const manager = window.__godsEyeView.styleManager;
+            const manager = window.__healthScope.styleManager;
             for (const other of ['cctv-panel', 'weather-panel']) {
               if (other !== panelId)
                 manager.setPanelCollapsed(other, true, {
@@ -261,7 +261,7 @@ try {
       }
     }
     const disposed = await page.evaluate(() => {
-      const owner = window.__godsEyeView.styleManager._cctvControls;
+      const owner = window.__healthScope.styleManager._cctvControls;
       const badge = document.getElementById('cctv-quality-chip');
       const text = badge.textContent;
       owner.destroy();

@@ -7,7 +7,7 @@ import { canvasOf, findFrame, rendererOf } from '../render/rendererOf.js';
 
 /** The live viewer's camera pose identity (Cesium-free read). */
 function readViewerCameraKey() {
-  return cameraPoseKey(globalThis.window?.__godsEyeView?.viewer);
+  return cameraPoseKey(globalThis.window?.__healthScope?.viewer);
 }
 // Viewport-screenshot size guards (M13). The old code clamped WIDTH only, so a
 // tall portrait window produced an oversized capture whose dc.send could throw.
@@ -19,7 +19,7 @@ const VIEWPORT_MAX_PIXELS = 1200 * 900;
 const VIEWPORT_MAX_ENCODED_BYTES = 200 * 1024;
 
 export async function captureViewportImage() {
-  const viewer = window.__godsEyeView?.viewer;
+  const viewer = window.__healthScope?.viewer;
   const source = canvasOf(viewer);
   if (!source || !source.width || !source.height) return null;
   // Clamp BOTH dimensions by a total-pixel budget so tall portrait windows are
@@ -42,7 +42,7 @@ export async function captureViewportImage() {
   const canvas = ctx.canvas;
   try {
     if (isNearlyBlackFrame(ctx, canvas.width, canvas.height)) {
-      console.warn('[GEV Voice] Skipped black Cesium viewport capture');
+      console.warn('[HealthScope Voice] Skipped black Cesium viewport capture');
       return null;
     }
     const dataUrl = canvas.toDataURL('image/jpeg', 0.74);
@@ -50,7 +50,7 @@ export async function captureViewportImage() {
     // would still overflow the data channel, skip the image rather than let the
     // send throw and strand the turn (M13). The caller falls through without it.
     if (estimateDataUrlBytes(dataUrl) > VIEWPORT_MAX_ENCODED_BYTES) {
-      console.warn('[GEV Voice] Skipped oversized viewport capture', {
+      console.warn('[HealthScope Voice] Skipped oversized viewport capture', {
         bytes: estimateDataUrlBytes(dataUrl),
         limit: VIEWPORT_MAX_ENCODED_BYTES,
       });
@@ -163,7 +163,7 @@ export function pointerCropRect({
  *   the crop's normalized bounds in the full canvas, or null.
  */
 export async function capturePointerCrop(screenPx) {
-  const viewer = window.__godsEyeView?.viewer;
+  const viewer = window.__healthScope?.viewer;
   const source = canvasOf(viewer);
   if (!source?.width || !source?.height || !screenPx) return null;
   const cssWidth = source.clientWidth || source.width;

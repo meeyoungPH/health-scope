@@ -29,11 +29,11 @@ try {
   async function waitForPausedStory() {
     await page.waitForSelector('#tlTrack', { visible: true, timeout: 60000 });
     await page.waitForFunction(
-      () => window.__godsEyeView?.styleManager.activeStyle === 'retro',
+      () => window.__healthScope?.styleManager.activeStyle === 'retro',
       { timeout: 30000 },
     );
     const timing = await page.evaluate(async () => {
-      const director = window.__godsEyeView.sceneDirector;
+      const director = window.__healthScope.sceneDirector;
       await director.whenIdle();
       return {
         elapsed: director.getPlaybackTimingState().snapshot.sceneElapsedSec,
@@ -48,7 +48,7 @@ try {
   await page.evaluate(() => history.back());
   await page.waitForSelector('#scrExplore', { visible: true });
   await page.waitForFunction(
-    () => window.__godsEyeView.styleManager.activeStyle === 'normal',
+    () => window.__healthScope.styleManager.activeStyle === 'normal',
   );
   await page.evaluate(() => history.forward());
   await waitForPausedStory();
@@ -64,7 +64,7 @@ try {
     await page.waitForFunction(
       () => {
         const snap =
-          window.__godsEyeView.sceneDirector.getPlaybackTimingState().snapshot;
+          window.__healthScope.sceneDirector.getPlaybackTimingState().snapshot;
         return snap?.running ? snap.sceneElapsedSec : false;
       },
       { timeout: 30000 },
@@ -75,15 +75,15 @@ try {
     `Play went on from ${resumedAt} s, not the paused 1.25 s`,
   );
   await page.click('#tlPlay');
-  await page.waitForFunction(() => !window.__godsEyeView.sceneDirector.running);
-  await page.evaluate(() => window.__godsEyeView.sceneDirector.whenIdle());
+  await page.waitForFunction(() => !window.__healthScope.sceneDirector.running);
+  await page.evaluate(() => window.__healthScope.sceneDirector.whenIdle());
   console.log('Play goes on from the paused time, not the start of the shot');
 
   const track = await page.$('#tlTrack');
   const box = await track.boundingBox();
   assert.ok(box.width > 0);
   await page.evaluate(() => {
-    const director = window.__godsEyeView.sceneDirector;
+    const director = window.__healthScope.sceneDirector;
     const seek = director.seekScene.bind(director);
     window.qaSeekProgress = [];
     director.seekScene = (...args) => {
@@ -104,12 +104,12 @@ try {
   assert.deepEqual(await page.evaluate(() => window.qaSeekProgress), []);
   await page.mouse.up();
   await page.waitForFunction(() => window.qaSeekProgress.length === 1);
-  await page.evaluate(() => window.__godsEyeView.sceneDirector.whenIdle());
+  await page.evaluate(() => window.__healthScope.sceneDirector.whenIdle());
   assert.equal(await page.evaluate(() => window.qaSeekProgress.length), 1);
   console.log('A timeline drag updates the preview before one released seek');
 
   const pose = () =>
-    page.evaluate(() => window.__godsEyeView.styleManager.getCameraState());
+    page.evaluate(() => window.__healthScope.styleManager.getCameraState());
   const before = await pose();
   await page.click('#railGev');
   await page.waitForFunction(
@@ -124,7 +124,7 @@ try {
   assert.ok(Math.abs(after.lon - before.lon) < 0.01);
   assert.ok(Math.abs(after.alt - before.alt) < 100);
   await page.waitForFunction(() => document.activeElement.id === 'hStories');
-  console.log('Open in GEV selects the scene without moving its camera');
+  console.log('Open in HealthScope selects the scene without moving its camera');
   await page.click('#scene-thumb-btn');
   await page.waitForFunction(() =>
     document
@@ -133,14 +133,14 @@ try {
   );
   console.log('Authoring captures an Esri thumbnail through the real renderer');
 
-  // This width is within GEV's phone layout and used to miss Stories' layout.
+  // This width is within HealthScope's phone layout and used to miss Stories' layout.
   await page.setViewport({ width: 710, height: 844 });
   await page.goto(url.href, { waitUntil: 'domcontentloaded' });
   await waitForPausedStory();
   await page.waitForFunction(() =>
     document.activeElement.matches('#scrStory .s-back'),
   );
-  console.log('The phone layout uses the same breakpoint as GEV');
+  console.log('The phone layout uses the same breakpoint as HealthScope');
 } finally {
   await browser.close();
 }

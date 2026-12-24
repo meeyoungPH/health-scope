@@ -273,13 +273,12 @@ test('no unchanged Realtime tool definition drifts silently', () => {
   ]);
   visualStyle.enum = [...visualStyle.enum, 'snow'];
   assert.equal(unchanged.length, 14);
-  // The HealthScope rename only changes the app name the descriptions use.
   const digest = createHash('sha256')
-    .update(JSON.stringify(unchanged).replaceAll('HealthScope', "God's Eye View"))
+    .update(JSON.stringify(unchanged))
     .digest('hex')
     .slice(0, 16);
   // Analyst additions and ISS wording correction are explicitly excluded above; all other tool definitions retain their pin.
-  assert.equal(digest, '25d1b902ecaa22fb', 'an unchanged Realtime tool definition drifted');
+  assert.equal(digest, '9e356002016baf89', 'an unchanged Realtime tool definition drifted');
 });
 
 test('Radio volume and mission speed share the Sharpen slider visual language', () => {

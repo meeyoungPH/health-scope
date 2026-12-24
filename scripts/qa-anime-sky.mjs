@@ -38,12 +38,12 @@ try {
     localStorage.setItem('gev:first-run-mission:v1', 'suppressed'),
   );
   await page.goto(URL_, { waitUntil: 'domcontentloaded' });
-  await page.waitForFunction(() => window.__godsEyeView?.viewer?.scene, {
+  await page.waitForFunction(() => window.__healthScope?.viewer?.scene, {
     timeout: 120000,
   });
   await page.waitForFunction(
     () => {
-      const sky = window.__godsEyeView.viewer.scene.skyBox;
+      const sky = window.__healthScope.viewer.scene.skyBox;
       return (
         sky?._milkyWayCubeMap &&
         sky?._starCommand &&
@@ -62,7 +62,7 @@ try {
         'run against the Vite dev server (needs .vite/deps/cesium.js)',
       );
     const C = await import(entry),
-      g = window.__godsEyeView,
+      g = window.__healthScope,
       v = g.viewer,
       s = v.scene;
     g.styleManager.setStyle('normal', { userInitiated: true });

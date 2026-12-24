@@ -208,7 +208,7 @@ const CLIP = { x: 380, y: 240, width: 480, height: 320 };
 
 /** Pixels in the clip close to the first import color (#39d0ff). */
 async function cyanPixels() {
-  await page.evaluate(() => window.__godsEyeView.viewer.scene.requestRender());
+  await page.evaluate(() => window.__healthScope.viewer.scene.requestRender());
   await wait(600);
   const base64 = await page.screenshot({
     clip: CLIP,
@@ -236,7 +236,7 @@ const state = () =>
     files: window.__gevGeoImport.list(),
     // The draw sets' hosts among the scene's primitives.
     dataSources: (() => {
-      const primitives = window.__godsEyeView.viewer.scene.primitives;
+      const primitives = window.__healthScope.viewer.scene.primitives;
       let n = 0;
       for (let i = 0; i < primitives.length; i++)
         if (String(primitives.get(i).drawSetId).startsWith('geo-import:'))
@@ -253,14 +253,14 @@ try {
   await page.waitForFunction(
     () =>
       window.__gevGeoImport &&
-      window.__godsEyeView?.viewer &&
+      window.__healthScope?.viewer &&
       document.getElementById('loading-screen')?.classList.contains('hidden'),
     { timeout: 90_000 },
   );
   await page.evaluate(async (view) => {
-    const viewer = window.__godsEyeView.viewer;
-    for (const id of window.__godsEyeView.dataManager.layers.keys())
-      await window.__godsEyeView.dataManager.setEnabled(id, false);
+    const viewer = window.__healthScope.viewer;
+    for (const id of window.__healthScope.dataManager.layers.keys())
+      await window.__healthScope.dataManager.setEnabled(id, false);
     viewer.imageryLayers.removeAll();
     viewer.terrainProvider = new window.__CESIUM__.EllipsoidTerrainProvider();
     viewer.scene.globe.baseColor = window.__CESIUM__.Color.BLACK;
@@ -304,11 +304,11 @@ try {
   );
   const cyanBefore = await cyanPixels();
   await page.evaluate(() => {
-    window.__godsEyeView.viewer.clock.shouldAnimate = false;
+    window.__healthScope.viewer.clock.shouldAnimate = false;
   });
   const clock = () =>
     page.evaluate(() => {
-      const c = window.__godsEyeView.viewer.clock;
+      const c = window.__healthScope.viewer.clock;
       const iso = (t) => window.__CESIUM__.JulianDate.toIso8601(t, 0);
       return {
         start: iso(c.startTime),
@@ -365,7 +365,7 @@ try {
     JSON.stringify(clockAfter) === JSON.stringify(clockBefore) &&
       (await page.evaluate(
         () =>
-          window.__godsEyeView.viewer.clockTrackedDataSource?.clock ===
+          window.__healthScope.viewer.clockTrackedDataSource?.clock ===
           undefined,
       )),
     `${JSON.stringify(clockBefore)} → ${JSON.stringify(clockAfter)}`,
@@ -459,13 +459,13 @@ try {
   await page.evaluate(() => {
     const tool = window.__gevGeoImport;
     const { sets } = tool.drawn(tool.list()[0].id);
-    const primitives = window.__godsEyeView.viewer.scene.primitives;
+    const primitives = window.__healthScope.viewer.scene.primitives;
     for (let i = 0; i < primitives.length; i++)
       if (primitives.get(i).drawSetId === sets.icons)
         primitives.get(i).show = false;
   });
   await page.evaluate((view) => {
-    const viewer = window.__godsEyeView.viewer;
+    const viewer = window.__healthScope.viewer;
     viewer.camera.cancelFlight?.();
     viewer.camera.setView({
       destination: window.__CESIUM__.Cartesian3.fromDegrees(
@@ -525,7 +525,7 @@ try {
 
   // Dropped onto the globe, as a person drags from their file manager.
   await page.evaluate((text) => {
-    const container = window.__godsEyeView.viewer.container;
+    const container = window.__healthScope.viewer.container;
     const transfer = new DataTransfer();
     transfer.items.add(
       new File([text], 'dropped.geojson', { type: 'application/geo+json' }),
@@ -555,7 +555,7 @@ try {
     transfer.items.add(
       new File(['just some notes'], 'notes.txt', { type: 'text/plain' }),
     );
-    window.__godsEyeView.viewer.container.dispatchEvent(
+    window.__healthScope.viewer.container.dispatchEvent(
       new DragEvent('drop', {
         dataTransfer: transfer,
         bubbles: true,

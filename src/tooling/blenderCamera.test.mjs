@@ -517,7 +517,7 @@ test('USD stage is Z-up meters with one camera per shot and per-frame matrices',
     `endTimeCode = ${samples.timeline.frameEnd}`,
     'timeCodesPerSecond = 30',
     'framesPerSecond = 30',
-    'defaultPrim = "GEV"',
+    'defaultPrim = "HealthScope"',
   ])
     assert.ok(usda.includes(`\n    ${line}\n`), line);
   assert.match(usda, /userProperties:gevSchema = "gev\.camera-usd\.v1"/);

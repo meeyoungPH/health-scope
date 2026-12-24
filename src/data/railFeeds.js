@@ -414,7 +414,7 @@ const CC_BY_4_URL = 'https://creativecommons.org/licenses/by/4.0/';
  * Entur (Norway). `ET-Client-Name` is mandatory (`<company>-<application>`);
  * unidentified clients may be blocked. The feeds refresh every 15 s.
  */
-const ENTUR_HEADERS = Object.freeze({ 'ET-Client-Name': 'godseyeview-rail' });
+const ENTUR_HEADERS = Object.freeze({ 'ET-Client-Name': 'healthscope-rail' });
 const ENTUR_LIMITS = Object.freeze({
   quote: 'This dataset is updated every 15 seconds.',
   note: 'No realtime rate limit is published; each codespace is polled at most every 15 s, filtered with ?datasource= so only that operator is fetched.',
@@ -983,9 +983,9 @@ export const RAIL_FEED_REGISTRY = Object.freeze([
     // 6.5 MB live-trains list on every poll to learn each train's type.
     url: 'https://rata.digitraffic.fi/api/v1/trains/gtfs-rt-locations',
     tripUpdatesUrl: 'https://rata.digitraffic.fi/api/v1/trains/gtfs-rt-updates',
-    headers: Object.freeze({ 'Digitraffic-User': 'GodsEyeView/RailLayer' }),
+    headers: Object.freeze({ 'Digitraffic-User': 'HealthScope/RailLayer' }),
     staticHeaders: Object.freeze({
-      'Digitraffic-User': 'GodsEyeView/RailLayer',
+      'Digitraffic-User': 'HealthScope/RailLayer',
     }),
     limits: Object.freeze({
       quote: 'Real time feed is updated every 10 seconds',

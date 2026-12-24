@@ -24,14 +24,13 @@ const stable = (value) =>
       : value;
 
 test('the complete Realtime tool payload pins the manifest-generated layer release', () => {
-  // The HealthScope rename only changes the app name the descriptions use.
   const digest = createHash('sha256')
     .update(
       JSON.stringify(
         stable(
           GEV_REALTIME_TOOLS.filter((tool) => tool.name !== 'set_cyber_sonar'),
         ),
-      ).replaceAll('HealthScope', "God's Eye View"),
+      ),
     )
     .digest('hex');
   assert.equal(
@@ -65,7 +64,7 @@ test('the complete Realtime tool payload pins the manifest-generated layer relea
     // visual style; set_cyber_sonar is excluded above).
     // The Space Missions panel adds one panel target.
     // Fire Perimeters queries add lastGrowthTime.
-    '2be49b7634a7b74b756a68cf80835ee36411e087edb549eb39f1ce7310afe60f',
+    'b5fa98975e44b105c7fe67c3214c24acde5a0b8f129925a1686f86d502bb78f7',
   );
 });
 

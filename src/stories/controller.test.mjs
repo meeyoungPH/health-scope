@@ -1,4 +1,4 @@
-// The Stories controller: what it leaves behind in history and on GEV's
+// The Stories controller: what it leaves behind in history and on HealthScope's
 // globe when Stories opens and closes.
 import '../testSupport/registerDom.mjs';
 import { registerHooks } from 'node:module';
@@ -275,7 +275,7 @@ test('reopening while a scene tears down keeps the view from before Stories', as
   controller.destroy();
 });
 
-test('after a GEV scene, the person’s view comes back once the scene has torn down', async () => {
+test('after a HealthScope scene, the person’s view comes back once the scene has torn down', async () => {
   const { controller, director, camera } = setup();
   controller.open();
   controller.openStory('gev:bhote-koshi-nepal-scene');
@@ -357,7 +357,7 @@ test('Back to Explore after a related story steps past both stories', (t) => {
   controller.destroy();
 });
 
-test('Back to Explore keeps the returned story and finishes a queued Open in GEV', async (t) => {
+test('Back to Explore keeps the returned story and finishes a queued Open in HealthScope', async (t) => {
   const { controller, director, store } = setup();
   t.after(() => controller.destroy());
   const steps = recordGo(t);
@@ -427,7 +427,7 @@ test('a second Close after a quick reopen still waits for the scene to tear down
   director.running = true;
   const first = controller.close({ keepCamera: true });
   controller.open(); // reopened while the scene is still stopping
-  const closing = controller.close(); // Explore: no GEV story on screen
+  const closing = controller.close(); // Explore: no HealthScope story on screen
   assert.ok(closing, 'this Close waits too');
   assert.equal(camera.views.length, 0, 'nothing restored yet');
   setTimeout(() => (director.running = false), 120);
@@ -487,7 +487,7 @@ test('a new story link puts Explore under the story', async (t) => {
   controller.destroy();
 });
 
-test('Open in GEV hands a GEV scene to the Scenes panel at its current shot', async () => {
+test('Open in HealthScope hands a HealthScope scene to the Scenes panel at its current shot', async () => {
   const { controller, store, director, camera } = setup();
   controller.open();
   controller.openStory('gev:bhote-koshi-nepal-scene');
@@ -580,7 +580,7 @@ test('a second browser Back during scene teardown supersedes the Stories restore
   controller.destroy();
 });
 
-test('Close after a GEV scene puts the share state back once the step back lands', async (t) => {
+test('Close after a HealthScope scene puts the share state back once the step back lands', async (t) => {
   const { controller, director } = setup();
   const steps = recordGo(t);
   const restored = director.styleManager.shareLinkManager.restored;
@@ -596,7 +596,7 @@ test('Close after a GEV scene puts the share state back once the step back lands
   controller.destroy();
 });
 
-test('Open in GEV steps back over Stories without putting the old view back', async (t) => {
+test('Open in HealthScope steps back over Stories without putting the old view back', async (t) => {
   const share = new ShareLinkManager(
     {},
     {
@@ -655,7 +655,7 @@ test('a step back that never lands gives up and runs what was waiting', async (t
   controller.destroy();
 });
 
-test('a reloaded Stories entry drops the share hash GEV wrote on boot', async () => {
+test('a reloaded Stories entry drops the share hash HealthScope wrote on boot', async () => {
   setActivePinia(createPinia());
   history.replaceState(
     { gevStories: { stories: 'explore', depth: 1, explore: 1 } },
@@ -736,7 +736,7 @@ test('Back to Explore after a scene puts the look back once the scene has torn d
   const share = director.styleManager.shareLinkManager;
   const original = 'v=2&lat=1&style=normal';
   share.snapshotHash = () => original;
-  // GEV's restore writes the hash it applies; Explore's address drops it.
+  // HealthScope's restore writes the hash it applies; Explore's address drops it.
   share.restore = function (hash) {
     this.restored.push(hash);
     history.replaceState(history.state, '', `${location.search}#${hash}`);
@@ -863,7 +863,7 @@ test('Explore tours from story to story once idle, stops on a pick or a touch, a
   controller.destroy();
 });
 
-test('a new Explore link keeps the address free of the share hash GEV writes as Stories opens', async () => {
+test('a new Explore link keeps the address free of the share hash HealthScope writes as Stories opens', async () => {
   setActivePinia(createPinia());
   history.replaceState(
     null,
@@ -935,7 +935,7 @@ test('a saved scene’s topics become Explore chips, and its captured card image
   controller.destroy();
 });
 
-test('Close after a story puts AUTHORING’s own selection back; Open in GEV keeps the story’s', async () => {
+test('Close after a story puts AUTHORING’s own selection back; Open in HealthScope keeps the story’s', async () => {
   const { controller, director } = setup();
   director.selection = () => ({ sceneId: null, shotId: null });
   controller.open();

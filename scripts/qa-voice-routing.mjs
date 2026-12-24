@@ -14,7 +14,7 @@
  *
  *  LAYER 2 — BEHAVIOR (free, deterministic, no model):
  *    Drives window.__gevVoiceCommands.runner(toolName, args) in a headless
- *    page against the dev server and asserts world state via __godsEyeView /
+ *    page against the dev server and asserts world state via __healthScope /
  *    __gevAnnotations (camera altitude bands, annotation counts, route
  *    geometry, framing modes). This is the instrument that later gates new
  *    tools (analyst queries, camera verbs) without anyone speaking.
@@ -716,11 +716,11 @@ async function runDeixisLiveLayer() {
       timeout: 60000,
     });
     await page.waitForFunction(
-      () => window.__godsEyeView?.viewer && window.__gevVoiceCommands?.session,
+      () => window.__healthScope?.viewer && window.__gevVoiceCommands?.session,
       { timeout: 120000, polling: 250 },
     );
     await page.evaluate(() =>
-      window.__godsEyeView.viewer.camera.cancelFlight(),
+      window.__healthScope.viewer.camera.cancelFlight(),
     );
     await run('fly_to_location', { query: 'Austin, Texas' });
     await settle(9000);
@@ -769,7 +769,7 @@ async function runDeixisLiveLayer() {
           let at = p;
           if (p?.aircraftId) {
             // Aircraft move: project the contact's live position in this step.
-            const { viewer, dataManager } = window.__godsEyeView;
+            const { viewer, dataManager } = window.__healthScope;
             // The billboard position, which is what the pick hits.
             const found = (
               dataManager.layers
@@ -865,8 +865,8 @@ async function runDeixisLiveLayer() {
     }
 
     const size = await page.evaluate(() => ({
-      w: window.__godsEyeView.viewer.scene.canvas.clientWidth,
-      h: window.__godsEyeView.viewer.scene.canvas.clientHeight,
+      w: window.__healthScope.viewer.scene.canvas.clientWidth,
+      h: window.__healthScope.viewer.scene.canvas.clientHeight,
     }));
     const events = await turn('How many flights are around here?', {
       x: size.w * 0.3,
@@ -985,7 +985,7 @@ function summarizeSpeech(logDir) {
 /** An on-screen aircraft whose billboard really answers a pick, or null. */
 function findPickableAircraft(page) {
   return page.evaluate(() => {
-    const { viewer, dataManager } = window.__godsEyeView;
+    const { viewer, dataManager } = window.__healthScope;
     const module = dataManager.layers.get('flights')?.module;
     const canvas = viewer.scene.canvas;
     const eye = viewer.camera.positionWC;
@@ -1159,7 +1159,7 @@ async function runDeixisBehavior(page, run, settle) {
     await shot('result-card.png');
     const tracked = await run('track_entity', { query: 'pointer' });
     const trackedId = await page.evaluate(() => {
-      const info = window.__godsEyeView.dataManager.layers
+      const info = window.__healthScope.dataManager.layers
         .get('flights')
         ?.module?.getTrackedInfo?.();
       return info?.icao24 || info?.id || null;
@@ -1177,7 +1177,7 @@ async function runDeixisBehavior(page, run, settle) {
 
   // D2 — bare ground: the chip gives coordinates and "around here" is a radius.
   const size = await page.evaluate(() => {
-    const canvas = window.__godsEyeView.viewer.scene.canvas;
+    const canvas = window.__healthScope.viewer.scene.canvas;
     return { w: canvas.clientWidth, h: canvas.clientHeight };
   });
   let groundTurn = null;
@@ -1389,14 +1389,14 @@ async function runBehaviorLayer() {
     });
     await page.waitForFunction(
       () =>
-        window.__godsEyeView?.viewer &&
+        window.__healthScope?.viewer &&
         window.__gevVoiceCommands?.runner &&
         window.__gevAnnotations,
       { timeout: 120000, polling: 250 },
     );
     // House rule: the intro flight clobbers teleports issued mid-flight.
     await page.evaluate(() =>
-      window.__godsEyeView.viewer.camera.cancelFlight(),
+      window.__healthScope.viewer.camera.cancelFlight(),
     );
 
     const run = (name, args) =>
@@ -1414,7 +1414,7 @@ async function runBehaviorLayer() {
       );
     const camState = () =>
       page.evaluate(() => {
-        const c = window.__godsEyeView.viewer.camera;
+        const c = window.__healthScope.viewer.camera;
         const p = c.positionCartographic;
         return {
           lat: (p.latitude * 180) / Math.PI,
@@ -1465,7 +1465,7 @@ async function runBehaviorLayer() {
     // final tween frame. Cancel that already-arrived flight so the assertion
     // measures Radio's camera ownership, not residual navigation motion.
     await page.evaluate(() =>
-      window.__godsEyeView.viewer.camera.cancelFlight(),
+      window.__healthScope.viewer.camera.cancelFlight(),
     );
     await settle(250);
     const radioCameraBefore = await camState();
@@ -1598,7 +1598,7 @@ async function runBehaviorLayer() {
     // camera policy with synthetic target records only. This proves ordering
     // without claiming that the live AIS stream delivered a vessel.
     const ownerTransfer = await page.evaluate(async () => {
-      const app = window.__godsEyeView;
+      const app = window.__healthScope;
       const runner = window.__gevVoiceCommands?.runner;
       const { viewer, dataManager, styleManager } = app || {};
       const fireEntry = dataManager?.layers?.get('local-firms');
@@ -1832,7 +1832,7 @@ async function runBehaviorLayer() {
     await page
       .waitForFunction(
         () =>
-          window.__godsEyeView.viewer.camera.positionCartographic.height /
+          window.__healthScope.viewer.camera.positionCartographic.height /
             1000 >
           12000,
         { timeout: 30_000, polling: 250 },
@@ -1853,7 +1853,7 @@ async function runBehaviorLayer() {
     await page
       .waitForFunction(
         () =>
-          window.__godsEyeView.viewer.camera.positionCartographic.height /
+          window.__healthScope.viewer.camera.positionCartographic.height /
             1000 <
           900,
         { timeout: 40_000, polling: 250 },
@@ -1923,7 +1923,7 @@ async function runBehaviorLayer() {
     // (6c) move_camera orbit ONCE: bounded eased ~30° heading advance.
     const heading = () =>
       page.evaluate(
-        () => (window.__godsEyeView.viewer.camera.heading * 180) / Math.PI,
+        () => (window.__healthScope.viewer.camera.heading * 180) / Math.PI,
       );
     let h0 = await heading();
     r = await run('move_camera', { motion: 'orbit', mode: 'once' });
@@ -2051,7 +2051,7 @@ async function runBehaviorLayer() {
         mode: 'continuous',
       });
       const trackingReleased = await page.evaluate(
-        () => !window.__godsEyeView.viewer.trackedEntity,
+        () => !window.__healthScope.viewer.trackedEntity,
       );
       const orbitStop = await run('move_camera', { motion: 'stop' });
       report(
@@ -2086,7 +2086,7 @@ async function runBehaviorLayer() {
       await run('fly_to_location', { query: 'Austin, Texas' });
       await settle(6000);
       const stillTracked = await page.evaluate(() =>
-        Boolean(window.__godsEyeView.viewer.trackedEntity),
+        Boolean(window.__healthScope.viewer.trackedEntity),
       );
       const camHere = await camState();
       const nearAustin =
@@ -2105,7 +2105,7 @@ async function runBehaviorLayer() {
 
     // (6e5) tilt at the clamp answers honestly instead of silently no-oping.
     await page.evaluate(() => {
-      const c = window.__godsEyeView.viewer.camera;
+      const c = window.__healthScope.viewer.camera;
       c.setView({
         orientation: {
           heading: c.heading,
@@ -2175,7 +2175,7 @@ async function runBehaviorLayer() {
     r = await run('set_context_mode', { mode: 'contacts' });
     await settle(2500);
     const contextEntered = await page.evaluate(
-      () => window.__godsEyeView?.styleManager?.getContextModeState?.() || null,
+      () => window.__healthScope?.styleManager?.getContextModeState?.() || null,
     );
     report(
       r?.ok === true && contextEntered?.mode === 'flights',
@@ -2194,12 +2194,12 @@ async function runBehaviorLayer() {
     // (9b) Cockpit entry with nothing to fly is an honest failure, never a
     // silent success that leaves the operator staring at an unchanged map.
     const cockpitBefore = await page.evaluate(() =>
-      Boolean(window.__godsEyeView?.styleManager?.cockpitView?.active),
+      Boolean(window.__healthScope?.styleManager?.cockpitView?.active),
     );
     r = await run('control_cockpit', { action: 'enter' });
     await settle(1200);
     const cockpitAfter = await page.evaluate(() =>
-      Boolean(window.__godsEyeView?.styleManager?.cockpitView?.active),
+      Boolean(window.__healthScope?.styleManager?.cockpitView?.active),
     );
     // Either it genuinely entered (an aircraft was tracked) or it refused with
     // a reason — the one thing it must never do is claim success while inert.
@@ -2222,7 +2222,7 @@ async function runBehaviorLayer() {
     // (9d) An unavailable context mode is refused, and the live mode survives.
     r = await run('set_context_mode', { mode: 'orbital-weather' });
     const contextAfterRefusal = await page.evaluate(
-      () => window.__godsEyeView?.styleManager?.getContextModeState?.() || null,
+      () => window.__healthScope?.styleManager?.getContextModeState?.() || null,
     );
     report(
       r?.ok === false &&
@@ -2243,7 +2243,7 @@ async function runBehaviorLayer() {
       limit: 3,
     });
     const awarenessFlights = await page.evaluate(() => {
-      const snap = window.__godsEyeView?.dataManager?.layers
+      const snap = window.__healthScope?.dataManager?.layers
         ?.get('military-awareness')
         ?.module?.getContextSnapshot?.();
       const cohort = snap?.cohorts?.find((c) => c.id === 'flights');
@@ -2268,7 +2268,7 @@ async function runBehaviorLayer() {
     // airliner.
     if (
       await page.evaluate(() =>
-        Boolean(window.__godsEyeView?.styleManager?.cockpitView?.active),
+        Boolean(window.__healthScope?.styleManager?.cockpitView?.active),
       )
     ) {
       await run('control_cockpit', { action: 'exit' });
@@ -2281,7 +2281,7 @@ async function runBehaviorLayer() {
     await settle(1200);
     const layerAfter = r?.state?.subject?.layerId ?? null;
     const cockpitOn = await page.evaluate(() =>
-      Boolean(window.__godsEyeView?.styleManager?.cockpitView?.active),
+      Boolean(window.__healthScope?.styleManager?.cockpitView?.active),
     );
     report(
       (r?.ok === true && layerAfter === 'military' && cockpitOn) ||
@@ -2300,7 +2300,7 @@ async function runBehaviorLayer() {
       targetLayer: 'ais-live-vessels',
     });
     const vesselCockpit = await page.evaluate(() =>
-      Boolean(window.__godsEyeView?.styleManager?.cockpitView?.active),
+      Boolean(window.__healthScope?.styleManager?.cockpitView?.active),
     );
     report(
       r?.ok === false &&
@@ -2314,7 +2314,7 @@ async function runBehaviorLayer() {
     r = await run('set_context_mode', { mode: 'off' });
     await settle(2000);
     const contextExited = await page.evaluate(
-      () => window.__godsEyeView?.styleManager?.getContextModeState?.() || null,
+      () => window.__healthScope?.styleManager?.getContextModeState?.() || null,
     );
     report(
       r?.ok !== false && !contextExited?.mode,
@@ -2330,7 +2330,7 @@ async function runBehaviorLayer() {
     r = await run('control_cockpit', { action: 'status' });
     const gateReport = r?.state || {};
     const cockpitBeforeGate = await page.evaluate(() =>
-      Boolean(window.__godsEyeView?.styleManager?.cockpitView?.active),
+      Boolean(window.__healthScope?.styleManager?.cockpitView?.active),
     );
     report(
       gateReport.active === false &&
@@ -2348,10 +2348,10 @@ async function runBehaviorLayer() {
     // rather than the voice tool's own Contacts bootstrap.
     const gated = await page.evaluate(
       () =>
-        window.__godsEyeView?.styleManager?.controlCockpit?.('enter') || null,
+        window.__healthScope?.styleManager?.controlCockpit?.('enter') || null,
     );
     const cockpitAfterGate = await page.evaluate(() =>
-      Boolean(window.__godsEyeView?.styleManager?.cockpitView?.active),
+      Boolean(window.__healthScope?.styleManager?.cockpitView?.active),
     );
     report(
       gated?.ok === true
@@ -2362,7 +2362,7 @@ async function runBehaviorLayer() {
     );
     if (cockpitAfterGate)
       await page.evaluate(() =>
-        window.__godsEyeView?.styleManager?.controlCockpit?.('exit'),
+        window.__healthScope?.styleManager?.controlCockpit?.('exit'),
       );
 
     await runBundledOutlineScenarios({
@@ -2426,7 +2426,7 @@ async function runBundledOutlineScenarios({
   for (const scenario of BUNDLED_OUTLINES) {
     const label = `behavior: "outline ${scenario.target}" draws the bundled ${scenario.pack} outline`;
     await page.evaluate(({ lat, lon }) => {
-      const { viewer } = window.__godsEyeView;
+      const { viewer } = window.__healthScope;
       viewer.camera.cancelFlight();
       viewer.camera.setView({
         destination: viewer.scene.globe.ellipsoid.cartographicToCartesian({
@@ -2530,7 +2530,7 @@ async function runGeometryScenarios({ page, run, settle, overpassRequests }) {
   const nominatimStart = nominatimCount();
   const overpassStart = overpassRequests.length;
   const teleport = (lat, lon, height, pitch = -90) => page.evaluate(({ lat, lon, height, pitch }) => {
-    const { viewer } = window.__godsEyeView;
+    const { viewer } = window.__healthScope;
     viewer.camera.cancelFlight();
     viewer.camera.setView({
       destination: viewer.scene.globe.ellipsoid.cartographicToCartesian({
@@ -2675,7 +2675,7 @@ async function runGeometryScenarios({ page, run, settle, overpassRequests }) {
   t0 = Date.now();
   r = await run('find_imagery', { areaId: ferry?.areaId || 'missing' });
   timings.imageryMs = Date.now() - t0;
-  const pinned = await page.evaluate(() => window.__godsEyeView.dataManager.layers.get('recent-imagery')?.module?.getSnapshot?.().pins?.a?.key || null);
+  const pinned = await page.evaluate(() => window.__healthScope.dataManager.layers.get('recent-imagery')?.module?.getSnapshot?.().pins?.a?.key || null);
   if (r?.code === 'CATALOG_UNAVAILABLE' || r?.code === 'SEARCH_TIMEOUT') {
     skipped('geometry: "find recent imagery of this area" pins the best acquisition', `catalog: ${r?.error}`);
   } else {
@@ -2730,7 +2730,7 @@ async function runOutlineAcceptance({
   if (SHOT_DIR) fs.mkdirSync(path.resolve(ROOT, SHOT_DIR), { recursive: true });
 
   const teleport = (ask) => page.evaluate(({ lat, lon, height }) => {
-    const { viewer } = window.__godsEyeView;
+    const { viewer } = window.__healthScope;
     viewer.camera.cancelFlight();
     viewer.camera.setView({
       destination: viewer.scene.globe.ellipsoid.cartographicToCartesian({

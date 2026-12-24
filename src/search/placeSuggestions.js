@@ -151,7 +151,7 @@ const US_ZIP4 = new RegExp(
 function privacyReason(text) {
   // Full-width forms ("４１１１", "＠", "ｐａｓｓｗｏｒｄ") and digits of any
   // script ("٤١١١", "४१११") read as their plain forms first, as the place
-  // service and GEV would receive them.
+  // service and HealthScope would receive them.
   // Format characters (zero-width spaces and joiners) are dropped, so
   // "pass\u200bword" reads as "password", and curly apostrophes made
   // straight ("parola d’ordine").

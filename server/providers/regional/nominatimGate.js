@@ -23,9 +23,7 @@ const PUBLIC_NOMINATIM_HOST = 'nominatim.openstreetmap.org';
  * application. The identity is stable: it is never rotated or varied.
  */
 const NOMINATIM_HEADERS = Object.freeze({
-  'User-Agent':
-    'gods-eye-view/0.1 (+https://github.com/bilawalsidhu/gods-eye-view)',
-  Referer: 'https://github.com/bilawalsidhu/gods-eye-view',
+  'User-Agent': 'healthscope/0.1',
 });
 
 /** Absolute policy maximum is one request per second; 1.1 s absorbs jitter. */

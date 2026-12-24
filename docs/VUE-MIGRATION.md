@@ -182,11 +182,11 @@ are text characters, not Material symbols, and stay plain spans.
 The entity card's buttons are ghost `UiButton`s: its four preview buttons
 (Photos, Route, 3D, Cockpit view) are pressed toggles with `active`, Follow
 is one with `entity-card__action--on`, and the cockpit entry, Fly to and
-Ask GEV are plain buttons; so are the camera preview's bigger-view and More
+Ask HealthScope are plain buttons; so are the camera preview's bigger-view and More
 info buttons and the nearby lists' rows (`SpotConditions`, which the
 context view shows too). Their glyphs are `UiIcon`s with `:size="null"`,
 so entity-card.css and spot-conditions.css still size them
-(`src/ui/kit/entityCardControls.test.mjs` pins it). Ask GEV's chat bubble
+(`src/ui/kit/entityCardControls.test.mjs` pins it). Ask HealthScope's chat bubble
 stays inline SVG, since no Material symbol the page loads draws it.
 The command dock's buttons (the six style buttons, the two tray toggles,
 Location's collapse and the search toggle, beside the pins and pills that
@@ -200,11 +200,11 @@ expand and the TR-3B chip) are ghost `UiButton`s; the tabs and Contacts
 are `role="tab"` controls, chosen through `aria-selected` with their own
 `active` class rather than `pressed`. The view context it shows while
 nothing is picked (a worldwide tile that turns a layer on, an item's row,
-the place and layer chips and Ask GEV) is on the kit too, and the glyphs of
+the place and layer chips and Ask HealthScope) is on the kit too, and the glyphs of
 all three are `UiIcon`s with `:size="null"`, so their site rules still size
 them; an item's motion glyph keeps `role="img"` and its name, with the
 kit's `aria-hidden` taken off (`src/ui/kit/commandDockControls.test.mjs`
-pins it). Ask GEV's chat bubble stays inline SVG.
+pins it). Ask HealthScope's chat bubble stays inline SVG.
 The Layer Finder's buttons (Search, Filter, the filter menu's Status and
 Category options and the bar's two clear chips) are ghost `UiButton`s.
 Search and the options are pressed toggles; the options' pressed class is
@@ -281,7 +281,7 @@ from what the photo viewer presents rather than built in script. Its ‹ and
 › are ghost `UiButton`s, not pressed toggles, whose glyphs are text
 characters; the viewer builds no element, and the street-level layer it
 belongs to needs no Vue (`src/ui/kit/streetLevelPhotoControls.test.mjs`
-pins it). The notice the God's Eye View panel page shows when it loses its
+pins it). The notice the HealthScope panel page shows when it loses its
 3D graphics (`#status`, in `src/app/globePanelRuntime.js`) stays built in
 script: that script is sent to the host as source text and runs in the
 host's panel page before the app loads, so it can import nothing.

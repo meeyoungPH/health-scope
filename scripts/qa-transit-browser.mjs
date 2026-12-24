@@ -43,7 +43,7 @@ export function boundPageEvaluations(page, defaultTimeoutMs = 30000) {
 
 export async function reportTransitVisibility(page, label) {
   const result = await page.evaluate(() => {
-    const app = window.__godsEyeView;
+    const app = window.__healthScope;
     const layer = app.dataManager.layers.get('transit').module;
     const state = layer._transitStateForTest();
     return {
@@ -78,7 +78,7 @@ export async function restoreRetainedTransit(retained) {
       error: 'No multi-fix history observed during the probe',
       unexercised: true,
     };
-  const app = window.__godsEyeView;
+  const app = window.__healthScope;
   await app.dataManager.setEnabled('transit', true, { source: 'qa' });
   const layer = app.dataManager.layers.get('transit').module;
   const state = layer._transitStateForTest();
@@ -121,7 +121,7 @@ export async function restoreRetainedTransit(retained) {
 
 export async function sampleTransitPixels(page, palette) {
   return page.evaluate(async (palette) => {
-    const app = window.__godsEyeView;
+    const app = window.__healthScope;
     const state = app.dataManager.layers
       .get('transit')
       .module._transitStateForTest();
@@ -161,8 +161,8 @@ export async function sampleTransitPixels(page, palette) {
         );
       }, 5000);
       const remove =
-        window.__godsEyeView.viewer.scene.postRender.addEventListener(() => {
-          const app = window.__godsEyeView;
+        window.__healthScope.viewer.scene.postRender.addEventListener(() => {
+          const app = window.__healthScope;
           const layer = app.dataManager.layers.get('transit').module;
           const state = layer._transitStateForTest();
           const scene = app.viewer.scene;
@@ -661,21 +661,21 @@ export async function sampleTransitPixels(page, palette) {
           );
           resolve(out);
         });
-      window.__godsEyeView.viewer.scene.requestRender();
+      window.__healthScope.viewer.scene.requestRender();
     });
   }, palette);
 }
 
 /** A fleet-to-fleet comparison must not inherit the city's selected marker. */
 export function readTransitFleetStyle({ key, resetSelection = false } = {}) {
-  const layer = window.__godsEyeView.dataManager.layers.get('transit').module;
+  const layer = window.__healthScope.dataManager.layers.get('transit').module;
   const state = layer._transitStateForTest();
   if (resetSelection) layer._transitPartsForTest().selection.clearSelection();
   const entry = key
     ? state._vehicles.get(key)
     : [...state._vehicles.values()].find((e) => e.marker?.show);
   // The billboard the draw port drew for it, in either of the layer's sets.
-  const scene = window.__godsEyeView.viewer.scene;
+  const scene = window.__healthScope.viewer.scene;
   const setIds = layer._transitSetIdsForTest();
   let billboard = null;
   for (let i = 0; entry && !billboard && i < scene.primitives.length; i++) {

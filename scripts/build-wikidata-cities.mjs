@@ -48,7 +48,7 @@ import {
 
 const ENDPOINT = 'https://query.wikidata.org/sparql';
 const USER_AGENT =
-  'gods-eye-view-places-builder/0.2 (offline data pack; one-off build; https://github.com/bilawalsidhu/gods-eye-view)';
+  'healthscope-places-builder/0.2 (offline data pack; one-off build)';
 const SETTLEMENT = 'Q486972';
 const PAUSE_MS = 1500;
 const LABEL_BATCH = 400;

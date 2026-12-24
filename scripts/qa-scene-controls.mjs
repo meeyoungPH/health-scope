@@ -35,13 +35,13 @@ try {
   );
   await page.waitForFunction(
     () =>
-      window.__godsEyeView?.sceneDirector?._controls &&
+      window.__healthScope?.sceneDirector?._controls &&
       document.getElementById('loading-screen')?.classList.contains('hidden'),
     { timeout: 60000 },
   );
   await page.evaluate(() => {
     window.__qaSceneState = [];
-    window.__godsEyeView.sceneDirector.subscribe((notification) =>
+    window.__healthScope.sceneDirector.subscribe((notification) =>
       window.__qaSceneState.push(notification),
     );
   });
@@ -55,9 +55,9 @@ try {
   check(
     'New creates and selects a persisted empty scene',
     await page.evaluate(() => {
-      const director = window.__godsEyeView.sceneDirector;
+      const director = window.__healthScope.sceneDirector;
       const saved = JSON.parse(
-        localStorage.getItem('godsEyeView.sceneProject.v2'),
+        localStorage.getItem('healthScope.sceneProject.v2'),
       );
       return (
         director._getSelectedScene().shots.length === 0 &&
@@ -74,7 +74,7 @@ try {
   check(
     'Capture stores the actual camera and visual state',
     await page.evaluate(() => {
-      const director = window.__godsEyeView.sceneDirector;
+      const director = window.__healthScope.sceneDirector;
       const shot = director._getSelectedScene().shots[0];
       const current = director.styleManager.getCameraState();
       return (
@@ -100,7 +100,7 @@ try {
       () =>
         !document.querySelector('.scene-shot-label b') &&
         JSON.parse(
-          localStorage.getItem('godsEyeView.sceneProject.v2'),
+          localStorage.getItem('healthScope.sceneProject.v2'),
         ).scenes.some((scene) =>
           scene.shots.some((shot) => shot.title === '<b>QA shot</b>'),
         ),
@@ -147,7 +147,7 @@ try {
   check(
     'Shot selection and Update use the selected shot',
     await page.evaluate(() => {
-      const director = window.__godsEyeView.sceneDirector;
+      const director = window.__healthScope.sceneDirector;
       const scene = director._getSelectedScene();
       const count = scene.shots.length;
       document.getElementById('scene-update-shot-btn').click();
@@ -189,7 +189,7 @@ try {
   fs.writeFileSync(projectFile, JSON.stringify(fixture));
   const input = await page.$('#scene-import-file');
   const beforePreview = await page.evaluate(() =>
-    JSON.stringify(window.__godsEyeView.sceneDirector._project),
+    JSON.stringify(window.__healthScope.sceneDirector._project),
   );
   await input.uploadFile(projectFile);
   await page.waitForSelector('[data-director-apply-import]');
@@ -197,7 +197,7 @@ try {
     'Import preview leaves the current project untouched',
     await page.evaluate(
       (saved) =>
-        JSON.stringify(window.__godsEyeView.sceneDirector._project) === saved,
+        JSON.stringify(window.__healthScope.sceneDirector._project) === saved,
       beforePreview,
     ),
   );
@@ -211,7 +211,7 @@ try {
     'Import replaces the project and clears the file input',
     await page.evaluate(
       () =>
-        window.__godsEyeView.sceneDirector._project.scenes.length === 1 &&
+        window.__healthScope.sceneDirector._project.scenes.length === 1 &&
         document.querySelectorAll('.scene-shot-row').length === 1 &&
         document.getElementById('scene-import-file').value === '',
     ),
@@ -226,7 +226,7 @@ try {
     'LOAD completes the real visual and camera operation',
     await page.evaluate(
       () =>
-        !window.__godsEyeView.sceneDirector.running &&
+        !window.__healthScope.sceneDirector.running &&
         document
           .getElementById('scene-status')
           .textContent.includes('<b>QA shot</b>'),
@@ -235,7 +235,7 @@ try {
   await page.click('#scene-start-btn');
   await page.waitForFunction(
     () =>
-      window.__godsEyeView.sceneDirector.running &&
+      window.__healthScope.sceneDirector.running &&
       document.body.classList.contains('scene-playback-mode'),
   );
   check(
@@ -245,7 +245,7 @@ try {
         document.getElementById('scene-capture-btn').disabled &&
         document.getElementById('scene-start-btn').disabled &&
         !document.getElementById('scene-stop-btn').disabled &&
-        window.__godsEyeView.styleManager.getControlState().recording,
+        window.__healthScope.styleManager.getControlState().recording,
     ),
   );
   // A focused panel owns Escape to collapse one level. Release panel focus
@@ -258,7 +258,7 @@ try {
   await page.keyboard.press('Escape');
   await page.waitForFunction(
     () =>
-      !window.__godsEyeView.sceneDirector.running &&
+      !window.__healthScope.sceneDirector.running &&
       !document.body.classList.contains('scene-playback-mode'),
   );
   check(
@@ -268,7 +268,7 @@ try {
         !document.getElementById('scene-start-btn').disabled &&
         document.getElementById('scene-stop-btn').disabled &&
         !document.getElementById('scene-download-btn').disabled &&
-        !window.__godsEyeView.styleManager.getControlState().recording,
+        !window.__healthScope.styleManager.getControlState().recording,
     ),
   );
   // Escape can also collapse the Scene accordion. Reopen it through its
@@ -293,9 +293,9 @@ try {
     ),
   );
   await page.click('#scene-start-btn');
-  await page.waitForFunction(() => window.__godsEyeView.sceneDirector.running);
+  await page.waitForFunction(() => window.__healthScope.sceneDirector.running);
   await page.$eval('#scene-stop-btn', (button) => button.click());
-  await page.waitForFunction(() => !window.__godsEyeView.sceneDirector.running);
+  await page.waitForFunction(() => !window.__healthScope.sceneDirector.running);
   check(
     'The installed Stop control also completes playback cleanup',
     await page.evaluate(
@@ -316,13 +316,13 @@ try {
     'Invalid import reports failure and preserves the current project',
     await page.evaluate(
       () =>
-        window.__godsEyeView.sceneDirector._project.scenes.length === 1 &&
-        window.__godsEyeView.sceneDirector._getSelectedScene().title ===
+        window.__healthScope.sceneDirector._project.scenes.length === 1 &&
+        window.__healthScope.sceneDirector._getSelectedScene().title ===
           'QA Scene',
     ),
   );
   const savedBefore = await page.evaluate(() =>
-    localStorage.getItem('godsEyeView.sceneProject.v2'),
+    localStorage.getItem('healthScope.sceneProject.v2'),
   );
   const futureFile = path.join(shots, 'future.json');
   fs.writeFileSync(futureFile, JSON.stringify({ version: 99, scenes: [] }));
@@ -336,8 +336,8 @@ try {
     'Unsupported versions leave authored state and saved bytes unchanged',
     await page.evaluate(
       (saved) =>
-        localStorage.getItem('godsEyeView.sceneProject.v2') === saved &&
-        window.__godsEyeView.sceneDirector._getSelectedScene().title ===
+        localStorage.getItem('healthScope.sceneProject.v2') === saved &&
+        window.__healthScope.sceneDirector._getSelectedScene().title ===
           'QA Scene',
       savedBefore,
     ),
@@ -355,7 +355,7 @@ try {
   check(
     'Invalid camera field identifies its path without replacing the project',
     await page.evaluate(
-      (saved) => localStorage.getItem('godsEyeView.sceneProject.v2') === saved,
+      (saved) => localStorage.getItem('healthScope.sceneProject.v2') === saved,
       savedBefore,
     ),
   );
@@ -382,14 +382,14 @@ try {
     'Delete shot leaves the empty-state presentation',
     await page.evaluate(
       () =>
-        window.__godsEyeView.sceneDirector._getSelectedScene().shots.length ===
+        window.__healthScope.sceneDirector._getSelectedScene().shots.length ===
         0,
     ),
   );
   await page.click('#scene-delete-btn');
   await page.waitForFunction(
     () =>
-      !window.__godsEyeView.sceneDirector._project.scenes.some(
+      !window.__healthScope.sceneDirector._project.scenes.some(
         (item) => item.title === 'QA Scene',
       ),
   );
@@ -397,7 +397,7 @@ try {
     'Deleting the final scene restores the built-in recipes',
     await page.evaluate(
       () =>
-        window.__godsEyeView.sceneDirector._project.scenes.length > 0 &&
+        window.__healthScope.sceneDirector._project.scenes.length > 0 &&
         document.querySelectorAll('#scene-select option').length > 0,
     ),
   );
@@ -431,7 +431,7 @@ try {
   await page.click('#scene-capture-btn');
   await page.waitForSelector('.scene-shot-label', { visible: true });
   const teardown = await page.evaluate(async () => {
-    const director = window.__godsEyeView.sceneDirector;
+    const director = window.__healthScope.sceneDirector;
     const controls = director._controls;
     const previousStatus = document.getElementById('scene-status').textContent;
     const project = director._project;

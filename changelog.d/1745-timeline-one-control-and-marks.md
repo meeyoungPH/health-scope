@@ -9,7 +9,7 @@
   bare time. `worldClock.coverage()` keeps `marks` as the sorted times and
   adds `markDetails`, the merged marks themselves, merged on their whole
   label; a label longer than `WORLD_CLOCK_MARK_LABEL_LENGTH` (60 characters,
-  exported from `gods-eye-view/time`) is then cut, ending in `…`, never
+  exported from `healthscope/time`) is then cut, ending in `…`, never
   splitting an emoji. A zoom or a pan clears the hovered label, and a label
   is never wider than the track (samehkhamis, #1745).
 - The timeline marks only events: launches, and earthquakes of magnitude 6
@@ -20,9 +20,9 @@
   frame until it loads. With no mark ahead, the arrow keys step along the
   track. The map still draws every earthquake, and an earthquake layer never
   widens the timeline beyond its strong quakes' own times. The Earthquakes
-  layer registers with the world clock (`gods-eye-view/time`) once it is
+  layer registers with the world clock (`healthscope/time`) once it is
   initialised, and has time to show only while on;
-  `gods-eye-view/layers/earthquakes` adds `EARTHQUAKE_MARK_MAGNITUDE`,
+  `healthscope/layers/earthquakes` adds `EARTHQUAKE_MARK_MAGNITUDE`,
   `earthquakeMagnitudeTitle`, `earthquakeMarkLabel` and `earthquakeCoverage`.
   A weather row's `step` param goes to the previous or next weather frame
   (samehkhamis, #1745).
@@ -44,8 +44,8 @@
   A weather layer made without a weather clock leaves the world clock alone
   until it is first enabled, does nothing once destroyed, and destroying it
   leaves the world clock's time where it is. **Breaking:** the catalog's
-  `weatherClock` (`gods-eye-view/application/layers`) no longer has
+  `weatherClock` (`healthscope/application/layers`) no longer has
   `setTarget`, `step`, `latest`, `play`, `pause` or `togglePlay`, its state
   no longer has `playing`, and it no longer attaches itself to the world
-  clock as a driver; move time with the world clock (`gods-eye-view/time`,
+  clock as a driver; move time with the world clock (`healthscope/time`,
   also `weatherClock.world`) instead (samehkhamis, #1745).

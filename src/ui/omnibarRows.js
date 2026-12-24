@@ -668,9 +668,15 @@ export const COMMANDS = Object.freeze([
   cmd('radio', msg('Enable Radio'), 'radio music news listen', 'radio', {
     kind: 'radio',
   }),
-  cmd('voice', msg('Talk to GEV'), 'voice mic microphone talk speak', 'radar', {
-    kind: 'mic',
-  }),
+  cmd(
+    'voice',
+    msg('Talk to HealthScope'),
+    'voice mic microphone talk speak',
+    'radar',
+    {
+      kind: 'mic',
+    },
+  ),
 ]);
 
 const withoutPrefix = (label) => label.replace(/^[^:]+:\s*/, '');
@@ -852,7 +858,7 @@ const askRow = (text) => ({
   kind: 'ask',
   icon: null,
   query: text,
-  label: t('Ask GEV: “{query}”', { query: text }),
+  label: t('Ask HealthScope: “{query}”', { query: text }),
   hint: t('Opens chat'),
 });
 /** `shown`: the place as typed, for the label ("İstanbul", "iPhone store"). */
@@ -960,7 +966,7 @@ export function createOmnibar({ layers = [], isEntity = () => false } = {}) {
     const match = EXCEPT.exec(line.toLowerCase());
     if (!match) return null;
     // Every layer to keep must be one: with a name not read ("flights and
-    // the fog") nothing is switched off, and only GEV is offered.
+    // the fog") nothing is switched off, and only HealthScope is offered.
     const kept = match[1]
       .split(/\s*(?:,|\band\b|&)\s*/)
       .filter(Boolean)
@@ -1166,7 +1172,7 @@ export function createOmnibar({ layers = [], isEntity = () => false } = {}) {
     }
 
     // "show me how to see satellites": a guided walk through the real
-    // controls, doing it directly, and asking GEV.
+    // controls, doing it directly, and asking HealthScope.
     const howTo = low.match(HOW_TO);
     if (howTo) {
       const wantOff = Boolean(howTo[1]);
@@ -1301,7 +1307,7 @@ export function createOmnibar({ layers = [], isEntity = () => false } = {}) {
           .slice(0, 3)
           .map((layer) => layerRow(layer)),
       ];
-    // A pasted sentence is no place and asks for nothing: only GEV is
+    // A pasted sentence is no place and asks for nothing: only HealthScope is
     // offered, and Enter runs nothing.
     if (sentence)
       return [
@@ -1447,7 +1453,7 @@ export function createOmnibar({ layers = [], isEntity = () => false } = {}) {
         key: 'sel:ask',
         kind: 'sel-ask',
         icon: null,
-        label: t('Ask GEV about {name}', { name }),
+        label: t('Ask HealthScope about {name}', { name }),
         hint: t('Opens chat'),
       },
       {
@@ -1539,7 +1545,7 @@ export function createOmnibar({ layers = [], isEntity = () => false } = {}) {
       coordinateTarget(line) ??
       (onlyPlace ? coordinateTarget(coordinates) : null);
     // Coordinates are a spot, not a secret; nothing about them leaves the
-    // app unless GEV is asked.
+    // app unless HealthScope is asked.
     if (target)
       return finish([
         coordinateRow(target, onlyPlace ? coordinates : line),
@@ -1550,7 +1556,7 @@ export function createOmnibar({ layers = [], isEntity = () => false } = {}) {
     const privateText = withoutCoordinates(text, parsed);
     // Text that may be private (an email address, a card, phone, SSN or
     // account number, a password or key) is never offered to the place
-    // service, the place search or GEV: only things already loaded on the
+    // service, the place search or HealthScope: only things already loaded on the
     // map may match it.
     if (mayBePrivate(privateText))
       return finish([

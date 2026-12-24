@@ -925,7 +925,7 @@ test('a command leads only on its exact name, and never the mic or cockpit', asy
   }
   // Still offered, after the first row.
   await type('mic');
-  assert.ok(omnibarRows().includes('mic: Talk to GEV'));
+  assert.ok(omnibarRows().includes('mic: Talk to HealthScope'));
   await type('Fly');
   assert.ok(omnibarRows().includes('plan: Enter cockpit'));
   // A search word alone only finds its command, after the first row.
@@ -1337,7 +1337,7 @@ test('Escape closes the list, then lets go of the empty field', async (t) => {
   assert.notEqual(document.activeElement, input);
 });
 
-test('asking GEV hands the keyboard to the chat', async (t) => {
+test('asking HealthScope hands the keyboard to the chat', async (t) => {
   const { type, key, input } = recordingOmnibar(t);
   input.focus();
   await type('how far is paris');
@@ -1538,7 +1538,7 @@ test('a radio verb must apply to the radio', async (t) => {
   ]);
 });
 
-test('Ask GEV is no default for a word or two, and CJK names are places from two characters', async (t) => {
+test('Ask HealthScope is no default for a word or two, and CJK names are places from two characters', async (t) => {
   const { enter, voiceEvents, searched, input, type } = recordingOmnibar(t);
   // Two letters are too few for a place or a question; "help" may be a
   // place, so it searches rather than asking.
@@ -1723,7 +1723,7 @@ const ENTER_TABLE = [
   ['Can Tho, Vietnam', 'search(Can Tho, Vietnam)'],
   ['what is here', 'ask(what is here)'],
   ['how far is tokyo', 'ask(how far is tokyo)'],
-  // An auxiliary's question without "?" offers GEV but runs nothing.
+  // An auxiliary's question without "?" offers HealthScope but runs nothing.
   ['is it raining in tokyo', 'nothing'],
   ['is it raining in tokyo?', 'ask(is it raining in tokyo?)'],
   ['where is tokyo?', 'ask(where is tokyo?)'],
@@ -1757,7 +1757,7 @@ const ENTER_TABLE = [
   ['Cockpit Country', 'search(Cockpit Country)'],
   ['enter cockpit', 'control_cockpit'],
   ['mic', 'search(mic)'],
-  ['Talk to GEV', 'mic'],
+  ['Talk to HealthScope', 'mic'],
   ['display', 'nothing'],
   ['turn on', 'nothing'],
   ['flights', 'layer(flights,on)'],
@@ -1885,7 +1885,7 @@ for (const [text, expected] of ENTER_TABLE)
     assert.equal(await enterOutcome(t, text), expected);
   });
 
-// The pointer last on the Ask GEV row, or on a guarded plan, changes
+// The pointer last on the Ask HealthScope row, or on a guarded plan, changes
 // nothing: Enter still runs the default (or nothing).
 for (const [text, expected] of [
   ['radio near tokyo', 'search(tokyo)'],
@@ -1970,10 +1970,10 @@ test('a row chosen with the keys stays chosen when rows arrive above it', async 
   ]);
   const { type, key, voiceEvents, searched } = recordingOmnibar(t);
   await type('Paris');
-  // Choose Ask GEV, the second row, before the suggestions come in.
+  // Choose Ask HealthScope, the second row, before the suggestions come in.
   assert.deepEqual(omnibarRows(), [
     'place: Go to Paris',
-    'ask: Ask GEV: “Paris”',
+    'ask: Ask HealthScope: “Paris”',
   ]);
   await key('ArrowDown');
   await settle();

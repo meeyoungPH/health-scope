@@ -1,6 +1,6 @@
 # Application construction
 
-`gods-eye-view/application` exports `createApplication`. Importing it does not
+`healthscope/application` exports `createApplication`. Importing it does not
 create a viewer, discover configuration, start requests, or attach browser
 listeners. Construction is also inactive until the caller invokes `start()`.
 
@@ -20,8 +20,8 @@ interpret provider names, environment variables, endpoints, or module paths.
 There is no module discovery or automatic import mechanism.
 
 ```js
-import { createApplication } from 'gods-eye-view/application';
-import { createApplicationViewer } from 'gods-eye-view/application/viewer';
+import { createApplication } from 'healthscope/application';
+import { createApplicationViewer } from 'healthscope/application/viewer';
 
 const app = createApplication({
   createScene({ defer }) {
@@ -87,13 +87,13 @@ standalone share-restoration result keep their existing separate contracts.
 
 ## Pointer input
 
-`gods-eye-view/input` exports `inputFor(viewer)`, the scene's one input
+`healthscope/input` exports `inputFor(viewer)`, the scene's one input
 dispatcher. Every layer and tool takes its pointer input from it, and so can
 the caller: one pointer handler per viewer, and a click picked once and
 handed to every subscriber.
 
 ```js
-import { inputFor } from 'gods-eye-view/input';
+import { inputFor } from 'healthscope/input';
 
 const input = inputFor(viewer);
 const off = input.onClick((event) => {
@@ -129,7 +129,7 @@ Something drawn outside the renderer's draw port is a `Hit` with `set: ''`,
 named by the adapter. Positions are plain `{ x, y }` objects. The dispatcher
 takes its pointer events from the renderer's input port and its picks from
 its query port, so a viewer with no renderer bound needs the Cesium adapter's
-factories loaded (`gods-eye-view/render/cesium/unbound`), or `inputFor` throws.
+factories loaded (`healthscope/render/cesium/unbound`), or `inputFor` throws.
 
 `onPointer(type, fn, { lease })` subscribes to `down`, `move`, `up`, `click`
 or `dblclick`; with a lease it runs only while that lease is current. A tool
@@ -149,17 +149,17 @@ does this and returns the dispatcher as `scene.input`.
 
 ## Height queries
 
-`gods-eye-view/queries/heights` exports `heightsOf(viewer)`, the one place
+`healthscope/queries/heights` exports `heightsOf(viewer)`, the one place
 height queries go. Layers, tools and the camera ask it instead of asking the
 renderer's query port (`sampleHeight`, `sampleHeightNow`, `clampToSurface`)
 or the scene themselves, so how the renderer answers heights can change
 without touching them. Pass the viewer the renderer is bound to, not its
 scene. A viewer with no renderer bound is answered by the Cesium adapter's
-fallback once the caller has loaded `gods-eye-view/render/cesium/unbound`;
+fallback once the caller has loaded `healthscope/render/cesium/unbound`;
 until then, every query answers `null`.
 
 ```js
-import { heightsOf } from 'gods-eye-view/queries/heights';
+import { heightsOf } from 'healthscope/queries/heights';
 
 const heights = heightsOf(viewer);
 const ground = heights.now({ lon, lat }, { exclude: [ownSetId] });
@@ -203,7 +203,7 @@ Imagery that rations its tile requests states the policy as a hook with
 `src/main.js` reads the existing browser configuration and starts
 `src/standalone/application.js`. That module selects the four implementations
 in its directory. Scene setup, controls, layer registration, tools and loading
-chrome have separate owners. The existing `window.__godsEyeView` debugging shape
+chrome have separate owners. The existing `window.__healthScope` debugging shape
 is preserved while the app is running.
 
 The standalone controls and layer modules still contain page-scoped state.
@@ -308,12 +308,12 @@ state restoration, and release them after the consumers stop. The catalog
 constructor (`application/layers`) also requires `wind`, `weather` and
 `cyclones` sources with `getSnapshot` for the Weather layers, and owns the
 observed-history clock those layers share for the catalog's lifetime. That
-clock, the catalog's `weatherClock`, follows the world clock (`gods-eye-view/time`)
+clock, the catalog's `weatherClock`, follows the world clock (`healthscope/time`)
 and has no time controls of its own: move time with the world clock's `seek`,
 `play`, `pause` and `goLive` (`weatherClock.world` is the one it follows).
 
 A layer gives the world clock's timeline the time it can show with
-`worldClock.register({ id, coverage })` (`gods-eye-view/time`), which returns
+`worldClock.register({ id, coverage })` (`healthscope/time`), which returns
 the unregister; call `worldClock.coverageChanged()` when that time changes.
 `coverage()` returns null while the layer has none, or
 `{ start, end, marks? }` in epoch ms. `marks` are the moments worth going to,
@@ -397,12 +397,12 @@ failed. What a method returns may carry getters: one that throws when read
 makes a candidate none, a frame malformed (the view ends) and a HUD view keep
 the last; a worded member (labels, entry face, look) that throws keeps its
 last good words. An entry face's `icon` is a Material Symbols name whose glyph
-the application's page must load (GEV's own `index.html` loads a subset, its
+the application's page must load (HealthScope's own `index.html` loads a subset, its
 `icon_names`); a glyph the page does not load renders as its name.
 
 ```js
-import { getLocale, onLocaleChange } from 'gods-eye-view/i18n';
-import { pointAtS } from 'gods-eye-view/layers/rail/paths';
+import { getLocale, onLocaleChange } from 'healthscope/i18n';
+import { pointAtS } from 'healthscope/layers/rail/paths';
 
 const words = {
   en: { view: 'Ride view', exit: 'Exit ride view', exitText: 'EXIT RIDE' },
@@ -464,7 +464,7 @@ createApplicationControls({ /* ... */ services: { cockpitSubjects: [ride] } });
 The `./i18n` entry gives `getLocale()` and `onLocaleChange()`:
 Core translates only its own strings, so a provider words its labels, entry
 face and HUD for the page's language (labels may be functions, as above; the
-HUD is read again on a change). `gods-eye-view/layers/rail/paths` is the
+HUD is read again on a change). `healthscope/layers/rail/paths` is the
 Rail layer's pure path module (`createRailPath`, `pointAtS`, `projectOnPath`)
 for a provider placing a train along its line. The frame, HUD view and
 candidate fields are documented in `src/cockpitSubjectProviders.js`; the Rail

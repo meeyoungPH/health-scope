@@ -150,7 +150,7 @@ export function addTextUsage(total, usage) {
 }
 
 const bytes = (value) => new TextEncoder().encode(JSON.stringify(value)).length;
-// Adapted from Darren Dignam's GEV COMMAND (#976): reduce values, never cut JSON.
+// Adapted from Darren Dignam's HealthScope COMMAND (#976): reduce values, never cut JSON.
 // Byte limits also cover multibyte strings; success/failure and the say line survive.
 export function boundedToolResult(result, maxBytes = 12000) {
   let value;

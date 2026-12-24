@@ -44,8 +44,7 @@ const WIKIDATA_URL =
   'https://query.wikidata.org/sparql?format=json&query=' +
   encodeURIComponent(WIKIDATA_QUERY);
 // Wikimedia asks automated clients to name themselves.
-const USER_AGENT =
-  "God's Eye View shipwrecks layer (https://github.com/bilawalsidhu/gods-eye-view)";
+const USER_AGENT = 'HealthScope shipwrecks layer';
 
 /** Fixed-origin, cached EMODnet + Wikidata shipwreck snapshot for dev and preview. */
 export function shipwrecksProxy({

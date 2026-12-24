@@ -28,8 +28,8 @@ try {
   await page.goto(`${origin}/?welcome=0`, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(
     () =>
-      window.__godsEyeView?.viewer &&
-      window.__godsEyeView.viewer.scene.screenSpaceCameraController
+      window.__healthScope?.viewer &&
+      window.__healthScope.viewer.scene.screenSpaceCameraController
         .enableInputs &&
       document.getElementById('loading-screen')?.classList.contains('hidden'),
     { timeout: 90_000 },
@@ -40,7 +40,7 @@ try {
       await import('/src/render/cesium/zoomOutGuard.js');
     const { readCameraTargetFrame } =
       await import('/src/ui/cameraOrientationControls.js');
-    const viewer = window.__godsEyeView.viewer;
+    const viewer = window.__healthScope.viewer;
     viewer.camera.cancelFlight();
     viewer.trackedEntity = undefined;
     // Explicit real renders make each gesture independent of host frame rate.

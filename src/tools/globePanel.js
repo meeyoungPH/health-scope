@@ -2,11 +2,11 @@
  * The HealthScope panel: an MCP Apps view (`io.modelcontextprotocol/ui`) that shows
  * HealthScope inside a conversation. The panel is a small page that runs
  * the app's panel build inside itself in embed mode, loading it through the
- * MCP server, and sends it each view the show_in_gods_eye_view tool returns;
+ * MCP server, and sends it each view the show_in_healthscope tool returns;
  * see docs/TOOLS.md.
  */
 
-export const GLOBE_PANEL_URI = 'ui://gods-eye-view/globe';
+export const GLOBE_PANEL_URI = 'ui://healthscope/globe';
 /** Where the app's server serves its panel build (see build/panel.js). */
 export const PANEL_BASE = '/panel/';
 /** The script the panel runs ahead of Cesium's workers, in the build. */
@@ -68,7 +68,7 @@ const LOAD_TIMEOUT_MS = 90_000;
  * (the page's own may use a host's scheme). The panel loads its paths
  * through the MCP server; the name never resolves.
  */
-const PANEL_APP_BASE_URL = 'https://app.gods-eye-view.invalid/';
+const PANEL_APP_BASE_URL = 'https://app.healthscope.invalid/';
 /** The panel-only tool the panel loads the app through. */
 export const PANEL_REQUEST_TOOL = 'panel_request';
 

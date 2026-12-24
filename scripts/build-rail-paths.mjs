@@ -158,8 +158,7 @@ import { isNoTrainPositionStop } from '../src/data/railNoPositions.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DEFAULT_OUT = path.join(ROOT, '.cache', 'rail-paths');
-const USER_AGENT =
-  'gods-eye-view-rail-paths/1.0 (+https://github.com/bilawalsidhu/gods-eye-view)';
+const USER_AGENT = 'healthscope-rail-paths/1.0';
 
 /** Vertex gap that marks a shape as a straight chord (m). */
 const MAX_VERTEX_GAP_M = 5000;

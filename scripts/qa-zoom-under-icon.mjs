@@ -37,8 +37,8 @@ try {
   await page.goto(`${origin}/?welcome=0`, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(
     () =>
-      window.__godsEyeView?.viewer &&
-      window.__godsEyeView.viewer.scene.screenSpaceCameraController
+      window.__healthScope?.viewer &&
+      window.__healthScope.viewer.scene.screenSpaceCameraController
         .enableInputs &&
       document.getElementById('loading-screen')?.classList.contains('hidden'),
     { timeout: 90_000 },
@@ -46,7 +46,7 @@ try {
   const setup = await page.evaluate(async (cameraHeight) => {
     const C = await import('/node_modules/cesium/Build/Cesium/index.js');
     const { drawOf } = await import('/src/render/rendererOf.js');
-    const viewer = window.__godsEyeView.viewer;
+    const viewer = window.__healthScope.viewer;
     const scene = viewer.scene;
     viewer.camera.cancelFlight();
     viewer.trackedEntity = undefined;
@@ -143,7 +143,7 @@ try {
     await qa('reset');
     await page.evaluate(
       ({ x, y, deltaY }) => {
-        window.__godsEyeView.viewer.canvas.dispatchEvent(
+        window.__healthScope.viewer.canvas.dispatchEvent(
           new WheelEvent('wheel', {
             deltaY,
             clientX: x,

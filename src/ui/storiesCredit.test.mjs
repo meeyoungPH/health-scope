@@ -38,7 +38,7 @@ function creditBlocks() {
   return blocks;
 }
 
-test('Stories never hides GEV’s required credit line', () => {
+test('Stories never hides HealthScope’s required credit line', () => {
   const blocks = creditBlocks();
   assert.ok(blocks.length > 0, 'Stories places the credit line');
   for (const { selector, body } of blocks) {
@@ -48,7 +48,7 @@ test('Stories never hides GEV’s required credit line', () => {
       selector,
     );
   }
-  // The rule that hides GEV's chrome while Stories is open exempts the
+  // The rule that hides HealthScope's chrome while Stories is open exempts the
   // credit, whichever display shows it, and the application's credit list.
   for (const id of ['cesium-credits', 'gev-credits', 'gev-credits-panel'])
     assert.match(
@@ -118,9 +118,9 @@ test('the measured place keeps the credit inside the map and on screen', () => {
       .bottom,
     6,
   );
-  // No map (Stories closing): GEV's own placement applies.
+  // No map (Stories closing): HealthScope's own placement applies.
   assert.equal(creditPlacement({ map: null, width: 800, height: 700 }), null);
-  // Closing Stories hands the credit back to GEV.
+  // Closing Stories hands the credit back to HealthScope.
   assert.match(view, /root\.removeProperty\('--gs-credit-bottom'\)/);
   assert.match(view, /root\.removeProperty\('--gs-credit-left'\)/);
 });
@@ -152,7 +152,7 @@ test('the Stories button sits left of whatever is in the top-right corner', () =
     right: left + width,
     bottom: top + height,
   });
-  // GEV: the ACTIVE STYLE readout.
+  // HealthScope: the ACTIVE STYLE readout.
   assert.deepEqual(entryPlacement([box(1700, 24, 220, 60), undefined], 1960), {
     top: 24,
     right: 270,
@@ -170,7 +170,7 @@ test('the Stories button sits left of whatever is in the top-right corner', () =
   );
   // Nothing there yet.
   assert.deepEqual(entryPlacement([null, null], 1960), { top: 14, right: 14 });
-  // GEV's phone layout: nothing in the corner; icon-only under the corner
+  // HealthScope's phone layout: nothing in the corner; icon-only under the corner
   // actions column, aligned with its right edge.
   assert.deepEqual(
     entryPlacement([box(0, 0, 0, 0), null], 639, box(594, 60, 33, 70)),

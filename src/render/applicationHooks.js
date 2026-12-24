@@ -13,7 +13,7 @@
  *   while after it stops drawing them; run after a layer turns off.
  * - `viewerDrawsEntity(entity)`: whether an entity is one the renderer draws
  *   itself (Cockpit asks whether the aircraft it flies still draws).
- * - `qaHandles`: values QA scripts read from `window.__godsEyeView`.
+ * - `qaHandles`: values QA scripts read from `window.__healthScope`.
  * - `engine`: the renderer's own engine, for an application that draws with
  *   it directly beside the contract: `kind` names it (`'cesium'`, with
  *   `viewer`, Cesium's `Viewer`). An application draws only with engines

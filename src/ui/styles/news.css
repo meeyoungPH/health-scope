@@ -1,5 +1,5 @@
 /* News rail panel (#news-panel): the last 24 hours as a doom-scroll of event
-   cards drawn with GEV's own tokens. Colour is
+   cards drawn with HealthScope's own tokens. Colour is
    severity only (the layer sets --news-color per card); never a side. The
    rail owns placement and height; only the body scrolls. */
 .news-panel-inner {

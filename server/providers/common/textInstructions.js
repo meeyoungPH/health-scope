@@ -13,14 +13,14 @@ export const TEXT_WORDING = Object.freeze([
   ['you can read aloud', 'you can report'],
 ]);
 
-// Shared-manual adaptation follows Darren Dignam's GEV COMMAND approach (#976).
+// Shared-manual adaptation follows Darren Dignam's COMMAND approach (#976).
 // Keep our Radio handoff and annotation outcome policies from the shared manual.
 // `options.overpass` matches the tools offered, as for voice.
 export function textInstructions(annotationGuidance, options) {
   return realtimeDirectives(annotationGuidance, options)
     .map((line, index) => {
       if (index === 0)
-        return 'You are GEV Chat, a concise text assistant for a Cesium geospatial app called HealthScope.';
+        return 'You are HealthScope Chat, a concise text assistant for a Cesium geospatial app called HealthScope.';
       if (index === 1)
         return 'Have a natural written conversation. This is text-only chat; no microphone or generated audio is used.';
       return TEXT_WORDING.reduce(

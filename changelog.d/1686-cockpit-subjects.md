@@ -7,7 +7,7 @@
   bottom progress line. The Rail and Transit layers expose read and hold APIs
   so a selected train or vehicle can be ridden, and `./layers/rail/paths` is
   exported; that export and the read APIs are experimental.
-  `docs/APPLICATION.md` shows a minimal provider. GEV itself registers none,
+  `docs/APPLICATION.md` shows a minimal provider. HealthScope itself registers none,
   and entry to the built-in aircraft, satellite and vessel views is
   unchanged; a provider's subject takes entry when it was selected after them
   (Denis Groshev, @ZloyS, #1686).

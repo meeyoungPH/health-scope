@@ -8,28 +8,28 @@ one family at a time.
 
 The package exports these modules:
 
-| Export                               | What it is                                                                             |
-| ------------------------------------ | -------------------------------------------------------------------------------------- |
-| `gods-eye-view/render/contract`      | The types, one `.d.ts` per port, plus the run-time member list and shape check         |
-| `gods-eye-view/render/stub`          | A renderer that draws nothing, for tests                                               |
-| `gods-eye-view/render/camera/events` | The camera port's events: `changed` per listener, `moveStart`/`moveEnd`, command hooks |
-| `gods-eye-view/render/conformance`   | The conformance suite, reference scenes and visual comparison                          |
+| Export                             | What it is                                                                             |
+| ---------------------------------- | -------------------------------------------------------------------------------------- |
+| `healthscope/render/contract`      | The types, one `.d.ts` per port, plus the run-time member list and shape check         |
+| `healthscope/render/stub`          | A renderer that draws nothing, for tests                                               |
+| `healthscope/render/camera/events` | The camera port's events: `changed` per listener, `moveStart`/`moveEnd`, command hooks |
+| `healthscope/render/conformance`   | The conformance suite, reference scenes and visual comparison                          |
 
 The pieces that do not depend on Cesium are exported too, each with its
 own `.d.ts`:
 
-- `gods-eye-view/render/input/router`: the input port's leases and routing;
-- `gods-eye-view/render/stub/camera`, `.../stub/viewRectangle` and
+- `healthscope/render/input/router`: the input port's leases and routing;
+- `healthscope/render/stub/camera`, `.../stub/viewRectangle` and
   `.../stub/harness`: the stub's camera, its view rectangle and its
   conformance harness;
-- `gods-eye-view/render/motion`: where a moving icon is drawn at a time;
-- `gods-eye-view/render/vectorBase`: the vector base painter;
-- `gods-eye-view/render/iconSegment`: icon motion segments;
-- `gods-eye-view/render/recession`: how a set that recedes shrinks and
+- `healthscope/render/motion`: where a moving icon is drawn at a time;
+- `healthscope/render/vectorBase`: the vector base painter;
+- `healthscope/render/iconSegment`: icon motion segments;
+- `healthscope/render/recession`: how a set that recedes shrinks and
   fades its items toward the limb;
-- `gods-eye-view/render/windStreamlines`: the wind field's streamlines;
-- `gods-eye-view/geo/screenCluster`: screen-space clustering;
-- `gods-eye-view/fleet`: fleet contacts as the Flights and Vessels layers
+- `healthscope/render/windStreamlines`: the wind field's streamlines;
+- `healthscope/geo/screenCluster`: screen-space clustering;
+- `healthscope/fleet`: fleet contacts as the Flights and Vessels layers
   draw them: the fleet model set and its loader, which model and size an
   aircraft or a vessel takes, the distances a contact's icon hands over to
   its model at, how a model is lit, tinted and posed, and the vessel hull
@@ -41,7 +41,7 @@ that it imports no Cesium.
 
 A camera controller takes the camera events from `render/camera/events`
 and the geodesy it needs (`geodesicAt`, `horizonFrom` and the rest) from
-`gods-eye-view/geo`, so it measures and fires exactly as the stub does. `CameraControllerFactory`
+`healthscope/geo`, so it measures and fires exactly as the stub does. `CameraControllerFactory`
 (`camera.d.ts`) types such a controller: what it is given (`NativeCamera`)
 and what it gives back (the camera port and its two frame steps).
 
@@ -217,7 +217,7 @@ optional:
 - `query.occlusionTest()` (capability `occlusionTest`) tests many points
   against the depth of the frames drawn without waiting for the GPU; the
   detection overlay leaves out the street vehicles it finds hidden. The
-  Cesium port builds its test with `gods-eye-view/render/occlusion`
+  Cesium port builds its test with `healthscope/render/occlusion`
   (`createDepthOcclusionTest`, given a `DepthSource`: depth packed into
   RGBA8 or a depth texture, standard or logarithmic, with the view it was
   drawn from).
@@ -240,7 +240,7 @@ optional:
   the model again. A model without a part table ignores it, and a renderer
   without the capability, or that cannot pose parts, draws the model
   whole, at rest, as its file draws it: the application runs fully without
-  it. The maths is `gods-eye-view/render/modelParts` (`partMatrices`:
+  it. The maths is `healthscope/render/modelParts` (`partMatrices`:
   deploy, then spin, then the pose, then the parent's), so a renderer that
   poses parts draws exactly those; with `axisScale` the parts turn rigidly
   in the stretched model. The Cesium port lists it and poses parts where
@@ -738,7 +738,7 @@ on (no `renderer.id`, no engine type, no engine object's presence).
   own, whether it shows its credits in a display of its own
   (`ownCreditDisplay`; otherwise the application's own line,
   `src/ui/creditsView.js`, shows the credits port's list), and what QA
-  scripts read from `window.__godsEyeView` (Cesium's viewer there, for the
+  scripts read from `window.__healthScope` (Cesium's viewer there, for the
   scripts that drive it), and its own engine (`engine`, whose `kind` names
   it: Cesium's is `{kind: 'cesium', viewer}`) for an application that draws
   with that engine directly beside the contract, only with engines whose

@@ -91,7 +91,7 @@ async function open(page, { hash = '', query = '', clearAll = true, clearSession
   }
   // The launcher is revealed after the loading cover yields (~T+1.9 s).
   await page.waitForFunction(
-    (sel) => !!window.__godsEyeView?.styleManager
+    (sel) => !!window.__healthScope?.styleManager
       && (document.querySelector(sel)?.classList.contains('visible') || !document.querySelector(sel)),
     { timeout: 45000 },
     LAUNCHER,
@@ -106,7 +106,7 @@ const launcherVisible = (page) => page.evaluate(
 );
 
 const appState = (page) => page.evaluate(() => {
-  const gev = window.__godsEyeView || {};
+  const gev = window.__healthScope || {};
   const sm = gev.styleManager;
   const dm = gev.dataManager;
   const carto = gev.viewer?.camera?.positionCartographic;
@@ -193,7 +193,7 @@ async function pick(page, choice, { timeout = 40000, settle = [] } = {}) {
   ).catch(() => {});
   if (settle.length) {
     await page.evaluate(async (ids) => {
-      const dm = window.__godsEyeView?.dataManager;
+      const dm = window.__healthScope?.dataManager;
       await Promise.all(ids.map((id) => dm?.waitForLayerSettled?.(id)));
     }, settle).catch(() => {});
   }
@@ -564,7 +564,7 @@ async function main() {
 
       // Share links bypass entirely.
       await open(page, { hash: '#lat=30.2672&lon=-97.7431&alt=2500' });
-      const shareState = await page.evaluate(() => !!window.__godsEyeView?.styleManager?.hasShareState);
+      const shareState = await page.evaluate(() => !!window.__healthScope?.styleManager?.hasShareState);
       const shareShowed = await launcherVisible(page);
       record('a share link bypasses the launcher', shareState && !shareShowed,
         `hasShareState=${shareState} launcherVisible=${shareShowed}`);
@@ -665,7 +665,7 @@ async function main() {
     const missions = await page.evaluate(() => {
       const panel = document.getElementById('space-missions-panel');
       return {
-        layerOn: window.__godsEyeView.dataManager.isEffectivelyEnabled('rocket-launches'),
+        layerOn: window.__healthScope.dataManager.isEffectivelyEnabled('rocket-launches'),
         panelOpen: !!panel && !panel.hidden && !panel.classList.contains('collapsed'),
       };
     });
@@ -683,7 +683,7 @@ async function main() {
     await open(page, { query: "?welcome=1", errorSink: consoleErrors });
     // Start below the mission overview so an accidental overview flight is observable.
     await page.evaluate(() => {
-      const camera = window.__godsEyeView.viewer.camera;
+      const camera = window.__healthScope.viewer.camera;
       camera.cancelFlight();
       camera.setView({ destination: camera.position.constructor.fromDegrees(-97.7431, 30.2672, 100000) });
     });
@@ -721,7 +721,7 @@ async function main() {
       const el = document.querySelector('#first-run-launcher [data-first-run-stories]');
       return el ? { tag: el.tagName, href: el.getAttribute('href'), target: el.getAttribute('target') } : null;
     });
-    record('the GEV Stories card offers an in-app BROWSE STORIES button',
+    record('the HealthScope Stories card offers an in-app BROWSE STORIES button',
       button?.tag === 'BUTTON' && button.href === null && button.target === null,
       JSON.stringify(button));
     const pagesBefore = (await browser.pages()).length;

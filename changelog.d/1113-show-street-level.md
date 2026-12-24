@@ -6,7 +6,7 @@
   and share links carry the same request (`street_level`, `sl=`). A plain
   `sl=google` link never loads a billed panorama by itself: it arms Street
   View and leaves the load to OPEN GOOGLE STREET VIEW; embedded views open it,
-  and so does the God's Eye View panel for a result issued in the last five
+  and so does the HealthScope panel for a result issued in the last five
   minutes; a link whose source has no working key says so. A request stops
   when the user navigates, or enters cockpit, clean view, recording or scene
   playback, before its photo loads (collapsing the panel does not stop it: the

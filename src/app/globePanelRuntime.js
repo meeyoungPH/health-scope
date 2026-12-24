@@ -660,7 +660,7 @@ export function panelRuntime(config) {
   request('ui/initialize', {
     appCapabilities: { availableDisplayModes: ['inline', 'fullscreen'] },
     appInfo: {
-      name: 'gods-eye-view',
+      name: 'healthscope',
       // i18n-ignore: product name sent to the MCP host
       title: 'HealthScope',
       version: '1.0.0',

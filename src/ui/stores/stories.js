@@ -46,7 +46,7 @@ export const useStoriesStore = defineStore('stories', {
     hintSeen: false,
     sheetHintSeen: false,
     controller: null,
-    /** False where Stories is not offered (GEV embedded inline in a host page). */
+    /** False where Stories is not offered (HealthScope embedded inline in a host page). */
     available: true,
     /** Every story Explore lists, as the controller publishes them. */
     stories: [],

@@ -1,4 +1,4 @@
-/** Identify each provider while keeping the project contact URL consistent. */
+/** Identify the app and the proxy that asks, without personal details. */
 export function providerUserAgent(name) {
-  return `gods-eye-view-${name}-proxy/1.0 (+https://github.com/bilawalsidhu/gods-eye-view)`;
+  return `healthscope-${name}-proxy/1.0`;
 }

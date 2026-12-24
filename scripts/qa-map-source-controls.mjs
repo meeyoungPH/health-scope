@@ -29,7 +29,7 @@ try {
     () => {
       const cover = document.getElementById('loading-screen');
       return (
-        window.__godsEyeView?.styleManager?._mapSourceControls &&
+        window.__healthScope?.styleManager?._mapSourceControls &&
         cover?.classList.contains('hidden') &&
         Number(getComputedStyle(cover).opacity) === 0
       );
@@ -37,7 +37,7 @@ try {
     { timeout: 60_000 },
   );
   await page.evaluate(() => {
-    const manager = window.__godsEyeView.styleManager;
+    const manager = window.__healthScope.styleManager;
     const controller = manager.mapStackController;
     const original = controller.setStack;
     window.__qaMapSelections = [];
@@ -53,7 +53,7 @@ try {
   await page.click('[data-stack-id="osm"]');
   await page.waitForFunction(
     () =>
-      window.__godsEyeView.styleManager.mapStackController.getActiveId() ===
+      window.__healthScope.styleManager.mapStackController.getActiveId() ===
       'osm',
   );
   check(
@@ -67,7 +67,7 @@ try {
   check(
     'active chip and status follow the displayed OSM source',
     await page.evaluate(() => {
-      const manager = window.__godsEyeView.styleManager;
+      const manager = window.__healthScope.styleManager;
       return (
         document
           .getElementById('map-stack-chips')
@@ -80,7 +80,7 @@ try {
   check(
     'the public map action uses the same component and truthful result',
     await page.evaluate(async () => {
-      const manager = window.__godsEyeView.styleManager;
+      const manager = window.__healthScope.styleManager;
       const result = await manager.setMapStack('esri-imagery');
       // The dock renders the published row on Vue's next flush.
       await new Promise((resolve) => setTimeout(resolve, 0));
@@ -97,7 +97,7 @@ try {
   check(
     'refresh re-presents the chips without duplicating them',
     await page.evaluate(async () => {
-      const manager = window.__godsEyeView.styleManager;
+      const manager = window.__healthScope.styleManager;
       manager._mapSourceControls.refresh();
       await new Promise((resolve) => setTimeout(resolve, 0));
       return (
@@ -120,11 +120,11 @@ try {
   );
   await page.waitForFunction(
     () =>
-      window.__godsEyeView.styleManager.mapStackController.getActiveId() ===
+      window.__healthScope.styleManager.mapStackController.getActiveId() ===
       'osm',
   );
   await page.evaluate(async () => {
-    const manager = window.__godsEyeView.styleManager;
+    const manager = window.__healthScope.styleManager;
     await manager.setMapStack('photoreal');
     manager.setPanelCollapsed('control-panel', false, {
       persist: false,
@@ -133,7 +133,7 @@ try {
     document.querySelector('.map-stack-chip.active')?.focus();
   });
   await page.evaluate(() => {
-    const viewer = window.__godsEyeView.viewer;
+    const viewer = window.__healthScope.viewer;
     viewer.camera.cancelFlight?.();
     viewer.scene.tweens?.removeAll?.();
     viewer.camera.setView({
@@ -155,7 +155,7 @@ try {
   const settled = await page
     .waitForFunction(
       () => {
-        const primitives = window.__godsEyeView.viewer.scene.primitives;
+        const primitives = window.__healthScope.viewer.scene.primitives;
         for (let i = 0; i < primitives.length; i++) {
           const primitive = primitives.get(i);
           if (
@@ -182,7 +182,7 @@ try {
       'mobile',
   );
   await page.evaluate(() =>
-    window.__godsEyeView.styleManager.setPanelCollapsed(
+    window.__healthScope.styleManager.setPanelCollapsed(
       'control-panel',
       false,
       { persist: false, syncShare: false },
@@ -192,7 +192,7 @@ try {
   check(
     'destroyed controls cannot issue requests from retained chips',
     await page.evaluate(async () => {
-      const manager = window.__godsEyeView.styleManager;
+      const manager = window.__healthScope.styleManager;
       const before = window.__qaMapSelections.length;
       manager._mapSourceControls.destroy();
       document

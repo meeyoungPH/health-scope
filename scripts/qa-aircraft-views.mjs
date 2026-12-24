@@ -255,11 +255,11 @@ async function main() {
       throw new Error(`could not load ${new URL(APP_URL).origin} (${reason})`);
     }
     await page.waitForFunction(
-      () => window.__godsEyeView?.viewer && window.__godsEyeView?.dataManager,
+      () => window.__healthScope?.viewer && window.__healthScope?.dataManager,
       { timeout: 60000, polling: 200 },
     );
     const seeded = await page.evaluate(async (name) => {
-      const { dataManager, viewer } = window.__godsEyeView;
+      const { dataManager, viewer } = window.__healthScope;
       await dataManager.setEnabled(name, true);
       const layer = dataManager.layers.get(name).module;
       for (let i = 0; i < 4; i++) await layer.update(viewer);
@@ -296,7 +296,7 @@ async function main() {
           if (typeof p.get === 'function')
             for (let i = 0; i < p.length; i++) visit(p.get(i));
         }
-        visit(window.__godsEyeView.viewer.scene.primitives);
+        visit(window.__healthScope.viewer.scene.primitives);
         return count;
       }, ICON_VIEWS);
       if (
@@ -325,7 +325,7 @@ async function main() {
     for (const shot of argv.includes('--orbit') ? ORBIT_SHOTS : SHOTS) {
       await page.evaluate(
         ({ shot, centre, altM }) => {
-          const { viewer } = window.__godsEyeView;
+          const { viewer } = window.__healthScope;
           const Cartesian3 = viewer.camera.position.constructor;
           const heading = (shot.heading * Math.PI) / 180;
           const pitch = (shot.pitch * Math.PI) / 180;
@@ -354,7 +354,7 @@ async function main() {
       // The globe's own canvas, read right after a render: no HUD, dialogs
       // or label overlays in the way.
       const png = await page.evaluate(() => {
-        const { viewer } = window.__godsEyeView;
+        const { viewer } = window.__healthScope;
         viewer.scene.render();
         return viewer.scene.canvas.toDataURL('image/png');
       });

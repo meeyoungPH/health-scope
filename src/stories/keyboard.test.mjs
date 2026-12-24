@@ -1,4 +1,4 @@
-// While Stories is open, GEV's document-level keys stay quiet behind it.
+// While Stories is open, HealthScope's document-level keys stay quiet behind it.
 import '../testSupport/registerDom.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -33,7 +33,7 @@ test('keys in Stories reach Stories and stop there; keys elsewhere reach nothing
   press('inside', '3');
   press('gev', 'o');
   assert.deepEqual(heard, ['window 3', 'stories 3', 'window o']);
-  // Closed, GEV hears its keys again.
+  // Closed, HealthScope hears its keys again.
   open = false;
   heard.length = 0;
   press('gev', 'o');
@@ -51,7 +51,7 @@ test('removing the guard lets every key through', () => {
   cleanup();
 });
 
-test("a playing GEV scene's own on-globe controls keep their keys", () => {
+test("a playing HealthScope scene's own on-globe controls keep their keys", () => {
   const { root, heard, cleanup } = page();
   document.body.insertAdjacentHTML(
     'beforeend',
@@ -70,7 +70,11 @@ test("a playing GEV scene's own on-globe controls keep their keys", () => {
   slider.dispatchEvent(
     new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }),
   );
-  assert.deepEqual(heard, ['window ArrowRight'], 'no scene: GEV stays quiet');
+  assert.deepEqual(
+    heard,
+    ['window ArrowRight'],
+    'no scene: HealthScope stays quiet',
+  );
   remove();
   cleanup();
 });

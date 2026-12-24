@@ -98,7 +98,7 @@ const OUTCOMES = [
   ['Paris, Texas.', 'search(Paris, Texas.)'],
   ['Washington D.C.', 'search(Washington D.C.)'],
   ['please', 'search(please)'],
-  // Ask GEV (a billed call) needs a question, not a name.
+  // Ask HealthScope (a billed call) needs a question, not a name.
   ['Do it Best Hardware', 'search(Do it Best Hardware)'],
   ['Can You Imagine', 'search(Can You Imagine)'],
   ['Is This It', 'search(Is This It)'],
@@ -147,7 +147,7 @@ const OUTCOMES = [
   ['Disable Canyon', 'search(Disable Canyon)'],
   ['remove island', 'nothing'],
   ['show noir and show cctv', 'style(noir) + layer(cctv,on)'],
-  // a name with "?" is offered to GEV,
+  // a name with "?" is offered to HealthScope,
   // never sent; a question's form is.
   ['New York?', 'nothing'],
   ['Truth or Consequences?', 'nothing'],
@@ -252,7 +252,7 @@ test('a layer near a place cannot admit an unrelated bare style step', () => {
   );
 });
 
-test('private text never reaches the place service, the search or GEV', () => {
+test('private text never reaches the place service, the search or HealthScope', () => {
   const omnibar = createOmnibar({ layers: layers() });
   for (const text of [
     '123 45 6789',

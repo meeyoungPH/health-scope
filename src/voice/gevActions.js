@@ -1795,7 +1795,7 @@ export function createGevActionRunner({
       return clearAnnotations(annotations);
     }
 
-    throw new Error(`Unknown GEV tool: ${name}`);
+    throw new Error(`Unknown HealthScope tool: ${name}`);
   };
   // Lifetimes: the runner lives for the page (area handles included, so an
   // outline stays countable across mic sessions); conversation state — the
@@ -5287,7 +5287,7 @@ async function getBasemapContext(
     );
     return {
       source: 'Google Photorealistic 3D Tiles / Cesium basemap',
-      hasGoogle3DTiles: Boolean(window.__godsEyeView?.tileset),
+      hasGoogle3DTiles: Boolean(window.__healthScope?.tileset),
       viewScale,
       viewportSamples: samples,
       viewportPlaces,
@@ -5352,7 +5352,7 @@ async function getBasemapContext(
   const nearbyPlaces = resolvedNearbyPlaces || [];
   return {
     source: 'Google Photorealistic 3D Tiles / Cesium basemap',
-    hasGoogle3DTiles: Boolean(window.__godsEyeView?.tileset),
+    hasGoogle3DTiles: Boolean(window.__healthScope?.tileset),
     viewScale,
     viewportSamples: samples,
     viewportPlaces,
@@ -5823,7 +5823,7 @@ function logSlowContext(startedAt, scope) {
   const durationMs = Math.round(performance.now() - startedAt);
   if (durationMs >= 500) {
     console.info(
-      `[GEV Voice] ${scope} scene context completed in ${durationMs}ms`,
+      `[HealthScope Voice] ${scope} scene context completed in ${durationMs}ms`,
     );
   }
 }

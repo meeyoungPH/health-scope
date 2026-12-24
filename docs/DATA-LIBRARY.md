@@ -189,7 +189,7 @@ names an entry id, never a URL, so the proxy cannot be pointed anywhere else.
 ## Serving the library from another server
 
 The proxy is also a fetch handler, `createLibraryHandler` from
-`gods-eye-view/sources/library` (`src/library/proxy.js`): a `Request` in, a
+`healthscope/sources/library` (`src/library/proxy.js`): a `Request` in, a
 `Response` out, for a server other than the dev server (a Worker, say). Its
 options decide what the server offers:
 
