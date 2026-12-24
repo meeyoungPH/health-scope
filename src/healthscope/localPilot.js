@@ -9,6 +9,7 @@ import { applicationPinia } from '../ui/vueRuntime.js';
 import { applicationI18n } from '../ui/i18n.js';
 import { installLinkedFeatures } from './linkedFeatures.js';
 import { findGlobe } from '../render/rendererOf.js';
+import { setScopeMaskAvailable } from '../scopeMask.js';
 import { useGlobeActionsStore } from '../ui/stores/globeActions.js';
 
 /**
@@ -40,6 +41,8 @@ export function mountLocalPilot(application, started) {
   const title = document.title;
   document.title = 'HealthScope layer dashboard';
   document.body.classList.add('healthscope-local');
+  // The map fills the screen, without the dark ring around its edges.
+  setScopeMaskAvailable(false);
   const host = document.createElement('div');
   document.body.append(host);
   const mapContext = shallowRef(null);
@@ -116,6 +119,7 @@ export function mountLocalPilot(application, started) {
       host.remove();
       document.title = title;
       document.body.classList.remove('healthscope-local');
+      setScopeMaskAvailable(true);
       stop();
     }
   });
