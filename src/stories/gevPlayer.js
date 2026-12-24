@@ -33,7 +33,7 @@ export function directorSettled(director) {
 }
 
 /**
- * Plays a scene GEV already ships through SceneDirector, the way the Scene
+ * Plays a scene HealthScope already ships through SceneDirector, the way the Scene
  * panel plays it, and reports the scene clock in the shape the Stories
  * timeline reads. SceneDirector has no pause: pausing seeks to the current
  * moment (which stops the run and frames it), and playing again starts the

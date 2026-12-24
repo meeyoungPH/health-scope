@@ -16,7 +16,7 @@ import {
 /**
  * The story timeline (prototype `.timeline`): chapter segments with
  * magnetic ticks, key-moment pips, a scrub bubble and expand.
- * Positions are wall milliseconds on the GEV scene's own clock.
+ * Positions are wall milliseconds on the HealthScope scene's own clock.
  */
 const props = defineProps({ story: { type: Object, required: true } });
 const emit = defineEmits(['anchor']);

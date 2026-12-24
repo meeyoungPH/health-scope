@@ -126,8 +126,7 @@ export function celestrakProxy() {
         // CelesTrak 403s bulk groups (e.g. `active`) unless the request carries a
         // descriptive User-Agent with a contact point.
         headers: {
-          'User-Agent':
-            'gods-eye-view-celestrak-proxy/1.0 (+https://github.com/bilawalsidhu/gods-eye-view)',
+          'User-Agent': 'healthscope-celestrak-proxy/1.0',
         },
       });
       if (!res.ok) {

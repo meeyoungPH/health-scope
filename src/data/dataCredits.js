@@ -175,7 +175,7 @@ export const DATA_CREDITS = [
   {
     key: 'tiangong-model',
     html:
-      "Tiangong model: made for God's Eye View; dimensions from " +
+      'Tiangong model: original, made for this app; dimensions from ' +
       '<a href="https://doi.org/10.34133/space.0035" target="_blank" rel="noopener">Wang, Zhang &amp; Wang 2023</a> ' +
       '(CC BY 4.0) and eoPortal',
   },
@@ -764,7 +764,7 @@ export const WOF_CREDIT = {
   html:
     'Neighborhood boundaries: ' +
     '<a href="https://whosonfirst.org/docs/licenses/" target="_blank" rel="noopener">Who\'s On First</a> and contributors, simplified (' +
-    '<a href="https://github.com/bilawalsidhu/gods-eye-view/blob/main/src/data/local_data/wof_neighborhoods/ATTRIBUTION.md" target="_blank" rel="noopener">sources and licences</a>)',
+    '<a href="https://github.com/meeyoungPH/health-scope/blob/main/src/data/local_data/wof_neighborhoods/ATTRIBUTION.md" target="_blank" rel="noopener">sources and licences</a>)',
 };
 
 /** Registered when a voice place search (a configured Overpass) first shows places. */

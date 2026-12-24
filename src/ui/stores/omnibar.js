@@ -8,7 +8,7 @@ import { markRaw, shallowRef } from 'vue';
  * would. `creditPlaces()`, optional, credits the bundled Wikidata place
  * packs once a name from them is shown, and `creditSuggestions(shown)`,
  * optional, shows the OpenStreetMap credit while Photon's suggestions are. Place search runs through the
- * location controls and Ask GEV through the voice controls, so neither is
+ * location controls and Ask HealthScope through the voice controls, so neither is
  * repeated here.
  */
 export const useOmnibarStore = defineStore('gev-omnibar', () => {

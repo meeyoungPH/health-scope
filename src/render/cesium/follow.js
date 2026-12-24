@@ -4,7 +4,7 @@
  * tracking (`trackedEntity` and its EntityView) on a hidden helper entity
  * per target, so the camera behaves as it does for any tracked entity:
  * the user orbits and zooms around the target, tilt is off, and `moveEnd`
- * waits. On top of it, a target with a `minRange` gets GEV's close-range
+ * waits. On top of it, a target with a `minRange` gets HealthScope's close-range
  * rules: an exact first framing, no zoom coasting, a zoom floor, and an eye
  * that never crosses through the target.
  *

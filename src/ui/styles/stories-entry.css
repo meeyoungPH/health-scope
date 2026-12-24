@@ -1,7 +1,7 @@
 /* Stories, closed: the Stories button, its first-visit popup and the
-   back-to-story toast, which every GEV page shows. The rest of Stories'
+   back-to-story toast, which every HealthScope page shows. The rest of Stories'
    styles (stories.css) load with Stories itself. */
-/* Ported from the GEV Stories prototype (gev-stories-real-globe.html), scoped to #gev-stories. */
+/* Ported from the HealthScope Stories prototype (gev-stories-real-globe.html), scoped to #gev-stories. */
 #gev-stories {
   --bg-dark: #0a0a0f;
   --glass-bg: rgba(12, 12, 20, 0.72);
@@ -175,7 +175,7 @@
   background: none !important;
 }
 
-/* GEV: the Stories entry sits in GEV's top-right row. */
+/* HealthScope: the Stories entry sits in HealthScope's top-right row. */
 #gev-stories .gs-entry {
   position: fixed;
   z-index: 1200;
@@ -246,7 +246,7 @@ body.ui-clean-view #gev-stories .gs-pop {
   background: rgba(12, 12, 20, 0.95);
 }
 
-/* GEV's phone layout: icon-only, the size of the icon buttons beside it. */
+/* HealthScope's phone layout: icon-only, the size of the icon buttons beside it. */
 #gev-stories .gs-entry.gs-entry-compact {
   width: 36px;
   padding: 0;

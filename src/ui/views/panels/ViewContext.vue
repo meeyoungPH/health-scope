@@ -422,7 +422,7 @@ const distance = (km) =>
 
     <div class="view-context__actions">
       <UiButton class="entity-card__action entity-card__action--ask" @click="store.askAboutView(groups)">
-        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" /></svg>{{ t("Ask GEV what's here") }}
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" /></svg>{{ t("Ask HealthScope what's here") }}
       </UiButton>
     </div>
   </section>

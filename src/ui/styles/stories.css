@@ -3420,7 +3420,7 @@
 #gev-stories #scrStory .s-head .h-right .tbtn[aria-label='Share'] {
   display: none !important;
 }
-/* GEV: the story's way back to Explore keeps its label at every width. */
+/* HealthScope: the story's way back to Explore keeps its label at every width. */
 #gev-stories #scrStory .s-head .h-right .tbtn.gs-back-stories {
   width: auto;
   padding: 0 14px;
@@ -3608,9 +3608,9 @@
   outline-offset: 2px;
 }
 
-/* ── Bridge: the prototype's layout over GEV's own Cesium globe ── */
+/* ── Bridge: the prototype's layout over HealthScope's own Cesium globe ── */
 
-/* GEV's own chrome steps aside while Stories is open; the globe and its
+/* HealthScope's own chrome steps aside while Stories is open; the globe and its
    credits stay: the renderer's own credit display, or the application's
    credit line and its list (src/ui/creditsView.js) where it has none. */
 body.stories-mode
@@ -3641,7 +3641,7 @@ body.stories-mode #cesiumContainer > :not(.cesium-viewer) * {
   pointer-events: none !important;
 }
 
-/* The map is GEV's Cesium globe underneath, on Explore and Story alike: the
+/* The map is HealthScope's Cesium globe underneath, on Explore and Story alike: the
    map areas are see-through and click-through, so a drag or tap on empty map
    reaches Cesium; only Stories' own panels, pins and overlays take input. */
 #gev-stories .app {
@@ -3680,8 +3680,8 @@ body.stories-mode #cesiumContainer > :not(.cesium-viewer) * {
   pointer-events: auto;
 }
 
-/* GEV's credit line sits at the bottom left of the map, where StoriesView
-   measures it, in every GEV mode: a playing scene's recording mode and the
+/* HealthScope's credit line sits at the bottom left of the map, where StoriesView
+   measures it, in every HealthScope mode: a playing scene's recording mode and the
    phone shell both move it, the phone shell with !important. The :not(#…)
    parts outrank those rules. */
 body.stories-mode:not(#gs-a):not(#gs-b) #cesium-credits,
@@ -3725,9 +3725,9 @@ body.stories-mode:not(#gs-a):not(#gs-b) #gev-credits {
   }
 }
 
-/* A GEV scene draws its own labels, embedded videos, A/B imagery split,
+/* A HealthScope scene draws its own labels, embedded videos, A/B imagery split,
    data-pack cards and annotations ([data-globe-overlay] marks the ones drawn
-   over the globe): keep those while it plays, with the rest of GEV aside.
+   over the globe): keep those while it plays, with the rest of HealthScope aside.
    The :not(#…) parts outrank the hide rule above, whose :not(#…) count as ids. */
 body.stories-mode.stories-scene:not(#gs-a):not(#gs-b):not(#gs-c)
   #world-overlay-root,
@@ -3824,7 +3824,7 @@ body.stories-mode.stories-scene:not(#gs-a):not(#gs-b):not(#gs-c)
   }
 }
 
-/* Explore's story pins in GEV's own map-label look: the world overlay's
+/* Explore's story pins in HealthScope's own map-label look: the world overlay's
    tokens (src/overlays/worldOverlayTokens.js) — dark glass, a thin border,
    the cyan accent, a mono title, a leader down to a small anchor dot. */
 #gev-stories .pin {

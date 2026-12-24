@@ -57,7 +57,7 @@ const RIGHT_STACK_OBSTACLE_SELECTOR = [
   '#intel-hud .hud-right-edge',
   '#cockpit-context',
   '#cockpit-signal-stream',
-  // The "NEW: GEV Stories" card under the Stories button: panels start below
+  // The "NEW: HealthScope Stories" card under the Stories button: panels start below
   // it while it is up, so its buttons never sit over a panel's controls.
   '#hPop',
   '#cesium-credits .cesium-credit-logoContainer',

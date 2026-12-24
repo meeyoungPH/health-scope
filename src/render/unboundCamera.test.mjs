@@ -48,7 +48,7 @@ const UNBOUND = 'src/render/cesium/unbound.js';
 
 /**
  * Entries that take their Cesium code injected: the module named here is
- * GEV's Cesium side for them, and must load the factories. Given another, the
+ * HealthScope's Cesium side for them, and must load the factories. Given another, the
  * entry's flight finds no camera (`findCamera`) and does nothing. None is
  * left: visual settings, once given their viewer by the application shell,
  * now leave the factories to their caller as the shell does.

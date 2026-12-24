@@ -72,44 +72,44 @@
 - An application's own tool can take the pointer as Draw does, and its click
   handlers can yield while a tool holds it, as the layers' do (`pointer` from
   `createApplicationTools`) (samehkhamis, #1641).
-- `gods-eye-view/annotations` no longer reaches Cesium: the world annotation
+- `healthscope/annotations` no longer reaches Cesium: the world annotation
   renderer draws its areas, building columns, routes, arrows, rings and
   markers through the renderer's draw port (the Cesium renderer now drapes
   arrows, draws clamped rings by camera height and pulses shape alpha), and
   samples a building's ground through the height service. A click on a
   world mark now hits its draw set (`meta: { annotation: id }`) rather than
   an entity. A viewer with no renderer bound needs
-  `gods-eye-view/render/cesium/unbound` loaded once first (samehkhamis).
-- `gods-eye-view/application/layers` and `gods-eye-view/standalone/catalog`
+  `healthscope/render/cesium/unbound` loaded once first (samehkhamis).
+- `healthscope/application/layers` and `healthscope/standalone/catalog`
   no longer reach Cesium: the weather shells and the wind layer's colour
   shell and flow draw through the renderer's `draw.field` (`rasterShell` and
   `windStreamlines`, which the Cesium renderer now draws), and the wind
   relief is the globe port's `hillshade` surface shading. The flow animates
   as before, and still falls back to the canvas where the renderer refuses
   it. A viewer with no renderer bound needs
-  `gods-eye-view/render/cesium/unbound` loaded once first (samehkhamis).
-- `gods-eye-view/input` no longer reaches Cesium: the dispatcher takes its
+  `healthscope/render/cesium/unbound` loaded once first (samehkhamis).
+- `healthscope/input` no longer reaches Cesium: the dispatcher takes its
   pointer events from the renderer's input port and its picks from the query
   port. A click's `hit`, `topHit`, `drawHit` and `drill()` hits, and
   `pickAt`'s result, are the renderer contract's `Hit`; positions are plain
   `{ x, y }`; `HANDLER_EVENT_TYPES` is gone. Cesium's own picks stay on
   `event.native` (and `event.pick` and `event.pickWindow`). A viewer with no
-  renderer bound needs `gods-eye-view/render/cesium/unbound`
+  renderer bound needs `healthscope/render/cesium/unbound`
   loaded once first (samehkhamis).
-- `gods-eye-view/application/operations` no longer reaches Cesium: ground
+- `healthscope/application/operations` no longer reaches Cesium: ground
   snapping and mesh floor sampling ask the renderer's globe, camera and query
   ports, and see through the caller's draw sets by id (the raw
   `excludeObjects` option and exclusion callbacks are gone). A viewer with no
-  renderer bound needs `gods-eye-view/render/cesium/unbound`
+  renderer bound needs `healthscope/render/cesium/unbound`
   loaded once first, or location framing throws and snaps answer nothing
   (samehkhamis).
-- `gods-eye-view/layers/traffic` (and `gods-eye-view/application/sources`,
+- `healthscope/layers/traffic` (and `healthscope/application/sources`,
   which reaches it) no longer reaches Cesium: the layer keys cached road
   heights by the globe port's `surfaceVersion()` and waits on
   `isSettled('surface')`. Heat-lines are always asked for draped; a renderer
   that cannot drape draws them over the surface instead of the layer
   dropping them. A viewer with no renderer bound needs
-  `gods-eye-view/render/cesium/unbound` loaded once first (samehkhamis).
+  `healthscope/render/cesium/unbound` loaded once first (samehkhamis).
 - Where the Cesium renderer cannot drape (a WebGL context without depth
   textures), every draped line now draws over the surface, as the renderer
   contract asks: along the surface's curve between its positions, in its
@@ -134,7 +134,7 @@
 
 - Hosts can read share links on their server: the share-link codec and the
   `/share/<code>` address helpers are now package exports,
-  `@gods-eye-view/core/share/view-codec` and `@gods-eye-view/core/share/link-path`
+  `@healthscope/core/share/view-codec` and `@healthscope/core/share/link-path`
   (samehkhamis, #1419).
 
 - Share links are now short: the share button makes `/share/<code>` links
@@ -521,7 +521,7 @@
 - Add continuous globe rotation with direction and speed controls and a globe-fit
   check before starting (manjunath22466, #1225).
 
-- Open God's Eye View from Pinokio in the system browser using the supported
+- Open HealthScope from Pinokio in the system browser using the supported
   `popout` menu option. The application's framing policy is unchanged
   (NukeThemAII, #1222).
 
@@ -735,7 +735,7 @@
   model context. Keep the enabled-only payload, disabled-layer count, source
   provenance, action result and view-state contract; read the layer roster once
   per packet; voice retains the speech/card envelope at its own boundary.
-  Credits: original GEV voice/layer contributors and #880 implementation.
+  Credits: original HealthScope voice/layer contributors and #880 implementation.
 
 - Add optional Gemini Live voice to the standalone app, with a provider chooser,
   server-held API key, microphone streaming, shared map actions and captions.
@@ -835,7 +835,7 @@
   #452).
 
 - Ship a web app manifest and raster home-screen icons, so adding the app to a
-  phone home screen or installing it on desktop uses the God's Eye View mark
+  phone home screen or installing it on desktop uses the HealthScope mark
   instead of a blank tile. The icons are generated from `public/logo.svg` by
   `node scripts/generate-icons.mjs` and committed, so a plain `vite build` needs
   no image toolchain. The existing SVG favicon still serves the browser tab.
@@ -1148,7 +1148,7 @@
 
 - Flights and Military Flights highlight emergency transponder broadcasts in
   fleet billboards, 3D models and Cockpit contacts. Colors update when a status
-  starts or clears. Emergency squawks outrank ADS-B priority statuses; GEV
+  starts or clears. Emergency squawks outrank ADS-B priority statuses; HealthScope
   reports minimum fuel and lifeguard without red tint. Cockpit names the code
   or ADS-B status, and analyst/voice results retain broadcast provenance and
   the latest known contact time. One omitted ADS-B status poll during a source
@@ -1244,8 +1244,8 @@
   Lillestrøm (JCDecaux), about 760 stations in all. Every feed is keyless
   GBFS. `gbfs.urbansharing.com`, `api.entur.io` and `api.cyclocity.fr` join
   the proxy allowlist; the last two are kept to their GBFS paths. The proxy
-  now sends `Client-Identifier: gods-eye-view` on every request and
-  `ET-Client-Name: gods-eye-view-bikeshare` to Entur, as the operators ask,
+  now sends `Client-Identifier: healthscope` on every request and
+  `ET-Client-Name: healthscope-bikeshare` to Entur, as the operators ask,
   and accepts Entur's extensionless feed paths. Attributed under NLOD and
   Licence Ouverte. `get_bike_share` covers the six systems too.
 
@@ -1329,7 +1329,7 @@
   caveat for the screen. The model is asked to answer in one short phrase.
 - The weather and Recent Imagery panels can be opened by voice.
 
-## [0.2.1] — 2026-10-02 — God's Eye View through Your Agent (with security fixes and other features)
+## [0.2.1] — 2026-10-02 — HealthScope through Your Agent (with security fixes and other features)
 
 - Ship each bundled data pack once. The region, marine, admin-boundary,
   county, military-name and neighborhood packs were emitted twice by the
@@ -1403,11 +1403,11 @@
 - Move the aligned Cyber side-panel rails upward on desktop so the left stack
   clears the lower coordinate card; keep Cockpit's independent visor layout.
 
-## [0.2.0] — 2026-10-02 — God's Eye View through Your Agent
+## [0.2.0] — 2026-10-02 — HealthScope through Your Agent
 
-- Show God's Eye View inside AI conversations. Answers that can be shown
+- Show HealthScope inside AI conversations. Answers that can be shown
   include a view (camera, layers, style, map, marks, something to follow),
-  and `show_in_gods_eye_view` displays it as the live globe in clients that
+  and `show_in_healthscope` displays it as the live globe in clients that
   support MCP Apps, such as Claude Desktop and the Codex and ChatGPT desktop
   apps, and as a link everywhere else. The panel loads the app's panel build
   (`npm run build:panel`) and its data through the MCP server, so a local
@@ -1422,8 +1422,8 @@
   terrain, installation and map-feature queries, plus a situation brief, over
   stdio to clients such as Claude Code, reading
   from a running app. Tools are defined
-  once in `gods-eye-view/tools`, reuse the layers' source factories, and are
-  exposed through the protocol adapter in `gods-eye-view/tools/mcp`. The
+  once in `healthscope/tools`, reuse the layers' source factories, and are
+  exposed through the protocol adapter in `healthscope/tools/mcp`. The
   catalog also covers weather maps, wind, recent imagery, submarine cables,
   license plate reader cameras, datacenters and dams, the Bhote Koshi flood,
   military awareness and links that open the app over an area with layers on.
@@ -2406,7 +2406,7 @@ of current runtime behavior, see [`docs/CURRENT-STATE.md`](docs/CURRENT-STATE.md
 - Separate explicit browser build settings from standalone environment loading
   and local provider middleware. Preserve provider behavior and root named exports.
 - Rename standalone browser startup to `src/standalone/` and add a Node-only
-  `gods-eye-view/build/vite` export with checked package ownership.
+  `healthscope/build/vite` export with checked package ownership.
 
 #### Development
 

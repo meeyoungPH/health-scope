@@ -231,7 +231,7 @@ async function boot(page, url) {
   const address = new URL(url);
   address.searchParams.set('intro', '0');
   await page.goto(address.href, { waitUntil: 'domcontentloaded' });
-  await page.waitForFunction(() => Boolean(window.__godsEyeView?.dataManager), {
+  await page.waitForFunction(() => Boolean(window.__healthScope?.dataManager), {
     timeout: 150_000,
   });
   await page.keyboard.press('Escape');
@@ -257,7 +257,7 @@ async function bootLink(page, link) {
 /** The camera's position in degrees and metres. */
 const cameraAt = (page) =>
   page.evaluate(() => {
-    const c = window.__godsEyeView.viewer.camera.positionCartographic;
+    const c = window.__healthScope.viewer.camera.positionCartographic;
     return {
       lon: (c.longitude * 180) / Math.PI,
       lat: (c.latitude * 180) / Math.PI,
@@ -268,7 +268,7 @@ const cameraAt = (page) =>
 /** Run `test(uiState, arg)` in the page until it is true. */
 const uiUntil = (page, test, arg = null, timeout = 30_000) =>
   page.waitForFunction(
-    `(${test})(window.__godsEyeView.dataManager.layers.get('street-level').module.getUIState(), ${JSON.stringify(arg)})`,
+    `(${test})(window.__healthScope.dataManager.layers.get('street-level').module.getUIState(), ${JSON.stringify(arg)})`,
     { timeout, polling: 100 },
   );
 
@@ -279,7 +279,7 @@ const litAlone = (u, id) =>
 
 const getUI = (page) =>
   page.evaluate(() =>
-    window.__godsEyeView.dataManager.layers
+    window.__healthScope.dataManager.layers
       .get('street-level')
       .module.getUIState(),
   );
@@ -330,7 +330,7 @@ async function expandPanel(page) {
 /** A keyless bundle opens on the first keyless source with live controls. */
 async function assertKeylessDefault(page) {
   await page.evaluate(() =>
-    window.__godsEyeView.dataManager.setEnabled('street-level', true, {
+    window.__healthScope.dataManager.setEnabled('street-level', true, {
       origin: 'user',
     }),
   );
@@ -345,7 +345,7 @@ async function assertKeylessDefault(page) {
 
 async function assertKeyRequired(page) {
   await page.evaluate(() =>
-    window.__godsEyeView.dataManager.setEnabled('street-level', true, {
+    window.__healthScope.dataManager.setEnabled('street-level', true, {
       origin: 'user',
     }),
   );
@@ -368,7 +368,7 @@ async function assertKeyRequired(page) {
 const findPick = (page, prefix, { box = null, step = 3 } = {}) =>
   page.evaluate(
     (want, area, stride) => {
-      const { scene } = window.__godsEyeView.viewer;
+      const { scene } = window.__healthScope.viewer;
       const rect = scene.canvas.getBoundingClientRect();
       const { x, y, w, h } = area || {
         x: 0,
@@ -418,7 +418,7 @@ async function findPickUntil(
 async function park(page, at = PARK) {
   for (let attempt = 0; attempt < 5; attempt++) {
     const stayed = await page.evaluate(async (at) => {
-      const v = window.__godsEyeView.viewer;
+      const v = window.__healthScope.viewer;
       v.camera.cancelFlight?.();
       const C = v.camera.positionCartographic.constructor;
       v.camera.setView({
@@ -525,7 +525,7 @@ async function main() {
           box === 'column'
             ? await page.evaluate(() => {
                 const { height, width } =
-                  window.__godsEyeView.viewer.scene.canvas.getBoundingClientRect();
+                  window.__healthScope.viewer.scene.canvas.getBoundingClientRect();
                 return { x: Math.round(width * 0.3), y: 0, w: 1, h: height };
               })
             : null;
@@ -602,7 +602,7 @@ async function main() {
         'enabling draws coverage and the Mapillary credit',
         async () => {
           await page.evaluate(() =>
-            window.__godsEyeView.dataManager.setEnabled('street-level', true, {
+            window.__healthScope.dataManager.setEnabled('street-level', true, {
               origin: 'user',
             }),
           );
@@ -851,14 +851,14 @@ async function main() {
         'the show_street_level action opens the nearest photo at a point without a pointer',
         async () => {
           await page.evaluate(() =>
-            window.__godsEyeView.dataManager.layers
+            window.__healthScope.dataManager.layers
               .get('street-level')
               .module.closeViewer(),
           );
           const photo = fixture.images[0];
           const result = await page.evaluate(
             (at) =>
-              window.__godsEyeView.voiceCommands.runner('show_street_level', {
+              window.__healthScope.voiceCommands.runner('show_street_level', {
                 latitude: at.lat,
                 longitude: at.lon,
                 provider: 'mapillary',
@@ -901,7 +901,7 @@ async function main() {
             await page.waitForFunction(
               (want) => {
                 const c =
-                  window.__godsEyeView.viewer.camera.positionCartographic;
+                  window.__healthScope.viewer.camera.positionCartographic;
                 return Math.abs((c.latitude * 180) / Math.PI - want) < 0.0005;
               },
               { timeout: 60_000 },
@@ -915,7 +915,7 @@ async function main() {
               // map switch or source change, and the direct call says why.
               const direct = await page.evaluate(
                 (at) =>
-                  window.__godsEyeView.voiceCommands.runner(
+                  window.__healthScope.voiceCommands.runner(
                     'show_street_level',
                     {
                       latitude: at.lat,
@@ -935,12 +935,12 @@ async function main() {
               );
               const after = await page.evaluate(() => {
                 const m =
-                  window.__godsEyeView.dataManager.layers.get(
+                  window.__healthScope.dataManager.layers.get(
                     'street-level',
                   ).module;
                 const u = m.getUIState();
                 return {
-                  stack: window.__godsEyeView.mapStackController.getActiveId(),
+                  stack: window.__healthScope.mapStackController.getActiveId(),
                   google: m.getParams().google === true,
                   armed: u.street.armed,
                   open: u.street.open,
@@ -960,7 +960,7 @@ async function main() {
               return;
             }
             const photoreal = await page.evaluate(() =>
-              window.__godsEyeView.mapStackController.isStackAvailable(
+              window.__healthScope.mapStackController.isStackAvailable(
                 'photoreal',
               ),
             );

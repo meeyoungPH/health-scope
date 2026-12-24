@@ -222,7 +222,7 @@ async function run(args) {
     const started = await page.evaluate(() => window.__stubBoot.started);
     report.started = started;
     if (!started.ok) throw new Error(`Startup failed: ${started.error}`);
-    await page.waitForFunction(() => window.__godsEyeView?.dataManager, {
+    await page.waitForFunction(() => window.__healthScope?.dataManager, {
       timeout: 60_000,
     });
     report.renderer = await page.evaluate(() => {
@@ -255,7 +255,7 @@ async function run(args) {
       `credits: ${report.credits.visible ? 'shown' : 'NOT shown'}; line "${report.credits.line}"; ${report.credits.listed} listed`,
     );
     const known = await page.evaluate(() =>
-      window.__godsEyeView.dataManager.getAll().map((layer) => layer.id),
+      window.__healthScope.dataManager.getAll().map((layer) => layer.id),
     );
     report.missingLayers = STUB_BOOT_LAYERS.filter((id) => !known.includes(id));
     for (const id of STUB_BOOT_LAYERS) {
@@ -264,14 +264,14 @@ async function run(args) {
       const before = await page.evaluate(readDrawn);
       const enabled = await page.evaluate(
         (layerId) =>
-          window.__godsEyeView.dataManager
+          window.__healthScope.dataManager
             .setEnabled(layerId, true, { origin: 'user' })
             .then(
               // It can answer false rather than throw: on is what it says.
               (value) => ({
                 ok:
                   value !== false &&
-                  window.__godsEyeView.dataManager.isEnabled(layerId),
+                  window.__healthScope.dataManager.isEnabled(layerId),
                 value: value ?? null,
               }),
               (error) => ({ ok: false, error: String(error?.stack || error) }),
@@ -302,7 +302,7 @@ async function run(args) {
           break;
       }
       const stats = await page.evaluate((layerId) => {
-        const row = window.__godsEyeView.dataManager
+        const row = window.__healthScope.dataManager
           .getAll()
           .find((layer) => layer.id === layerId);
         return {
@@ -314,13 +314,13 @@ async function run(args) {
       }, id);
       const disabled = await page.evaluate(
         (layerId) =>
-          window.__godsEyeView.dataManager
+          window.__healthScope.dataManager
             .setEnabled(layerId, false, { origin: 'user' })
             .then(
               (value) => ({
                 ok:
                   value !== false &&
-                  !window.__godsEyeView.dataManager.isEnabled(layerId),
+                  !window.__healthScope.dataManager.isEnabled(layerId),
               }),
               (error) => ({ ok: false, error: String(error?.stack || error) }),
             ),

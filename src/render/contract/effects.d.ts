@@ -16,7 +16,7 @@ export interface StyleDescriptor {
 
 /**
  * A style's shader. `glsl` is a GLSL ES 3.00 fragment shader with its
- * `main()`, as GEV's styles are written, without `#version`, `precision`
+ * `main()`, as HealthScope's styles are written, without `#version`, `precision`
  * or an `out` declaration: the renderer declares `out_FragColor`, which it
  * writes. It declares what it reads of `uniform sampler2D colorTexture`,
  * `uniform vec2 colorTextureDimensions` (pixels),

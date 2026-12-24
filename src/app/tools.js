@@ -98,7 +98,7 @@ export function createApplicationTools({
     }),
   );
   onSceneDirector?.(sceneDirector);
-  // Stories: GEV scenes on this globe, from a Stories button. Its screens,
+  // Stories: HealthScope scenes on this globe, from a Stories button. Its screens,
   // styles, story data and controller load on first use.
   const storiesStore = useStoriesStore(applicationPinia());
   let voiceCommands;
@@ -313,7 +313,7 @@ export function createApplicationTools({
   // loop burning behind a hidden tab. (perf wave 2 fix)
   syncVisibilitySuspension();
 
-  window.__godsEyeView = Object.defineProperties(
+  window.__healthScope = Object.defineProperties(
     {
       viewer,
       styleManager,
@@ -334,9 +334,9 @@ export function createApplicationTools({
     // scene's objects above; read as they are when asked.
     Object.getOwnPropertyDescriptors(scene.qaHandles ?? {}),
   );
-  const debug = window.__godsEyeView;
+  const debug = window.__healthScope;
   defer(() => {
-    if (window.__godsEyeView === debug) delete window.__godsEyeView;
+    if (window.__healthScope === debug) delete window.__healthScope;
   });
   voiceCommands = initGevVoiceCommands({
     ...voice,

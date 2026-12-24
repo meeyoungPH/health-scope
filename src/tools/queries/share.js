@@ -140,8 +140,8 @@ function appBase(services) {
   }
 }
 
-export const showInGodsEyeView = defineTool({
-  name: 'show_in_gods_eye_view',
+export const showInHealthScope = defineTool({
+  name: 'show_in_healthscope',
   title: 'Show in HealthScope',
   description:
     'Shows a view in HealthScope: in clients that display apps, the live ' +

@@ -146,7 +146,7 @@ try {
     timeout: 60_000,
   });
   await page.waitForFunction(
-    () => window.__godsEyeView?.viewer && window.__godsEyeView?.annotations,
+    () => window.__healthScope?.viewer && window.__healthScope?.annotations,
     { timeout: 90_000, polling: 500 },
   );
   await page.waitForFunction(
@@ -155,7 +155,7 @@ try {
     { timeout: 90_000, polling: 250 },
   );
   await page.evaluate(
-    () => window.__godsEyeView.styleManager.initialRestorePromise,
+    () => window.__healthScope.styleManager.initialRestorePromise,
   );
   await page.keyboard.press('Escape');
   await page.waitForFunction(
@@ -163,7 +163,7 @@ try {
     { timeout: 10_000 },
   );
   result.renderer = await page.evaluate(() => {
-    const gl = window.__godsEyeView.viewer.scene.context._gl;
+    const gl = window.__healthScope.viewer.scene.context._gl;
     const debug = gl.getExtension('WEBGL_debug_renderer_info');
     return debug
       ? gl.getParameter(debug.UNMASKED_RENDERER_WEBGL)
@@ -173,7 +173,7 @@ try {
 
   // In-page helpers: camera moves, frame timing and annotation state.
   await page.evaluate(() => {
-    const { viewer } = window.__godsEyeView;
+    const { viewer } = window.__healthScope;
     const Cesium = window.__CESIUM__;
     window.__qaOutlines = {
       fly(view, duration) {
@@ -296,7 +296,7 @@ try {
     page
       .waitForFunction(
         () => {
-          const { scene } = window.__godsEyeView.viewer;
+          const { scene } = window.__healthScope.viewer;
           for (let i = 0; i < scene.primitives.length; i++) {
             const p = scene.primitives.get(i);
             if (p?.show && typeof p.tilesLoaded === 'boolean' && !p.tilesLoaded)
@@ -337,7 +337,7 @@ try {
     const timing = await page.evaluate(
       async (target, flyTo) => {
         const started = performance.now();
-        const response = await window.__godsEyeView.annotations.annotate(
+        const response = await window.__healthScope.annotations.annotate(
           [{ type: 'area', target, label: target, footprint: true }],
           { flyTo },
         );
@@ -345,7 +345,7 @@ try {
         // "Drawn" = the first rendered frame after the mark is drawn (as
         // before, when it was the entities' first frame); "ready" = the first
         // with its primitives all built, which may wait on Cesium's workers.
-        const { viewer } = window.__godsEyeView;
+        const { viewer } = window.__healthScope;
         const markId = response.ids?.[0];
         let drawnMs = null;
         let readyMs = null;
@@ -367,7 +367,7 @@ try {
           });
           viewer.scene.requestRender();
         });
-        const mark = window.__godsEyeView.annotations
+        const mark = window.__healthScope.annotations
           .list()
           .find((m) => m.id === response.ids?.[0]);
         return {
@@ -452,7 +452,7 @@ try {
   }
 
   // Start from a clean board and the default layers, as a user would.
-  await page.evaluate(() => window.__godsEyeView.annotations.clear?.());
+  await page.evaluate(() => window.__healthScope.annotations.clear?.());
   await page.evaluate(() =>
     window.__qaOutlines.fly(
       { lat: 25.5, lon: -99.6, height: 2_600_000, pitch: -80 },
@@ -505,7 +505,7 @@ try {
   // Close over the shared Travis/Williamson line near Pflugerville: the
   // outline must lie on the photoreal mesh, not float above or sink into it.
   const border = await page.evaluate(() => {
-    const travis = window.__godsEyeView.annotations
+    const travis = window.__healthScope.annotations
       .list()
       .find((m) => m.label === 'Travis County, Texas');
     let best = null;
@@ -565,12 +565,12 @@ try {
     ['georgia-country', 'Georgia', 42, 43.6, 700000],
     ['georgia-qualified', 'the country of Georgia', 42, 43.6, 700000],
   ]) {
-    await page.evaluate(() => window.__godsEyeView.annotations.clear());
+    await page.evaluate(() => window.__healthScope.annotations.clear());
     await move(name, { lat, lon, height, pitch: -90 }, 1);
     await outline(name, target);
     await shot(name);
     const rendered = await page.evaluate(() => ({
-      marks: window.__godsEyeView.annotations.list().map((m) => m.id),
+      marks: window.__healthScope.annotations.list().map((m) => m.id),
       atCentre: window.__qaOutlines.marksAtCentre(),
     }));
     assert.ok(

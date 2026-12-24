@@ -251,7 +251,7 @@ async function settleOutline(page, label) {
     }
     if (!annotation || annotation.pendingOutline)
       throw new Error(`${label}: outline did not settle`);
-    const { scene } = window.__godsEyeView.viewer;
+    const { scene } = window.__healthScope.viewer;
     await new Promise((resolve) => {
       const timer = setTimeout(resolve, 1500);
       const remove = scene.postRender.addEventListener(() => {
@@ -414,21 +414,21 @@ try {
     });
     await page.waitForFunction(
       () =>
-        window.__godsEyeView?.viewer &&
-        window.__godsEyeView?.dataManager &&
+        window.__healthScope?.viewer &&
+        window.__healthScope?.dataManager &&
         window.__gevVoiceCommands?.runner &&
         window.__gevAnnotations &&
         document.getElementById('loading-screen')?.classList.contains('hidden'),
       { timeout: 120_000, polling: 250 },
     );
     await page.evaluate(
-      () => window.__godsEyeView.styleManager.initialRestorePromise,
+      () => window.__healthScope.styleManager.initialRestorePromise,
     );
     await page.evaluate(() =>
-      window.__godsEyeView.styleManager.setDetection({ enabled: false }),
+      window.__healthScope.styleManager.setDetection({ enabled: false }),
     );
     await page.evaluate(async (target) => {
-      const { viewer, dataManager } = window.__godsEyeView;
+      const { viewer, dataManager } = window.__healthScope;
       await dataManager.setEnabled('traffic', false);
       viewer.camera.cancelFlight();
       viewer.camera.setView({
@@ -457,7 +457,7 @@ try {
         performance.clearMeasures();
       });
       await page.evaluate(() =>
-        window.__godsEyeView.dataManager.setEnabled('traffic', true),
+        window.__healthScope.dataManager.setEnabled('traffic', true),
       );
       await Promise.race([
         heldTarget,
@@ -471,7 +471,7 @@ try {
       const overlap = await settleOutline(page, 'QA Capitol overlap');
       await sleep(750);
       const trafficStats = await page.evaluate(() =>
-        window.__godsEyeView.dataManager.layers
+        window.__healthScope.dataManager.layers
           .get('traffic')
           .module.getStats(),
       );
@@ -527,11 +527,11 @@ try {
       performance.clearMeasures();
     });
     await page.evaluate(() =>
-      window.__godsEyeView.dataManager.setEnabled('traffic', true),
+      window.__healthScope.dataManager.setEnabled('traffic', true),
     );
     await page.waitForFunction(
       () => {
-        const stats = window.__godsEyeView.dataManager.layers
+        const stats = window.__healthScope.dataManager.layers
           .get('traffic')
           .module.getStats();
         return stats.count > 0 && !stats.loading && !stats.error;
@@ -674,7 +674,7 @@ try {
     assert.equal(warmDecodes.length, 0, 'decoded-cache hit performs no decode');
 
     report.renderer ||= await page.evaluate(() => {
-      const gl = window.__godsEyeView.viewer.scene.context._gl;
+      const gl = window.__healthScope.viewer.scene.context._gl;
       const debug = gl.getExtension('WEBGL_debug_renderer_info');
       return debug
         ? gl.getParameter(debug.UNMASKED_RENDERER_WEBGL)

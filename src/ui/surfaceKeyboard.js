@@ -38,7 +38,7 @@ export function createSurfaceKeyboard({
       return;
     }
     if (event.key !== 'Tab') return;
-    // Stories covers GEV while it is open: Tab stays in Stories.
+    // Stories covers HealthScope while it is open: Tab stays in Stories.
     if (documentRef.body?.classList?.contains?.('stories-mode')) return;
     const order = [
       ...root.querySelectorAll(

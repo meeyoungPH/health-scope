@@ -17,7 +17,7 @@ import {
 
 /**
  * The context panel (prototype `.st-ctx`): docked on the right on desktop,
- * a sheet that peeks above the timeline on a phone. It shows what a GEV
+ * a sheet that peeks above the timeline on a phone. It shows what a HealthScope
  * scene carries: right-now facts, chapters, key moments, sources and
  * background, with a search over its chapters, key moments and sources.
  */

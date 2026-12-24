@@ -539,7 +539,7 @@ test('the real director shows the scene it selects and saves it to Stories', asy
     assert.equal(f.elements.status.textContent, 'Saved to Stories');
     assert.equal(f.elements.stories.textContent, 'REMOVE FROM STORIES');
 
-    // Stories' "Open in GEV" selects programmatically; the select follows.
+    // Stories' "Open in HealthScope" selects programmatically; the select follows.
     assert.equal(director.selectShot('scene-b'), true);
     await nextTick();
     assert.equal(f.elements.select.value, 'scene-b');

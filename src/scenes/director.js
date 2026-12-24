@@ -80,14 +80,14 @@ import { sceneSaveFailureReason } from './sceneSaveError.js';
 import { STORY_TAG_LIMIT, STORY_TAGS } from './storyTags.js';
 import { captureStoryThumb } from './storyThumb.js';
 
-/** Scenes GEV ships (recipes and appended packs), as opposed to a person's own. */
+/** Scenes HealthScope ships (recipes and appended packs), as opposed to a person's own. */
 const BUILT_IN_SCENE_IDS = new Set(
   [...SCENE_RECIPES, ...SCENE_APPEND_RECIPES].map(({ id }) => id),
 );
 
 /** @constant {string} localStorage key for the serialized project */
-const STORAGE_KEY = 'godsEyeView.sceneProject.v2';
-const STORAGE_CHECKPOINT_KEY = 'godsEyeView.sceneProject.checkpoint.v1';
+const STORAGE_KEY = 'healthScope.sceneProject.v2';
+const STORAGE_CHECKPOINT_KEY = 'healthScope.sceneProject.checkpoint.v1';
 /**
  * Orchestrates deterministic cinematic scene playback.
  *
@@ -2029,7 +2029,7 @@ export class SceneDirector {
 
   /**
    * Select a scene and one of its shots in the Scenes panel, as picking them
-   * there does (Stories' "Open in GEV" hands a story over for authoring).
+   * there does (Stories' "Open in HealthScope" hands a story over for authoring).
    * @param {string} sceneId
    * @param {string|null} [shotId] Defaults to the scene's first shot.
    * @returns {boolean} False when the scene is not installed.

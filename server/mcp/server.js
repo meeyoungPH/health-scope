@@ -19,7 +19,7 @@ const INSTRUCTIONS =
   'tools take an area: a place name, a bbox, or lat/lon with radius_km. ' +
   'Results are capped; check truncated and total before concluding there is nothing more. ' +
   'Answers that can be shown in HealthScope include data.view; to show one, call ' +
-  'show_in_gods_eye_view with that view, adding layers, style, a camera or marks as ' +
+  'show_in_healthscope with that view, adding layers, style, a camera or marks as ' +
   'needed. It shows live HealthScope where the client displays apps and ' +
   'returns a link everywhere.';
 
@@ -45,7 +45,7 @@ export function createLocalMcpServer({
       }),
       'mcp',
     ),
-    name: 'gods-eye-view',
+    name: 'healthscope',
     version,
     instructions: INSTRUCTIONS,
     resources: [createGlobePanelResource({ runtime: panelRuntime, panelKey })],

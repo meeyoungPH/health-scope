@@ -194,7 +194,7 @@ export const useEntityCardStore = defineStore('gev-entity-card', () => {
     if (!dm || !view.value) return [];
     return viewSummary(dm, view.value.rect, view.value.center, options);
   }
-  /** Ask GEV about the view, with what is in it. */
+  /** Ask HealthScope about the view, with what is in it. */
   function askAboutView(summary) {
     const where = view.value;
     if (!where) return;

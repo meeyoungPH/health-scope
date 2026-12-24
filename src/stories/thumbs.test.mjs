@@ -64,7 +64,7 @@ test('a card is drawn from the 2 × 2 Esri tiles around the place', async (t) =>
   assert.equal(url, 'data:image/jpeg;base64,AAAA');
   assert.equal(tiles.asked.length, 4);
   assert.ok(tiles.asked.every(({ level }) => level === 8));
-  // Only Esri World Imagery's own tiles, as GEV's Esri map asks for them.
+  // Only Esri World Imagery's own tiles, as HealthScope's Esri map asks for them.
   for (const { url, x, y } of tiles.asked)
     assert.equal(
       url,

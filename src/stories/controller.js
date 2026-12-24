@@ -45,15 +45,15 @@ function storyTime(params) {
 
 /**
  * Stories: Explore (the story list over the person's own globe, with
- * a pin per story) and the Story player. Every story is a GEV scene played
- * through SceneDirector: the scenes GEV ships and the ones the person saved
+ * a pin per story) and the Story player. Every story is a HealthScope scene played
+ * through SceneDirector: the scenes HealthScope ships and the ones the person saved
  * to Stories from the AUTHORING panel.
  * Leaving Stories puts back the globe, camera and world clock the person had.
  * The globe is reached only through the renderer's ports (`rendererOf.js`).
  *
  * The share state owns the URL hash, so Stories keeps its place in the query
  * (`?stories=explore`, `?story=<id>`) and pushes one history entry per
- * screen, so Back steps Story → Explore → GEV. Closing steps back over those
+ * screen, so Back steps Story → Explore → HealthScope. Closing steps back over those
  * entries, so Back after Close does not reopen Stories.
  *
  * @param {{viewer: object,
@@ -233,7 +233,7 @@ export function createStoriesController({
       then?.();
     }
   }
-  // Open in GEV deliberately keeps the scene view. Clear the earlier
+  // Open in HealthScope deliberately keeps the scene view. Clear the earlier
   // entry's hash before the share manager sees popstate or hashchange;
   // releasing its write hold will put the current view at this address.
   const onLandingCapture = () => {
@@ -342,7 +342,7 @@ export function createStoriesController({
           roll: saved.roll,
         },
       });
-    // Opened in GEV, the globe stays at the story's moment.
+    // Opened in HealthScope, the globe stays at the story's moment.
     if (keepCamera) return;
     restoreClock(saved);
   }
@@ -387,8 +387,8 @@ export function createStoriesController({
       clock.play({ rate: was.rate, continuous: !was.stepping });
   }
 
-  // A GEV scene turns on its own layers and look. Put the person's back by
-  // handing the share state saved on open to GEV's own restore, the path a
+  // A HealthScope scene turns on its own layers and look. Put the person's back by
+  // handing the share state saved on open to HealthScope's own restore, the path a
   // pasted share link takes.
   function restoreShareState(saved) {
     if ((!saved?.ranScene && !saved?.restoreOnExit) || !saved?.hash) return;
@@ -666,7 +666,7 @@ export function createStoriesController({
     };
   };
 
-  // ── GEV scenes: the camera readout comes from the renderer's camera ──
+  // ── HealthScope scenes: the camera readout comes from the renderer's camera ──
   let lastReadout = 0;
   function startCameraReadout() {
     stopCameraReadout();
@@ -689,7 +689,7 @@ export function createStoriesController({
     removeReadout = null;
   }
 
-  // A GEV scene's shots as installed (evidence packs add shots to a
+  // A HealthScope scene's shots as installed (evidence packs add shots to a
   // recipe), so chapters and length match what plays.
   const untitled = (title, i) =>
     !title ||
@@ -776,7 +776,7 @@ export function createStoriesController({
   function enterStories() {
     // Stories owns the camera now. The shared navigation claim releases a
     // tracked contact, orbit or flight, as a scene's does; Cockpit refuses,
-    // and the policy shows GEV's own toast for it.
+    // and the policy shows HealthScope's own toast for it.
     const nav = director.styleManager;
     if (nav?.runImmediateNavigation?.('stories', () => true) === false)
       return false;
@@ -1022,7 +1022,7 @@ export function createStoriesController({
         if (!keepCamera && was?.playedScene && was.authoring)
           director.selectShot?.(was.authoring.sceneId, was.authoring.shotId);
         const afterLanding = () => {
-          // Open in GEV keeps this place and look: the live view is written
+          // Open in HealthScope keeps this place and look: the live view is written
           // over the earlier entry instead.
           if (!keepCamera && !navigated) {
             restoreShareState(was);
@@ -1082,7 +1082,7 @@ export function createStoriesController({
         chapterIndex: 0,
       };
       const start = () => {
-        // A GEV scene plays on the person's own globe and layers.
+        // A HealthScope scene plays on the person's own globe and layers.
         if (saved) saved.ranScene = saved.playedScene = true;
         document.body.classList.add('stories-scene');
         player = createGevPlayer(director, story, { onTick });
@@ -1174,7 +1174,7 @@ export function createStoriesController({
     /** Layout changed (panel width, sheet, feed size): place the pins again. */
     reframe: refreshPinLayout,
     /**
-     * A GEV scene leaves Stories for GEV's own Scenes panel: the globe stays
+     * A HealthScope scene leaves Stories for HealthScope's own Scenes panel: the globe stays
      * where the story was, and the scene and its current shot are selected
      * there for authoring.
      */
@@ -1248,7 +1248,7 @@ export function createStoriesController({
     },
   };
 
-  // A shared link opens where it points once GEV has finished loading.
+  // A shared link opens where it points once HealthScope has finished loading.
   const params = new URLSearchParams(location.search);
   if (params.has(PARAM_STORY) || params.has(PARAM_STORIES)) {
     const started = Date.now();
@@ -1271,7 +1271,7 @@ export function createStoriesController({
       // A reload, or Back/Forward into a Stories entry: its history is
       // already Stories' own, so open it as it stands.
       if (history.state?.gevStories) {
-        // GEV's boot wrote its share hash onto the entry: Stories' entries
+        // HealthScope's boot wrote its share hash onto the entry: Stories' entries
         // carry none.
         const own = Object.fromEntries(
           [...params].filter(

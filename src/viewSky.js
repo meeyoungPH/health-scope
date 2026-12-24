@@ -8,7 +8,7 @@
  */
 import { findGlobe } from './render/rendererOf.js';
 
-const STORAGE_KEY = 'godsEyeView.viewSky';
+const STORAGE_KEY = 'healthScope.viewSky';
 /** The switches the panel lists, in its order. */
 export const SKY_SWITCHES = Object.freeze([
   'atmosphere',

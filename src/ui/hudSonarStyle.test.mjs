@@ -530,7 +530,7 @@ test('the desktop bottom row: credits on the Power Up baseline, the dock lifted,
 
   // Both credit renderers share Power Up's row, centred on it, below the
   // dock, and stop short of the corner row instead of running under it:
-  // GEV's own line on its anchor, Cesium's on the absolutely placed box it
+  // HealthScope's own line on its anchor, Cesium's on the absolutely placed box it
   // draws inside its empty anchor.
   const trays = read('./styles/command-dock-trays.css');
   const trayWide = block(trays, '@media (min-width: 1200px)');

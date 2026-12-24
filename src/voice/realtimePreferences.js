@@ -6,11 +6,11 @@ import {
   serializeCostLimits,
 } from './voiceCost.js';
 
-// Voice cost control (repo-wide `godsEyeView.<feature>.<field>` convention;
+// Voice cost control (repo-wide `healthScope.<feature>.<field>` convention;
 // the neighbouring ERROR_STORAGE_KEY predates it).
-const VOICE_TIER_STORAGE_KEY = 'godsEyeView.voiceCost.tier';
+const VOICE_TIER_STORAGE_KEY = 'healthScope.voiceCost.tier';
 
-const VOICE_LIMITS_STORAGE_KEY = 'godsEyeView.voiceCost.limits';
+const VOICE_LIMITS_STORAGE_KEY = 'healthScope.voiceCost.limits';
 
 /** Best-effort localStorage handle; absent in tests and locked-down browsers. */
 function voiceStorage(storage) {

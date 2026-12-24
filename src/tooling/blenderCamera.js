@@ -173,7 +173,7 @@ export function sampleSceneCameras(
     const pose = resolveCameraPose(saved, shot.camera);
     if (!pose || [pose.lat, pose.lon, pose.alt].includes(undefined))
       throw new TypeError(
-        `Shot ${shot.id} requires a saved position; save the scene again in GEV`,
+        `Shot ${shot.id} requires a saved position; save the scene again in HealthScope`,
       );
   }
   // Director seeks the normalized project: legacy numeric text becomes
@@ -333,8 +333,8 @@ export function cameraSamplesToUsda(samples) {
   const out = [
     '#usda 1.0',
     '(',
-    '    defaultPrim = "GEV"',
-    `    doc = ${usdString("God's Eye View Director cameras: ENU meters around a WGS84 ellipsoid origin; time codes are frame numbers.")}`,
+    '    defaultPrim = "HealthScope"',
+    `    doc = ${usdString('HealthScope Director cameras: ENU meters around a WGS84 ellipsoid origin; time codes are frame numbers.')}`,
     `    endTimeCode = ${timeline.frameEnd}`,
     `    framesPerSecond = ${rate}`,
     '    metersPerUnit = 1',
@@ -343,7 +343,7 @@ export function cameraSamplesToUsda(samples) {
     '    upAxis = "Z"',
     ')',
     '',
-    'def Xform "GEV"',
+    'def Xform "HealthScope"',
     '{',
     `    custom string userProperties:gevSchema = ${usdString(CAMERA_USD_SCHEMA)}`,
     `    custom string userProperties:gevSceneId = ${usdString(source.sceneId)}`,

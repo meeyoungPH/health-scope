@@ -94,7 +94,7 @@ function page({ cssWidth = 800, cssHeight = 600, dpr = 2, dprY = dpr } = {}) {
 
 function withPage(p, fn) {
   const saved = [globalThis.window, globalThis.document];
-  globalThis.window = { __godsEyeView: { viewer: p.viewer } };
+  globalThis.window = { __healthScope: { viewer: p.viewer } };
   globalThis.document = p.document;
   return Promise.resolve(fn()).finally(() => {
     [globalThis.window, globalThis.document] = saved;

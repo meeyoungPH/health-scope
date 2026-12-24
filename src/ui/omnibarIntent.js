@@ -190,7 +190,7 @@ const AUX_FORM =
   /^(?:is|are|was|were|do|does|did|can|could|should|would|will)\s+(?:it|there|you|i|we|they|he|she|the|a|an|this|that|my|your|our|any)\b/i;
 
 /**
- * Whether a line is a real question, which Ask GEV may answer on Enter (a
+ * Whether a line is a real question, which Ask HealthScope may answer on Enter (a
  * billed call):
  *   - one ending with "?" that has a question form or two non-Latin words
  *     with a word of two letters or more, or five Han, Kana or Hangul characters;
@@ -216,7 +216,7 @@ export function isRealQuestion(text) {
   const words = line.replace(/\?+$/, '').split(/\s+/).filter(Boolean);
   if (line.endsWith('?'))
     // A name with "?" ("New York?", "Truth or Consequences?", "東京都？") is
-    // offered to GEV, not sent: a question's form, or five Han, Kana or
+    // offered to HealthScope, not sent: a question's form, or five Han, Kana or
     // Hangul characters written without spaces, or two words in other
     // non-Latin scripts.
     return (
@@ -248,7 +248,7 @@ export const writtenAsName = (words) =>
   words.every((word) => !/\p{L}/u.test(word) || /^\p{Lu}/u.test(word));
 /**
  * An auxiliary's question without "?" ("can you show me", "is it raining
- * in tokyo"): Ask GEV is offered first but never runs on Enter. Written with
+ * in tokyo"): Ask HealthScope is offered first but never runs on Enter. Written with
  * a capital after its first two words it is a name ("Can You Imagine", "Do
  * it Best Hardware"), and the form alone ("Is there", "Can I") says nothing.
  */
@@ -511,13 +511,13 @@ export function parseOmnibar(
     /\b(black[- ]and[- ]white|b ?& ?w)\b/g,
     'noir',
   );
-  // `asks`: a real question, which Ask GEV may answer by default. Small talk
-  // ("hi", "help") also goes to GEV, but only when picked.
+  // `asks`: a real question, which Ask HealthScope may answer by default. Small talk
+  // ("hi", "help") also goes to HealthScope, but only when picked.
   // A comma line without "?" is a place ("Why, Arizona"), not a question.
   // Only a real question is read as one; any other line ("why", "help",
-  // "what cheer", "List") may still be a place, with Ask GEV offered after.
+  // "what cheer", "List") may still be a place, with Ask HealthScope offered after.
   const asks = isRealQuestion(raw);
-  // A line ending in "?" is for GEV even when too short to ask by default.
+  // A line ending in "?" is for HealthScope even when too short to ask by default.
   const question = asks || /[?？؟]$/.test(line) || isUnmarkedQuestion(raw);
   if (!line || question) return { steps: [], question, asks, asked: new Set() };
 
@@ -904,7 +904,7 @@ export function parseOmnibar(
   if (!steps.length && !consumed) place = raw.replace(GO, '');
   // A place is a name of six words at most: anything longer is a sentence
   // (pasted text, a remark), which names no place. With nothing asked for
-  // beside it, the line is for GEV only and Enter runs nothing.
+  // beside it, the line is for HealthScope only and Enter runs nothing.
   // A long name dropped beside keywords nobody asked for ("San Jose, Santa
   // Clara County, California, USA flights") makes the line a sentence too.
   let droppedPlace = false;

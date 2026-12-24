@@ -91,7 +91,7 @@ try {
     { timeout: 60000 },
   );
   await page.evaluate(async () => {
-    const { viewer, dataManager } = window.__godsEyeView;
+    const { viewer, dataManager } = window.__healthScope;
     const C = window.__CESIUM__;
     for (const id of dataManager.layers.keys())
       await dataManager.setEnabled(id, false);
@@ -257,12 +257,12 @@ try {
       window.__qaStyleSnapshot(source),
     );
     window.__qaControl = source;
-    await window.__godsEyeView.viewer.dataSources.add(source);
+    await window.__healthScope.viewer.dataSources.add(source);
   }, large);
   const measure = async () =>
     page.evaluate(async () => {
       const C = window.__CESIUM__,
-        { viewer } = window.__godsEyeView;
+        { viewer } = window.__healthScope;
       const scene = viewer.scene;
       viewer.camera.cancelFlight();
       viewer.camera.setView({
@@ -307,7 +307,7 @@ try {
     });
   console.log('UNSHARED CONTROL', JSON.stringify(await measure()));
   await page.evaluate(() =>
-    window.__godsEyeView.viewer.dataSources.remove(window.__qaControl, true),
+    window.__healthScope.viewer.dataSources.remove(window.__qaControl, true),
   );
 
   const loadPicked = async (filename, expected) => {
@@ -367,7 +367,7 @@ try {
   }
   if (supplied) {
     const clockBefore = await page.evaluate(() => {
-      const v = window.__godsEyeView.viewer,
+      const v = window.__healthScope.viewer,
         C = window.__CESIUM__;
       return [
         C.JulianDate.toIso8601(v.clock.startTime),
@@ -378,7 +378,7 @@ try {
     });
     const suppliedItem = await loadPicked(supplied, null);
     const clockAfter = await page.evaluate(() => {
-      const v = window.__godsEyeView.viewer,
+      const v = window.__healthScope.viewer,
         C = window.__CESIUM__;
       return [
         C.JulianDate.toIso8601(v.clock.startTime),
@@ -393,7 +393,7 @@ try {
     );
     if (suppliedItem && process.argv.includes('--expect-local-pins')) {
       const markers = await page.evaluate((id) => {
-        const { viewer } = window.__godsEyeView,
+        const { viewer } = window.__healthScope,
           C = window.__CESIUM__;
         const drawn = window.__gevGeoImport.drawn(id);
         // A pin with no image is not drawn; count the file's points from

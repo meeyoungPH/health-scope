@@ -86,7 +86,7 @@ test('the marker is clamped to the ground and turned to the bearing', () => {
   assert.equal(icon().course, 90);
 });
 
-test('a Street View photo gets a blue view cone; a Mapillary photo GEV\u2019s pin', () => {
+test('a Street View photo gets a blue view cone; a Mapillary photo HealthScope\u2019s pin', () => {
   const { marker, icon, state } = setup();
   const streetView = { kind: 'view-cone', color: '#4285f4' };
   marker.set({ lon: -121.49, lat: 38.58 }, 45, streetView);

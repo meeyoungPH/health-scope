@@ -28,7 +28,7 @@ export function paintMarker(ctx, { category, severity, rim }, cx, cy, body) {
   ctx.arc(cx, cy, r + 1.5 * k, 0, 2 * Math.PI);
   ctx.fillStyle = 'rgba(0, 0, 0, 0.85)';
   ctx.fill();
-  // GEV's dark glass disc, as its HUD buttons are; severity colours the rim
+  // HealthScope's dark glass disc, as its HUD buttons are; severity colours the rim
   // and the icon rather than filling the disc.
   ctx.beginPath();
   ctx.arc(cx, cy, r, 0, 2 * Math.PI);

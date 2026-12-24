@@ -1779,7 +1779,7 @@ export class GeminiSessionController {
         error:
           error?.name === 'AbortError'
             ? 'Action cancelled by a newer request'
-            : error?.message || 'GEV command failed',
+            : error?.message || 'HealthScope command failed',
       };
     } finally {
       deadline.removeEventListener('abort', expire);

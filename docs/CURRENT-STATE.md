@@ -1,4 +1,4 @@
-# God's Eye View Current State
+# HealthScope Current State
 
 An aircraft (civil or military) faces its reported ground track, else its
 true heading (readsb `true_heading`). With neither, it faces the way its own
@@ -639,7 +639,7 @@ Operators opt entries in with `GEV_LIBRARY_ENABLE` and remove them with
 `GEV_LIBRARY_DISABLE`. A static build with no server still serves every
 browser-direct, non-opt-in entry; proxied ones say they need the app's server.
 The proxy is a fetch handler (`createLibraryHandler`, exported as
-`gods-eye-view/sources/library`) that the dev server mounts behind its gates.
+`healthscope/sources/library`) that the dev server mounts behind its gates.
 Another server can mount it with `listed` (hide entries: the catalog marks them
 `listed: false` and Browse leaves them out) and `proxied` (route browser-direct
 entries through it: the catalog marks them `fetch: "proxied"`). A routed
@@ -727,8 +727,8 @@ open/close and focus moves are imperative.
 ## Stories — November 13, 2026
 
 A Stories button (top right, `#hStories`) opens Explore: a feed of stories
-over GEV's own globe with their pins, then a Story screen with a
-timeline, chapters and context. Every GEV page loads only what the
+over HealthScope's own globe with their pins, then a Story screen with a
+timeline, chapters and context. Every HealthScope page loads only what the
 closed state needs: the boot shell (`src/stories/boot.js`), the store,
 `StoriesView.vue` with the Stories button, first-visit popup and
 back-to-story toast, and their styles (`stories-entry.css`). The screens
@@ -742,17 +742,17 @@ Close steps back over those entries, so Back afterwards does not reopen it,
 and share links carry the Stories screen and place. Explore links use
 `stories=explore` and optionally `selectedStory`. Player links use `story`
 and optionally `storyTime` in milliseconds, opening paused at that time.
-GEV's share link keeps
+HealthScope's share link keeps
 `history.state` when it rewrites the hash, so Stories' entries survive.
 
-Every story is a GEV scene, played on the person's own globe through
+Every story is a HealthScope scene, played on the person's own globe through
 `SceneDirector`, with its labels, embedded media, A/B imagery split (marked
-`data-globe-overlay`) and data-pack cards kept while the rest of GEV is
+`data-globe-overlay`) and data-pack cards kept while the rest of HealthScope is
 hidden. Explore lists the scenes the person saved to Stories from AUTHORING
 first (`SceneDirector.storyScenes()`, refreshed on every `stories-changed`),
 then the person's other scenes with a shot as drafts
 (`SceneDirector.draftScenes()`, marked DRAFT), then the
-scenes GEV ships with a camera path while they are in the project
+scenes HealthScope ships with a camera path while they are in the project
 (`SceneDirector.hasScene`). Zero-shot drafts can be reopened or deleted
 from the scene selector in AUTHORING after a reload. A saved scene brings the card image and topics
 picked for it in AUTHORING; the topic chips use AUTHORING's tag names and
@@ -774,7 +774,7 @@ drawn frame, written straight to the pin's transform, and hidden behind the
 globe (`query.isOccluded`); the pins ask for no frames of their own. Card
 images are drawn from the keyless Esri World Imagery tiles around the
 story's place (`src/stories/thumbs.js`: the same Web Mercator tiles, from
-the same host, that GEV's Esri map draws, read as images) unless the scene
+the same host, that HealthScope's Esri map draws, read as images) unless the scene
 has its own; with any other map stack than Esri Satellite
 (`mapStackController.getActiveId()`) the card shows its placeholder, and a
 card drawn from Esri earlier is dropped. AUTHORING captures thumbnails only
@@ -782,7 +782,7 @@ on a ready Esri World Imagery stack and embeds the imagery credit in the
 exported image. A shot
 tied to an anchor rather than a place pins the whole-globe view.
 
-A shipped story's context comes from what GEV knows about it
+A shipped story's context comes from what HealthScope knows about it
 (`src/stories/catalog.js`): what it shows, the place each shot goes, and,
 for each layer it turns on, what the layer shows and the data sources
 DATA_SOURCES.md lists for it. The Nepal story carries the event pack's own
@@ -790,7 +790,7 @@ facts and sources (Vantor imagery and the GeoPera reconstruction, CC BY-NC
 4.0), and its key moments are the chapters that show them. Topic chips and
 region choices are the ones the listed stories carry. Closing Stories after
 a story played puts AUTHORING's own selection back;
-Open in GEV leaves the story's scene selected there. Entering Stories
+Open in HealthScope leaves the story's scene selected there. Entering Stories
 cancels in-flight Authoring work before it captures the view it will
 restore. Dragging the timeline previews the time, and releasing
 it seeks the globe once. Play after a pause, a seek or a paused link goes on
@@ -808,8 +808,8 @@ started again on Close: the camera and the world clock (`src/time/worldClock.js`
 live, or the time it showed, playing on as if never paused) come back, a
 follow or orbit does not. While Stories is open it owns the keyboard (`src/stories/keyboard.js`):
 a key pressed in Stories stops at its root, and a key pressed anywhere else
-stops at the window, so none of GEV's document-level shortcuts act behind it,
-except on a playing GEV scene's own on-globe controls (`data-globe-overlay`);
+stops at the window, so none of HealthScope's document-level shortcuts act behind it,
+except on a playing HealthScope scene's own on-globe controls (`data-globe-overlay`);
 the capture-phase listeners (hold Space to talk, a surface's Tab trap, the
 wildlife card's Escape) check `body.stories-mode` themselves. "Open Stories"
 works from voice or typed AI chat. Entering Stories ends active or pending
@@ -836,34 +836,34 @@ focus). History steps back over Stories' entries; once that lands (or after
 knows) and the share link writes the live view again. Back out of Stories
 re-applies it the same way, and Back to Explore from a story re-applies it
 once the scene has torn down, with the address still naming only Stories.
-"Open in GEV" (GEV scene stories only) closes the
+"Open in HealthScope" (HealthScope scene stories only) closes the
 same way but keeps the place and look: nothing is put back, the scene and its
 current shot are selected (`SceneDirector.selectShot`) and the Scenes panel
 opens for authoring; Back then goes to the page before Stories. A Close or
 open made while a traversal is landing runs once it has landed; a second Back
-to Explore is ignored. Reopening Stories while a closed GEV scene is still
+to Explore is ignored. Reopening Stories while a closed HealthScope scene is still
 tearing down keeps the view from before Stories as the one Close restores.
 Inside an inline embed Stories is not offered: the URL and history are the
 host's.
 
-The Stories button sits left of whatever holds GEV's top-right corner: the
+The Stories button sits left of whatever holds HealthScope's top-right corner: the
 ACTIVE STYLE readout (`#style-indicator`), or an element marked with
 `data-stories-corner` (with or beside the readout; one added after Stories
-mounts is found within 20 s). On GEV's phone layout,
+mounts is found within 20 s). On HealthScope's phone layout,
 where neither shows, it is icon-only under the corner-actions column
 (`#corner-actions`), aligned with its right edge. The first-visit popup
 is a labelled region that does not take focus. The story page's rail offers
-Open in GEV and Share only. Share on Explore reopens the list with the same
+Open in HealthScope and Share only. Share on Explore reopens the list with the same
 shipped story selected. A story link opens paused at the shared
 point on its timeline. A scene of the person's own (saved or draft)
 shows as theirs ("You") and has no Share: the project lives on this device,
 so a link to it would open nothing elsewhere; a link to a story that is not
-here opens Explore and says so. GEV's own credit line stays on screen throughout, inside the
+here opens Explore and says so. HealthScope's own credit line stays on screen throughout, inside the
 Stories map while a scene plays (`creditPlacement` in
 `src/stories/format.js`): `stories.css` places the renderer's own credit
 display (`#cesium-credits`) and the application's credit line
 (`#gev-credits`, `src/ui/creditsView.js`, with its list opening above it)
-alike, and exempts both from the rule that hides GEV's chrome.
+alike, and exempts both from the rule that hides HealthScope's chrome.
 
 ## Utilities panel — October 29, 2026
 
@@ -1068,12 +1068,12 @@ physical side as the cockpit's other windows do. The phone keeps its own
 cockpit layout, with the Display and Radio launchers as before, and edge mode
 does not apply in the cockpit.
 
-## God's Eye View in conversations — October 2, 2026
+## HealthScope in conversations — October 2, 2026
 
-Tool answers that can be shown in God's Eye View include a view: camera, layers,
+Tool answers that can be shown in HealthScope include a view: camera, layers,
 style, map, marks and an aircraft or satellite to follow, written in the
-share-link format (`gods-eye-view/view`). `show_in_gods_eye_view` shows a view as live
-God's Eye View inside clients that display MCP Apps, and as a link everywhere.
+share-link format (`healthscope/view`). `show_in_healthscope` shows a view as live
+HealthScope inside clients that display MCP Apps, and as a link everywhere.
 The panel runs the app's panel build (`npm run build:panel`, served at
 `/panel/`) and loads it, with its data, through the MCP server, so it works
 in Claude Desktop and in the Codex and ChatGPT desktop apps with a local
@@ -1101,8 +1101,8 @@ Tool argument string lengths follow JSON Schema Unicode code-point counts, so su
 
 Query timestamps outside the representable Date range are reported as null, preserving the rest of the result row.
 
-`gods-eye-view/tools` defines queries that answer questions from the app's data,
-and `gods-eye-view/tools/mcp` exposes a composed catalog over the Model Context
+`healthscope/tools` defines queries that answer questions from the app's data,
+and `healthscope/tools/mcp` exposes a composed catalog over the Model Context
 Protocol. `npm run mcp` serves Core's tools over stdio to a local MCP client,
 reading from a running app's `/api` routes (default `http://localhost:4173`).
 The development and preview servers also serve the tools over HTTP at `/mcp`,
@@ -1722,7 +1722,7 @@ and partial answers name the unanswered layers. `get_current_view_state` lists e
 FIRMS and ALPR entity labels remain English in shared context and tool data;
 voice-card titles and pointer presentation translate those known labels at display
 time, while arbitrary names and callsigns remain unchanged.
-The model-free `gods-eye-view/agent/world-packet` export exposes
+The model-free `healthscope/agent/world-packet` export exposes
 `getWorldPacket({ viewer, styleManager, dataManager, sceneDirector })` to
 non-voice consumers. It reads the same enabled-only state and feed
 provenance before voice adds speech/card fields, with no new network requests
@@ -2535,7 +2535,7 @@ sea-surface placement, click ownership and card selection policy are unchanged.
 
 ## Military-flight components and aircraft mechanics
 
-`gods-eye-view/layers/military` exports `createMilitaryFlightLayer`. It uses the
+`healthscope/layers/military` exports `createMilitaryFlightLayer`. It uses the
 same normalized observation contract as civil flights, with separate military
 classification, styling, model and tracking policy. Each instance owns its
 contacts, history, scratch objects, model loads and cancellation lifetime.
@@ -2544,7 +2544,7 @@ Applications supply the existing scene services and resolve model asset URLs;
 A source may retain a bounded stale-status reason; the standalone cached-feed
 behavior remains unchanged.
 
-`gods-eye-view/aircraft` exports the existing shared classification, icon,
+`healthscope/aircraft` exports the existing shared classification, icon,
 metadata, motion, altitude, model-anchor, proximity and selection calculations.
 It also exports `createMilitaryRegistry`, an explicitly constructed owner for
 known military identities and active-layer transitions. Its optional background
@@ -2557,7 +2557,7 @@ starts no network request. Both standalone aircraft layers use one registry.
 
 ## Civil-flight components
 
-`gods-eye-view/layers/flights` exports `createCivilFlightLayer`. Each instance
+`healthscope/layers/flights` exports `createCivilFlightLayer`. Each instance
 owns its contacts, histories, model collections, scratch objects and lifecycle.
 State, ingestion, enrichment, motion/floor interpolation, rendering, tracking and
 queries live in separate files under `src/layers/flights`. The standalone
@@ -2628,7 +2628,7 @@ without `baro_rate` reports its GNSS rate as `geom_rate`, which is used instead.
 `src/data/aircraftEmergency.js` derives one status per poll from the Mode A
 squawk (7500 unlawful interference, 7600 radio failure, 7700 general emergency)
 and the readsb ADS-B emergency/priority field where present. Higher severity
-wins, with ADS-B taking a tie. GEV treats `minfuel` and `lifeguard` as priorities;
+wins, with ADS-B taking a tie. HealthScope treats `minfuel` and `lifeguard` as priorities;
 `general`, `unlawful`, `nordo` and `downed` are emergency statuses.
 
 Civil and military fleet billboards, 3D models and Cockpit dots turn red for
@@ -2650,7 +2650,7 @@ and model transitions, Cockpit HUD, clearing and tracking release.
 ## Browser live-source observations
 
 Flights, Military Flights and AIS Vessels obtain snapshots and optional history
-through `gods-eye-view/sources/live`. The standalone adapters use the existing
+through `healthscope/sources/live`. The standalone adapters use the existing
 same-origin routes. Aircraft observations distinguish barometric metres from
 WGS84 ellipsoid metres and retain source position/contact epochs; vessel records
 retain separate heading/course and sea-surface datum. History is a best-effort
@@ -2762,7 +2762,7 @@ Scene controls consume playback state and editing outcomes from the director.
 Progress updates carry a small playback snapshot and preserve shot-row identity;
 editing outcomes include a copy of the affected scene or shot. Subscriptions
 start with current state, isolate listener failures and stop on disposal.
-`gods-eye-view/scenes` exports the same director used by the standalone app.
+`healthscope/scenes` exports the same director used by the standalone app.
 
 ## UI shell and component ownership
 
@@ -2801,7 +2801,7 @@ hint), PREVIEW (PLAY, STOP, NEXT) and SAVE & SHARE (a row of Stories tag chips;
 the thumbnail preview, CAPTURE THUMBNAIL and SAVE TO STORIES on one row; then
 EXPORT, IMPORT, RUN LOG, then the EDIT DETAILS / SHARE SCENE row). On load the
 project's first scene and its first shot are selected, and deleting the
-selected scene selects the first scene again. Stories' "Open in GEV" selects a
+selected scene selects the first scene again. Stories' "Open in HealthScope" selects a
 scene and shot through `SceneDirector.selectShot`, and the picker follows.
 With no scene at all (an imported empty project), CAPTURE SHOT asks for a name
 as NEW SCENE does, creates the scene and captures into it; the director's
@@ -3223,7 +3223,7 @@ reduced motion), arrow-key look-around when the provider asks for it, and a
 progress line along the bottom edge (`src/cockpitProgress.js`: close ticks
 merge, labels never overlap and are sized for CJK, kana and Hangul). Core
 translates none of the provider's text: a host words it for the page's language
-(`gods-eye-view/i18n`: `getLocale`, `onLocaleChange`). Its entry face, labels
+(`healthscope/i18n`: `getLocale`, `onLocaleChange`). Its entry face, labels
 and look may be functions, read again when they are shown and on a change of
 language, as the HUD view is; a read that throws or is malformed keeps the last
 good words, at first those checked when the provider was registered.
@@ -3240,7 +3240,7 @@ feed held, clicks and Escape left to the view; the held copy stays the one
 drawn of its train while held, another feed's copy hidden, and it keeps
 moving, still selected, when its category is turned off) and
 `focusTrain(key)` (false for a train the layer does not draw); its pure path
-module is exported as `gods-eye-view/layers/rail/paths`. That export
+module is exported as `healthscope/layers/rail/paths`. That export
 and these read APIs are experimental and may change without notice. A snapshot read again while nothing in it changed is
 the one read before, and its `path.line` is a frozen copy. Transit
 offers the same for a vehicle (`getSelectedVehicle`, `getCockpitSubject`,
@@ -3602,7 +3602,7 @@ teardown; final destruction removes its styles and turns bloom and sharpen off,
 and the renderer restores the scene's bloom configuration when it goes.
 Snow is no longer a visual preset. A share link that names it, in either the
 long or compact form, opens on Normal and drops the Snow shader parameters. A
-view passed to embed mode or `show_in_gods_eye_view`, and a saved scene shot,
+view passed to embed mode or `show_in_healthscope`, and a saved scene shot,
 that names Snow also open on Normal.
 Sharpen runs only when enabled with intensity above 0.001. At slider zero its
 stage is disabled; raising the slider resumes it when sharpen is enabled.
@@ -3916,11 +3916,11 @@ The station reader addresses the proxy as `/api/gbfs/<encoded feed URL>`; the
 feed address is read from the path, and a query-string form is refused with a 400. GBFS refuses upstream redirects and enforces its 5 MiB response cap while
 streaming. The 12-second deadline includes reading the body, and rejected or
 stalled downloads are cancelled. Development and preview use the same handler.
-Every upstream request carries `Client-Identifier: gods-eye-view`, which Urban
+Every upstream request carries `Client-Identifier: healthscope`, which Urban
 Sharing asks of clients of the Oslo, Bergen and Trondheim Bysykkel feeds
 (`gbfs.urbansharing.com`); other operators ignore it. Requests to Entur
 (`api.entur.io`, Kolumbus and Farte Bysykkel) also carry
-`ET-Client-Name: gods-eye-view-bikeshare`. Entur serves its feeds without a
+`ET-Client-Name: healthscope-bikeshare`. Entur serves its feeds without a
 `.json` suffix, so the endpoint check accepts `station_information` and
 `station_status` with or without it. Hosts that front more than GBFS are kept to
 their GBFS tree: `api.entur.io` to `/mobility/v2/gbfs/` and `api.cyclocity.fr`
@@ -4059,8 +4059,8 @@ Local composition now imports separate Node modules for Re:Earth heights,
 TomTom flow tiles, NASA FIRMS detections and GBFS station feeds. Existing routes,
 plugin order, server-key selection, validation, disk caches, budgets, retries
 and stale/error responses remain unchanged. Each has a Node-only package entry
-under `gods-eye-view/server/providers/`. Portable terrain mechanics, traffic tile
-math and GBFS source rules are available under `gods-eye-view/sources/`.
+under `healthscope/server/providers/`. Portable terrain mechanics, traffic tile
+math and GBFS source rules are available under `healthscope/sources/`.
 The TomTom `/api/tomtom/*` routes run the shared same-site admission gate before
 status, cache or upstream work, refusing cross-site browser requests while
 preserving same-origin app requests and non-browser local callers. The browser
@@ -4126,7 +4126,7 @@ retain their established behavior.
 `server/providers/space/` owns the CelesTrak TLE and Launch Library 2 Node
 proxies. Their routes, six-hour/15-minute caches, disk storage, stale fallback,
 request coalescing and optional LL2 server token retain existing behavior.
-The Node-only `gods-eye-view/server/providers/space` export supplies factories;
+The Node-only `healthscope/server/providers/space` export supplies factories;
 `sources/space` supplies fixed upstream URL builders with no I/O or environment
 access. Callers retain validation, transport and response policy.
 
@@ -4154,7 +4154,7 @@ provider families own their middleware and process state in focused modules.
 Provider URLs, key selection, cache behavior, setup restrictions and routes are
 unchanged.
 
-`gods-eye-view/build/vite` is a Node-only export for explicit browser build
+`healthscope/build/vite` is a Node-only export for explicit browser build
 settings: Cesium assets, caller-supplied plugins, browser key defines, server
 binding and document/credential protections. It never reads an environment file
 or constructs providers. The standalone caller owns those choices.
@@ -4366,10 +4366,10 @@ the photo's open licence and a link to the vessel's page. A vessel without an
 MMSI is never looked up; a miss stays final for the session, and a failed
 lookup is asked again after five minutes.
 
-`gods-eye-view/server/providers/live` is a Node-only entry for the existing
+`healthscope/server/providers/live` is a Node-only entry for the existing
 plugins and shared request helpers. Importing it starts no sockets or timers.
 The existing aircraft normalizer is separately available through the portable
-`gods-eye-view/sources/adsb-lol` export. Provider URLs, local credentials, cache
+`healthscope/sources/adsb-lol` export. Provider URLs, local credentials, cache
 policy, fallback behavior, response shapes and rendering remain unchanged.
 
 ## Control names for assistive technology
@@ -4544,7 +4544,7 @@ which embeds the MAP_KEY.
 > non-modal. The last step links out to the GitHub repository and
 > its author's channels (YouTube, X, Instagram, LinkedIn, bilawal.ai) and
 > halfpixel.ai; each opens in a new tab with `rel="noopener noreferrer"`, and
-> the addresses live in `FIRST_RUN_LINKS` (`src/firstRunCopy.js`). The GEV
+> the addresses live in `FIRST_RUN_LINKS` (`src/firstRunCopy.js`). The HealthScope
 > Stories card's BROWSE STORIES button closes the card (a session dismissal,
 > like Skip) and opens the in-app Stories Explore view, keeping the Stories
 > announcement hidden while Stories loads. Next and Back preserve that selection without starting
@@ -6367,7 +6367,7 @@ Historical planning documents may not match runtime behavior.
 
 ## Current Baseline
 
-- Repository metadata and public URLs use the `bilawalsidhu/gods-eye-view`
+- Repository metadata and public URLs use the `meeyoungPH/health-scope`
   project identity. Runtime behavior is defined by this document and the current
   source tree rather than historical branch notes.
 
@@ -6418,7 +6418,7 @@ its criteria cannot be silently ignored.
 | FIRMS Active Fires ▲                 | NASA FIRMS live (VIIRS ×2 NRT + MODIS NRT, trailing 24h)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | `src/data/firmsHeatmap.js`                                                                                                                                | `/api/firms` (`FIRMS_MAP_KEY`)                                                                                               | 10 min (proxy TTL 30 min)                                                                                                   |
 | Street Level 📷                      | Mapillary street-level imagery (vector tiles, Graph API, MapillaryJS)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | `src/layers/streetLevel/` via `src/app/layers/streetLevel.js`                                                                                             | `/api/mapillary/status`, `/api/mapillary/tiles/coverage/{z}/{x}/{y}` (`MAPILLARY_CLIENT_TOKEN`)                              | camera-driven (320 ms debounce, ≤9 tiles, server memory cache 24 h)                                                         |
 | Wind 🌬                               | NOAA GFS 10 m wind (keyless, 0.25°→1° grid; animated particles)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | `src/data/wind.js`                                                                                                                                        | `/api/wind`                                                                                                                  | 1 h (forecast cycle)                                                                                                        |
-| GNSS Integrity 📡 (`gnss-integrity`) | adsb.lol point snapshot, low navigation accuracy binned per H3 res-4 hexagon (GEV NIC/NACp threshold + gpsjam.org grid, formula and bands, keyless, ODbL)                                                                                                                                                                                                                                                                                                                                                                                                                                                  | `src/layers/gnss/` via `src/app/layers/gnss.js`                                                                                                           | `/api/gnss-integrity`                                                                                                        | camera-driven (600 ms debounce, minimum 2.5 s between reads) + 60s poll (server cache 60 s; 30 min rolling window)          |
+| GNSS Integrity 📡 (`gnss-integrity`) | adsb.lol point snapshot, low navigation accuracy binned per H3 res-4 hexagon (HealthScope NIC/NACp threshold + gpsjam.org grid, formula and bands, keyless, ODbL)                                                                                                                                                                                                                                                                                                                                                                                                                                                  | `src/layers/gnss/` via `src/app/layers/gnss.js`                                                                                                           | `/api/gnss-integrity`                                                                                                        | camera-driven (600 ms debounce, minimum 2.5 s between reads) + 60s poll (server cache 60 s; 30 min rolling window)          |
 | S2 GhostMaps 👻 (`s2-ghostmaps`)     | S2 Underground's public GhostMaps repository on GitHub (KMZ intel products, keyless, CC BY-NC-SA 4.0)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | `src/layers/ghostMaps/` via `src/app/layers/ghostMaps.js`                                                                                                 | `/api/ghostmaps/catalog`, `/api/ghostmaps/events` (server-sent events), `/api/ghostmaps/file/{product}`                      | branch head checked every 15 s; new commits pushed to the page; 5 min catalog backstop                                      |
 | Sea Marks ⚓ (`sea-marks`)           | OpenSeaMap seamark raster tiles (keyless; CC BY-SA 2.0 tiles, OSM data ODbL)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `src/data/osmOverlays.js`                                                                                                                                 | — (browser-direct tiles)                                                                                                     | on view (Cesium tile requests; no polling)                                                                                  |
 | Ski Pistes ⛷ (`ski-pistes`)          | OpenSnowMap piste raster tiles (keyless; CC BY-SA tiles, OSM data ODbL; no bulk download)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | `src/data/osmOverlays.js`                                                                                                                                 | — (browser-direct tiles)                                                                                                     | on view (Cesium tile requests; no polling)                                                                                  |
@@ -6450,7 +6450,7 @@ age comes from the upstream snapshot and is preserved in the row and voice stats
 Snapshots older than 30 minutes or without a source timestamp are refused.
 Disable/destroy cancels pending requests, timers, subscriptions and primitives.
 
-The GEV classifier remains unvalidated; anomalies do not confirm interference.
+The HealthScope classifier remains unvalidated; anomalies do not confirm interference.
 See [method, provenance and limits](../DATA_SOURCES.md#gnss-integrity), including
 MLAT-positioned GPS loss, derived-field exclusions and the NIC 0 exception.
 `scripts/qa-gnss.mjs` covers live freshness, bands, built primitives, camera/globe
@@ -6490,7 +6490,7 @@ shared 360°/flat and captured-since filters (relative days, so a link keeps its
 meaning), one viewer host and one on-globe credit per active provider. Each
 provider draws in one colour (`PROVIDER_COLORS` in
 `src/layers/streetLevel/policy.js`); 360° cones are rings and the selected
-sequence is GEV cyan. Share options: `m` (Mapillary), `r` (the other providers' switches by id,
+sequence is HealthScope cyan. Share options: `m` (Mapillary), `r` (the other providers' switches by id,
 e.g. `google-1` for Street View), `p` (`a`/`p`/`f` panoramas), `s` (since, days). Mapillary, Google
 Street View, KartaView and Panoramax are registered. Without
 `MAPILLARY_CLIENT_TOKEN` (and no Graph proxy) Street Level starts on the first
@@ -6587,7 +6587,7 @@ light several keep the one already on, else the first in chip order
 (`litByParams`; reapplying them never flips). Mapillary, free, is lit by
 default. The chip reads GOOGLE STREET VIEW, and an open panorama's globe
 marker is a Google-blue view cone (`marker: {kind: 'view-cone'}`) in place
-of GEV's amber pin. Its
+of HealthScope's amber pin. Its
 panoramas are all 360° and it draws no coverage, so it declares `filters: []`
 (a provider's `filters` default to both `pano` and `since`): lookups ignore
 the IMAGERY and SINCE filters, and the panel hides each filter row no lit provider
@@ -6838,7 +6838,7 @@ a point, which defaults to where the camera looks (below 20 km, at a pitch
 steeper than -5° and within 10 km ahead; else the camera's own point); half a
 point is not mixed with the camera's: both coordinates come from that default. A `google` source brings `map: photoreal` and refuses
 another map; `street_level` does not combine with `follow`.
-`show_in_gods_eye_view`, and the embedded app for a posted view with no
+`show_in_healthscope`, and the embedded app for a posted view with no
 point, measure the view's altitude from the terrain under the camera
 (`groundedLookAt` with the terrain heights service) before taking the look-at
 point, and keep the view's own estimate without a terrain answer (the embedded
@@ -6858,7 +6858,7 @@ and a plain link runs it once restored (one shot: the rewritten hash drops
   key here changes nothing and says so in a toast (not in a frame).
 - **Who may open.** Posted views, and the panel page's own link (inline embed)
   for a tool result issued in the last 5 minutes, open the photo:
-  `show_in_gods_eye_view` stamps a street-level result `issued_at`, every
+  `show_in_healthscope` stamps a street-level result `issued_at`, every
   `gev:view` the panel posts carries `fresh`, and the inline app applies a
   view without it with `autoOpen: false` (a framing page's posted views still
   open). `?embed=1` on a published link only arms, without the panel nudge or
@@ -7904,7 +7904,7 @@ silently demoting every later lookup for the session.
   missed or met beyond the range), whichever is nearer, so it never stands at the full range there
   (about a kilometre wide and hundreds of metres up);
   ground placement is superseded by the shared-floor v3 behavior below. Calibration persists to
-  `godsEyeView.cctv.calibration.v2` (wiped clean, no v1 import); a panel-only CAL badge shows
+  `healthScope.cctv.calibration.v2` (wiped clean, no v1 import); a panel-only CAL badge shows
   `CALIBRATED`/`CURATED`/`RAW PRIOR` (no in-world tint). Panel is titled "CCTV" (not "CCTV
   MESH"). Staggered geometry/frame loading is active-first and uses 4 records per 120 ms normally,
   or 2 per 250 ms while tracking/cockpit owns the view (re-evaluated each batch), with coalesced progress
@@ -8017,7 +8017,7 @@ Public Overpass instances are not used by default. `OVERPASS_UPSTREAMS` is a
 server-only comma-separated list of HTTP(S) instances the operator runs or pays
 for, resolved lazily after env loading. It replaces the empty default list;
 there is no built-in fallback. Local/private instances are allowed. The stable
-`gods-eye-view/…` User-Agent is unchanged. URLs never appear in response headers
+`healthscope/…` User-Agent is unchanged. URLs never appear in response headers
 or upstream errors, including old cached endpoint metadata.
 Disk cache entries for both routes carry a SHA-256 tag of the configured
 instance set (order does not matter) and are served only while it matches, so
@@ -8262,7 +8262,7 @@ and unreachable upstream (502/504) separately from road geometry.
 
 ### Voice Control (June 2026)
 
-`GEV MIC` button (bottom UI) starts an OpenAI Realtime session over WebRTC:
+`HealthScope MIC` button (bottom UI) starts an OpenAI Realtime session over WebRTC:
 
 - **Token flow**: browser fetches a short-lived client secret from `/api/realtime/token`; the Vite middleware uses `OPENAI_API_KEY` by default, or the signed-in local ChatGPT/Codex OAuth access token when OAuth was explicitly selected in Provider Settings, and posts the full session config (instructions, tool schemas, VAD, truncation) to `api.openai.com/v1/realtime/client_secrets`. Both long-lived credentials stay server-side; OAuth minting is loopback-only. SDP exchange goes directly to `api.openai.com/v1/realtime/calls` with the ephemeral token. With no OpenAI key the token route answers `503` with code `API_KEY_MISSING`, and the voice control shows `Needs OPENAI_API_KEY — add it in Provider Settings` in the interface language, reworded on a language change, without the microphone-permission hint.
 - **Session defaults** (env-tunable): model `gpt-realtime-2` (or `gpt-realtime-2.1-mini` when the MINI tier is selected — see the model-tier entry below), voice `marin`, reasoning effort `low`, semantic VAD with low eagerness, no response interruption, context window truncated to ~3,000 post-instruction tokens with 0.5 retention ratio — the conversational window stays short because map state is fetched live per turn.
@@ -8293,11 +8293,11 @@ and unreachable upstream (502/504) separately from road geometry.
 - **Visual grounding**: at `local` view scale with no structured identity, the client captures the Cesium canvas (≤1200px JPEG, black-frame detection, double-render for freshness) and sends it as `input_image` with a strict "do not invent labels" instruction.
 - **Context window**: only the latest viewport screenshot stays in context — the client deletes the prior image item (`conversation.item.delete`) before adding a new one (images are the most expensive item, re-billed every turn). Text history is bounded by the **server-side** `truncation: { type: 'retention_ratio', retention_ratio, token_limits.post_instructions }` set in `/api/realtime/token` (cache-friendly batched truncation). There is intentionally **no** client-side per-turn conversation-item cap — deleting from the front of history each turn busts the Realtime prompt cache. A spatially-aware summarize-and-prune policy is specced for a future iteration.
 - **Model tier + spend guard** (`src/voice/voiceCost.js`, August 2026): hosts without the voice panel keep the `STD`/`MINI` toggle and running session-cost readout (`~$0.42`) in the heading. Panel hosts place these controls in Voice Settings and mirror warning, capped or unknown cost states in the heading.
-  - **Tier selection.** `standard` = `gpt-realtime-2` (default), `mini` = `gpt-realtime-2.1-mini` (~3× cheaper per audio token). The client sends `?tier=` to `/api/realtime/token`; the endpoint resolves it through the shared registry, so an unknown, empty, or hostile value falls back to `standard` rather than reaching OpenAI as a model id. Responses echo `X-GEV-Voice-Tier` / `X-GEV-Voice-Model` (plus `X-GEV-Voice-Tier-Fallback: 1` when a bogus tier was downgraded). Persisted at `godsEyeView.voiceCost.tier`.
+  - **Tier selection.** `standard` = `gpt-realtime-2` (default), `mini` = `gpt-realtime-2.1-mini` (~3× cheaper per audio token). The client sends `?tier=` to `/api/realtime/token`; the endpoint resolves it through the shared registry, so an unknown, empty, or hostile value falls back to `standard` rather than reaching OpenAI as a model id. Responses echo `X-GEV-Voice-Tier` / `X-GEV-Voice-Model` (plus `X-GEV-Voice-Tier-Fallback: 1` when a bogus tier was downgraded). Persisted at `healthScope.voiceCost.tier`.
   - **Applies NEXT session.** The model is fixed when the ephemeral token is minted, so a live session always keeps the model it connected with; toggling mid-session only records the preference (the button title says so). The cost tracker's lifetime is the session's lifetime and its model binding is immutable from `start()` to `stop()` — rebuilding it on toggle would erase accrued spend and let repeated toggles bypass the cap. The tracker may only be replaced once the session is FULLY SETTLED (`isVoiceSessionSettled()`: not active **and** no data channel **and** no peer connection) — `!isActive()` alone is not enough, because the `error` status reports inactive while the transport can still deliver a late `response.done`. The toggle itself reads and writes only the persisted preference, never the live tracker.
   - **Env overrides.** `OPENAI_REALTIME_MODEL` / `OPENAI_REALTIME_MODEL_MINI` remain authoritative per tier, so a drifted upstream model id is a `.env` fix rather than a code change. Because an override can point a tier at any model, the client prices against the model id the server actually echoed, **not** the tier it requested. An unrecognised id is billed at the most expensive known rates plus one console warning — under-metering is what lets a cap be overrun.
   - **Metering.** Token usage from each `response.done` is folded into a per-session estimate. Cached tokens are subtracted from their modality totals; any aggregate-minus-details residual (and any payload with no detail at all) is attributed to audio rates, so uncertainty always resolves _upward_.
-  - **Thresholds** (one object, persisted at `godsEyeView.voiceCost.limits`): soft warning at **$2** — amber readout plus exactly one console line; hard cap at **$5** — the session ends through the ordinary stop path (data channel and peer connection closed, mic tracks stopped) and the readout reads `Session ended — cost cap`. `0`/negative disables a threshold and round-trips through storage as an `'off'` sentinel (raw `Infinity` would JSON-serialize to `null` and silently restore the default); a corrupt entry falls back to the defaults rather than disarming the cap.
+  - **Thresholds** (one object, persisted at `healthScope.voiceCost.limits`): soft warning at **$2** — amber readout plus exactly one console line; hard cap at **$5** — the session ends through the ordinary stop path (data channel and peer connection closed, mic tracks stopped) and the readout reads `Session ended — cost cap`. `0`/negative disables a threshold and round-trips through storage as an `'off'` sentinel (raw `Infinity` would JSON-serialize to `null` and silently restore the default); a corrupt entry falls back to the defaults rather than disarming the cap.
   - **Cap semantics — in-flight tools COMPLETE and are NOT rolled back.** A session-ending latch (`isSessionEnding()`) is checked at the tool-dispatch site, so no _new_ tool is dispatched once the cap trips. `extractFunctionCalls` yields at most one call per event, so that single check covers the whole batch. A tool already executing may still finish its map mutation (a camera flight, a layer toggle, an annotation). This is deliberate: unwinding a partially applied map change has no safe general implementation, and a half-reverted camera/layer/annotation state is worse than a completed one.
   - **In-flight response at teardown → the accounting is INCOMPLETE.** Usage only arrives with `response.done`, which never comes for a response cut off by teardown (`stop()` closes the peer connection, and the server cancels rather than completes it). Rather than invent a token count for it, the tracker is marked `incomplete`: the chip shows a trailing `*` (`~$1.00*`) as a see-note mark and the tooltip carries the reason. Deliberately **not** presented as a lower bound — the estimate can also run high (residuals and unrecognised models bill at worst-case rates, and sub-cent totals round up), so it is partial rather than directional. (A bounded teardown drain was tried and removed: `pc.close()` closes the data channels a drain would listen on, so it was structurally dead.)
   - **⚠️ Model ids and rates are external facts** read from OpenAI's model + pricing pages on 2026-08-18 and marked VERIFY-AT-RELEASE in `voiceCost.js`.
@@ -8311,7 +8311,7 @@ and unreachable upstream (502/504) separately from road geometry.
   3. **Every count names its scope in words** — "42 in your window", "8 in view", "about 30 within 250 km of Austin" — never a bare number. `analyst_query` returns `scopeLabel` so this is mechanical. Two different numbers with named scopes are not a contradiction.
   4. **The loaded-data caveat is stated once when relevant**: counts cover loaded data, and the flights layer loads where you look (appended to `coverage.note` for radius/view scopes over viewport-loaded layers).
 - **Degradation**: API-key mode without `OPENAI_API_KEY` returns 503 as before. Selecting OAuth without a usable local ChatGPT/Codex sign-in starts the local `codex login` browser flow, polls for the resulting local token, and selects OAuth when sign-in completes. If the Codex login flow cannot start or does not complete, the rest of the app is unaffected.
-- **Login lifecycle and storage**: one pending Codex login is shared by the login and status routes. Process failure, success without readable credentials, and a two-minute timeout each report a clear failure; timeout and server shutdown cancel the owned process. The launcher resolves `CODEX_HOME` before changing directories and refuses a mismatched `CODEX_AUTH_JSON`. GEV reads file credentials only, never writes or refreshes them, and does not require the vendor refresh token. Expired access tokens report `CODEX_OAUTH_REAUTH_REQUIRED`. OAuth status and login routes also use the same-site request gate.
+- **Login lifecycle and storage**: one pending Codex login is shared by the login and status routes. Process failure, success without readable credentials, and a two-minute timeout each report a clear failure; timeout and server shutdown cancel the owned process. The launcher resolves `CODEX_HOME` before changing directories and refuses a mismatched `CODEX_AUTH_JSON`. HealthScope reads file credentials only, never writes or refreshes them, and does not require the vendor refresh token. Expired access tokens report `CODEX_OAUTH_REAUTH_REQUIRED`. OAuth status and login routes also use the same-site request gate.
 - **Auth button focus**: changing voice auth updates the existing controls in place. Enter, Space, and mouse selection keep focus on the auth button; Tab then follows the normal control order. Pending sign-in blocks repeated activation without removing the button from the focus order. Completion does not take focus from another control or discard text in the key fields. `scripts/qa-voice-auth-focus.mjs` checks these paths in Chromium with fixture sign-in responses.
 - **Support boundary**: the local OAuth option is experimental. OpenAI's documented Sign in with ChatGPT plan-sharing inference endpoint is `/v1/responses`; support for third-party reuse of Codex credentials at `/v1/realtime/client_secrets` remains unconfirmed. Technical success does not establish a supported auth or billing contract.
 
@@ -8384,7 +8384,7 @@ by the mounted table in `src/ui/commandDock.test.mjs`. Only the first row can be
 empty field and a bare `>` have none; the pointer never chooses a row
 (hovering then pressing Enter runs the default, a click runs the row), and
 the arrow keys choose any row. Enter performs an action (a plan, a layer
-switch, a command, Ask GEV) only when the line asks for it outright:
+switch, a command, Ask HealthScope) only when the line asks for it outright:
 
 - the action's own clause starts with a verb from the one list
   (`ACTION_VERB` in `src/ui/omnibarIntent.js`, read in any letter case by
@@ -8413,12 +8413,12 @@ switch, a command, Ask GEV) only when the line asks for it outright:
   verb ("hide", "turn off", "disable") only lists what it could switch;
 - or a data layer's whole shown name or synonym alone, which names that
   layer as a command's label does ("flights", "earthquakes", "Satellite");
-- or, for Ask GEV, it is a real question: it ends with "?" (full-width
+- or, for Ask HealthScope, it is a real question: it ends with "?" (full-width
   "？" and Arabic "؟" too), has a word of two letters or more, and has a
   question's form (below), or two words in a
   non-Latin script; or five Han, Kana or Hangul characters ("what?", "??",
   "N Y?", "New York?", "Truth or Consequences?" and "東京都？" are not:
-  Ask GEV is offered first and Enter runs nothing; small talk such as "what's up" or "how's it going" is never one); or, without "?", it
+  Ask HealthScope is offered first and Enter runs nothing; small talk such as "what's up" or "how's it going" is never one); or, without "?", it
   starts with
   what/where/when/who/why/how/which followed by is, are, was, do, does,
   did, can, could, should, would, will, 's, many, much, far, long or to,
@@ -8426,14 +8426,14 @@ switch, a command, Ask GEV) only when the line asks for it outright:
   "what is", "how to", "who is it"), and is not written as a name (three
   words or more, each capitalised: "Where Is My Mind"). A line starting
   with an auxiliary and a pronoun or determiner (is it, can you, do it…)
-  asks only with "?": without it, Ask GEV is offered first and Enter runs
+  asks only with "?": without it, Ask HealthScope is offered first and Enter runs
   nothing ("can you show me", "is it raining in tokyo"), and with a capital
   after its first two words it is a name and searches the place ("Can You
   Imagine", "Do it Best Hardware"). "Can Tho City" and "Is Kinabalu Park"
   are places. A line
   with a comma and no "?" is a place ("Why, Arizona"), never a question.
   Any other line, small talk and question words included ("why", "help",
-  "what cheer", "List"), still offers the place row first, with Ask GEV
+  "what cheer", "List"), still offers the place row first, with Ask HealthScope
   after it.
 
 A whole layer name with a place after near, in, around, over, across or
@@ -8462,7 +8462,7 @@ stations", "show flights here"); without the switch the line may be a name
 ("Train Station"). A line of more than six words left over as a
 place (ten with a number in it), or of more than eight words that asks for
 nothing outright, is a sentence (pasted text, a remark): it is never sent to
-Photon, Ask GEV is offered, and so is a row that searches the whole line as a
+Photon, Ask HealthScope is offered, and so is a row that searches the whole line as a
 place when picked ("San Miguel de las Piedras Primera Sección"); Enter runs
 neither. A word that is
 both a bundled place's name and, alone, a command, style or layer word
@@ -8475,7 +8475,7 @@ them. Some actions need more: sound (the Radio layer and command),
 clearing the map, closing panels and the cockpit need a verb or their exact
 label ("turn on radio", "close all panels", "enter cockpit"; not "radio near
 tokyo" or "Radio, Tokyo"), and the microphone, sharing the view, resetting
-it and the globe view need their exact label ("Talk to GEV", "Share this
+it and the globe view need their exact label ("Talk to HealthScope", "Share this
 view", "Reset view", "Globe view"; not "mic", "share", "home" or "start
 over").
 Otherwise the place row is the default and moves first ("Thermal,
@@ -8484,7 +8484,7 @@ offered after it; a line with neither ("hi", "NY", "?") runs nothing. "hide ever
 Tokyo. "hide everything except flights" (or "all but", "other than", with
 "turn off", "clear" or "remove") switches off every layer that is on but
 the ones named, on Enter, or says no other layers are on; with a layer to
-keep that is not read, nothing is switched off and only Ask GEV is offered.
+keep that is not read, nothing is switched off and only Ask HealthScope is offered.
 While Space Missions is on, keeping either it or Satellites keeps both,
 since Space Missions draws through Satellites. "remove flights from the
 map" is "remove flights", after hide, remove,
@@ -8500,7 +8500,7 @@ after it ("Goto" is a town). A row chosen with the arrow keys is kept by its key
 arrive above it, and the default comes back if it goes away. After a row
 runs with Enter, the field empties and keeps focus for the next line on
 desktop; a tapped or clicked row lets go of it, and on the phone shell any
-row does (so the keyboard does not stay over the map), and so do Ask GEV, the mic, the cockpit, following, a guided
+row does (so the keyboard does not stay over the map), and so do Ask HealthScope, the mic, the cockpit, following, a guided
 walk, and any row while drawing is on (the draw tool reads Enter, Backspace
 and Esc). Escape closes the list, and on an empty, closed field lets go of
 it, so the app's own keys work again. While voice
@@ -8529,7 +8529,7 @@ with "and" are offered as their own rows. Things loaded on the map that
 match the line are offered too: a callsign, tail number or transponder
 code puts them first, and otherwise the place row keeps the top, so
 "Hamburg" goes to the city before the ship HAMBURG. An unrecognized explicit command
-stays in search. Questions can be sent through Ask GEV, which uses the
+stays in search. Questions can be sent through Ask HealthScope, which uses the
 existing typed chat.
 
 Han, Hangul and Kana names are looked up from two characters (東京), others
@@ -8566,7 +8566,7 @@ its suggestions show, or a recent-place chip that came from them, the
 OpenStreetMap credit shows too; recent chips from the bundled packs credit
 Wikidata. Private text, by `mayBePrivate` in
 `src/search/placeSuggestions.js`, is never sent to Photon, offered as a
-place, searched or sent to GEV; only things already loaded on the map may
+place, searched or sent to HealthScope; only things already loaded on the map may
 match it, locally. The line is read after NFKC, so full-width letters,
 digits and "＠" count, and digits of any script count as digits. It is
 any line with: an "@" with something right on both sides, ending a word,
@@ -8644,7 +8644,7 @@ OTP, 2FA, MFA, CVV and CVC values, "card ending" digits, passphrases,
 recovery or seed phrases (twelve words in a row on the BIP39 English list
 in `src/search/bip39Words.js`, also with commas, numbered, quoted, joined by
 dashes or slashes, or after "my seed is", so a long question or request
-still goes to Ask GEV; twelve with four words for places or for asking about
+still goes to Ask HealthScope; twelve with four words for places or for asking about
 them, such as "park", "airport", "near" or "today", are a list or a request,
 which lets about one phrase in a hundred through), "my secret is …", an email spelled
 out ("john at example dot com", "punto com", or letter by letter), a door,
@@ -9032,7 +9032,7 @@ apply to `public/` assets or built-preview serving.
 - A successful Pinokio install writes the owner-only `pinokio/.installed`
   marker. The nested launcher menu resolves that marker from its own directory:
   an absent marker exposes Install, a present marker exposes Start, and a
-  running server with a captured ready URL exposes Open God's Eye View. That
+  running server with a captured ready URL exposes Open HealthScope. That
   default item uses Pinokio's `popout` option to open the system browser; the
   Server item retains the launcher console. The app's framing headers stay
   unchanged. This does not assume all Pinokio desktop versions enforce those
@@ -9084,7 +9084,7 @@ apply to `public/` assets or built-preview serving.
   Wheel events are never remapped, so Ctrl+wheel stays the trackpad pinch.
   Other platforms are unchanged.
 - Z ladder: panels around 100, voice pill 150, toast 200, clean-view exit 300.
-- Panel POSITION keys are versioned `v8` (`godsEyeView.v8.panelPos.<id>`); collapsed-state keys remain `v6`. The one-time position reset clears stale DISPLAY placements that could overlap the Context rail.
+- Panel POSITION keys are versioned `v8` (`healthScope.v8.panelPos.<id>`); collapsed-state keys remain `v6`. The one-time position reset clears stale DISPLAY placements that could overlap the Context rail.
 - Map Source lives in the bottom Visual Presets tray. The left accordion contains no MAP STACK panel, and the `k` panel token that addressed it is gone from the share registry, so legacy `ui=k...` state takes the ordinary unknown-token skip.
 - A dock popover (Visual Presets, Location) auto-dismisses on mouse-away unless pinned. Focus inside the tray defers that dismissal only when the browser reports `:focus-visible` — keyboard focus and typed-into fields hold the tray open; a mouse-clicked tile does not, because Chromium focuses a `<button>` on press.
 - The voice and chat panels share the left panels' glass surface (`--glass-bg`, `--glass-border`, blur(24px) saturate(1.4); `src/ui/styles/ai-chat.css`). The docked voice control draws its own blur on a layer behind it, so the panels inside it still blur the map.
@@ -9399,14 +9399,14 @@ on it.
   `places_nearby` distances wrap the longitude difference. Raw subtraction put
   Savusavu 38,148 km from a camera over the Lau Islands, so the proximity check
   refused it, and sorted a place 2 km across 180° last.
-- CCTV calibration persists at `godsEyeView.cctv.calibration.v2` (v2 rebuild;
+- CCTV calibration persists at `healthScope.cctv.calibration.v2` (v2 rebuild;
   the store was wiped clean, no import from the old `v1` key).
 - CCTV v3 floor QA pins are: zero samples for heading-only edits; zero transient
   samples and constant elevation during E/N drag; one shared-floor resolution on
   release; late one-shot shared-cell work is permitted during viewshed idle. The
   A+B harness intentionally excludes citywide LOD assertions.
-- Panel positions have a versioned storage name, `godsEyeView.v8.panelPos.<panel-id>`, but the current rails lay panels out adaptively and write none. Collapsed state does persist for every panel at `godsEyeView.v6.panelCollapsed.<panel-id>` (`'0'` open, `'1'` closed, absent means the panel's own default).
-- Legacy draggable-panel position keys may remain in local storage for backward compatibility, but the map-mode right rail ignores them; collapsed states still persist at `godsEyeView.v6.panelCollapsed.<panel-id>`.
+- Panel positions have a versioned storage name, `healthScope.v8.panelPos.<panel-id>`, but the current rails lay panels out adaptively and write none. Collapsed state does persist for every panel at `healthScope.v6.panelCollapsed.<panel-id>` (`'0'` open, `'1'` closed, absent means the panel's own default).
+- Legacy draggable-panel position keys may remain in local storage for backward compatibility, but the map-mode right rail ignores them; collapsed states still persist at `healthScope.v6.panelCollapsed.<panel-id>`.
 - Flight/military tracked entities cache dead-reckoned positions per frame to avoid callback desync flicker.
 - Aircraft 3D-model and tracking invariants are covered by `npm run test:track`; run this before touching `flights.js`, `militaryFlights.js`, `detection.js`, or `trackedReadout.js`.
 - Annotation resolver behavior is pinned by `src/annotations/annotationResolver.test.mjs`; re-run that suite before changing place-resolution scoring.
@@ -9983,7 +9983,7 @@ unless its plugin hands the application a map engine of its own
   Google key, else Google's session tokens, else the ion copy;
   `src/render/cesium/google3d.js`). Turned off, Cesium's globe port keeps the
   tileset hidden, and the same spec shows it again without loading it anew.
-  `window.__godsEyeView.tileset` is that Cesium tileset, shown or hidden.
+  `window.__healthScope.tileset` is that Cesium tileset, shown or hidden.
 - World terrain through ion, or without an ion token Re:Earth's keyless
   terrain as `quantizedMesh` terrain at its URL (`src/maps/keylessTerrain.js`);
   while the keyless terrain does not answer, the ellipsoid stands in and the
@@ -10256,5 +10256,5 @@ their registered providers at request time and are not included in this data
 file. The additive `/api/cctv/sources` metadata includes provider source links,
 browser-only media links, refresh cadence, and location provenance where
 available. When MLIT serves its recognized adjustment image, `/api/cctv/frame`
-returns a God’s Eye maintenance card and `/api/cctv/health` reports the camera
+returns a HealthScope maintenance card and `/api/cctv/health` reports the camera
 as degraded with the provider-adjustment reason.

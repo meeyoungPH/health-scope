@@ -1,11 +1,11 @@
 import { SCENE_RECIPES } from '../scenes/recipes.js';
 import { msg } from '../i18n/index.js';
 /**
- * Stories are GEV scenes, played on GEV's own globe: the scenes GEV
+ * Stories are HealthScope scenes, played on HealthScope's own globe: the scenes HealthScope
  * ships (recipes with a camera path) and the scenes the person authored and
  * saved to Stories from the AUTHORING panel.
  *
- * A shipped scene's context is what GEV knows about it: what it shows, where
+ * A shipped scene's context is what HealthScope knows about it: what it shows, where
  * each shot goes, and, for every layer it turns on, what the layer shows and
  * where its data comes from (as DATA_SOURCES.md records it). The Nepal scene
  * adds the event pack's own facts and sources
@@ -180,7 +180,7 @@ function sceneContext(recipe) {
     ...(own.area ? { area: own.area } : {}),
     ...(own.tMinMs != null ? { tMinMs: own.tMinMs, tMaxMs: own.tMaxMs } : {}),
     description:
-      own.description ?? msg('A GEV scene, played on the live globe.'),
+      own.description ?? msg('A HealthScope scene, played on the live globe.'),
     places: own.places ?? [],
     moments: own.moments ?? [],
     // The layers' own names on the legend.
@@ -206,7 +206,7 @@ const coverOf = (camera) =>
       }
     : { lat: 20, lon: 0, range: 1.6e7, heading: 0, pitch: -90 };
 
-/** A scene GEV ships, from its recipe. */
+/** A scene HealthScope ships, from its recipe. */
 function shippedStory(recipe) {
   const path = recipe.cameraPath ?? [];
   const first = path[0] ?? {
@@ -236,7 +236,7 @@ function shippedStory(recipe) {
     sceneId: recipe.id,
     kind: 'gev',
     title: recipe.title,
-    creator: 'GEV',
+    creator: 'HealthScope',
     tags: Object.entries(recipe.layers ?? {})
       .filter(([, on]) => on)
       .map(([id]) => id),
@@ -255,7 +255,7 @@ const describe = (scene) =>
     ? msg(
         'A draft, not saved as a story yet. Use SAVE TO STORIES in AUTHORING to save it.',
       )
-    : msg('A scene you made in GEV, played on the live globe.');
+    : msg('A scene you made in HealthScope, played on the live globe.');
 
 /**
  * A scene the person saved to Stories (SceneDirector.storyScenes()). Its
@@ -308,7 +308,7 @@ export function useSavedScenes(provider) {
   savedScenes = typeof provider === 'function' ? provider : () => [];
 }
 
-/** Every story Explore lists: the person's own first, then GEV's. */
+/** Every story Explore lists: the person's own first, then HealthScope's. */
 export function listStories() {
   shipped ??= SCENE_RECIPES.filter((r) => (r.cameraPath ?? []).length).map(
     shippedStory,

@@ -20,7 +20,7 @@
  *         minimum aircraft count, as on gpsjam.org); `stale: true` reaches
  *         getStats. Every band is drawn and low is shown over land and sea.
  *         The row reads as low navigation accuracy, and stats carry the
- *         machine-readable provenance (GEV classifier, gpsjam bands and H3
+ *         machine-readable provenance (HealthScope classifier, gpsjam bands and H3
  *         grid, window).
  *         PICK verifies actual perimeter and empty-ground clicks under GNSS.
  *         CAMERA/GLOBE verify automatic sampling and the screen-centre anchor.
@@ -85,14 +85,14 @@ async function boot(page, { lon, lat, height }) {
     timeout: TIMEOUT_MS,
   });
   await page.waitForFunction(
-    () => window.__godsEyeView?.viewer && window.__godsEyeView?.dataManager,
+    () => window.__healthScope?.viewer && window.__healthScope?.dataManager,
     { timeout: TIMEOUT_MS },
   );
   await sleep(5000);
   await page.keyboard.press('Escape');
   await page.evaluate(
     (lo, la, h) => {
-      const gev = window.__godsEyeView;
+      const gev = window.__healthScope;
       const d2r = Math.PI / 180;
       // The app's intro flyTo animation clobbers a setView issued mid-flight.
       try {
@@ -136,7 +136,7 @@ function gnssGround() {
         out.push({ primitive: item, host: collection });
     }
   };
-  walk(window.__godsEyeView.viewer.scene.primitives);
+  walk(window.__healthScope.viewer.scene.primitives);
   return out;
 }
 
@@ -144,7 +144,7 @@ function gnssGround() {
 async function enableAndSettle(page, { refresh = false } = {}) {
   return page.evaluate(
     async (id, again, findGround) => {
-      const dm = window.__godsEyeView.dataManager;
+      const dm = window.__healthScope.dataManager;
       const layer = dm.layers.get(id).module;
       if (again) await dm.refreshLayer(id);
       else await dm.setEnabled(id, true);
@@ -201,7 +201,7 @@ function paintedOverlayPixels() {
 async function shoot(page, name) {
   await page
     .waitForFunction(
-      () => window.__godsEyeView.viewer.scene.globe.tilesLoaded,
+      () => window.__healthScope.viewer.scene.globe.tilesLoaded,
       { timeout: TIMEOUT_MS },
     )
     .catch(() => {});
@@ -318,7 +318,7 @@ function toggleState(id) {
   const button = document.querySelector(
     `[data-layer-id="${id}"] .data-toggle-btn`,
   );
-  const layer = window.__godsEyeView.dataManager.layers.get(id);
+  const layer = window.__healthScope.dataManager.layers.get(id);
   return {
     focused: document.activeElement === button,
     label: button?.getAttribute('aria-label') ?? '',
@@ -336,7 +336,7 @@ async function pressToggle(page, key, wantEnabled) {
   await page
     .waitForFunction(
       (id, want) => {
-        const layer = window.__godsEyeView.dataManager.layers.get(id);
+        const layer = window.__healthScope.dataManager.layers.get(id);
         return (
           Boolean(layer?.enabled) === want &&
           (!want || layer.module.getStats().count > 0)
@@ -491,9 +491,9 @@ async function main() {
     );
     const prov = f.stats.provenance;
     record(
-      'PROVENANCE: GEV classifier, gpsjam bands and H3 grid, and visited-view window are machine-readable',
+      'PROVENANCE: HealthScope classifier, gpsjam bands and H3 grid, and visited-view window are machine-readable',
       prov?.classifier?.id === 'gev-nic-nacp-v2' &&
-        prov.classifier.definedBy === 'GEV' &&
+        prov.classifier.definedBy === 'HealthScope' &&
         prov.classifier.validated === false &&
         prov.aggregation?.source === 'https://gpsjam.org/faq' &&
         JSON.stringify(prov.aggregation.bands) === '[2,10]' &&
@@ -560,7 +560,7 @@ async function main() {
           );
         return original(input, init);
       };
-      const { viewer, dataManager } = window.__godsEyeView;
+      const { viewer, dataManager } = window.__healthScope;
       viewer.camera.cancelFlight();
       viewer.camera.setView({
         destination: viewer.scene.globe.ellipsoid.cartographicToCartesian({
@@ -575,7 +575,7 @@ async function main() {
     });
     await page.waitForFunction(
       () => {
-        const v = window.__godsEyeView.viewer,
+        const v = window.__healthScope.viewer,
           p = v.scene.pick({
             x: v.scene.canvas.clientWidth / 2,
             y: v.scene.canvas.clientHeight / 2,
@@ -587,7 +587,7 @@ async function main() {
       { timeout: TIMEOUT_MS, polling: 250 },
     );
     const pickProbe = await page.evaluate(() => {
-      const v = window.__godsEyeView.viewer,
+      const v = window.__healthScope.viewer,
         c = v.scene.canvas;
       const centre = { x: c.clientWidth / 2, y: c.clientHeight / 2 };
       const empty = { x: centre.x + 300, y: centre.y };
@@ -640,14 +640,14 @@ async function main() {
       await page.evaluate(
         (height) =>
           Math.abs(
-            window.__godsEyeView.viewer.camera.positionCartographic.height -
+            window.__healthScope.viewer.camera.positionCartographic.height -
               height,
           ) < 200,
         pickProbe.height,
       ),
     );
     await page.evaluate(async () => {
-      await window.__godsEyeView.dataManager.setEnabled(
+      await window.__healthScope.dataManager.setEnabled(
         'fire-perimeters',
         false,
       );
@@ -657,7 +657,7 @@ async function main() {
       () => window.__gnssQaRequests.length,
     );
     await page.evaluate(() => {
-      const { viewer } = window.__godsEyeView;
+      const { viewer } = window.__healthScope;
       viewer.camera.setView({
         destination: viewer.scene.globe.ellipsoid.cartographicToCartesian({
           longitude: (139.7 * Math.PI) / 180,
@@ -685,8 +685,8 @@ async function main() {
     const moved = await page.evaluate(
       (id) => ({
         requests: window.__gnssQaRequests.length,
-        enabled: window.__godsEyeView.dataManager.isEnabled(id),
-        coverage: window.__godsEyeView.dataManager.layers
+        enabled: window.__healthScope.dataManager.isEnabled(id),
+        coverage: window.__healthScope.dataManager.layers
           .get(id)
           .module.getStats().coverage,
         info: document.querySelector(
@@ -706,7 +706,7 @@ async function main() {
     );
     await shoot(page, 'camera-refresh');
     await page.evaluate(() => {
-      const { viewer } = window.__godsEyeView;
+      const { viewer } = window.__healthScope;
       viewer.camera.setView({
         destination: viewer.scene.globe.ellipsoid.cartographicToCartesian({
           longitude: (12.4 * Math.PI) / 180,
@@ -730,7 +730,7 @@ async function main() {
       { timeout: 15000 },
     );
     const world = await page.evaluate((id) => {
-      const { viewer, dataManager } = window.__godsEyeView;
+      const { viewer, dataManager } = window.__healthScope;
       const bounds = viewer.camera.computeViewRectangle(
         viewer.scene.globe.ellipsoid,
       );
@@ -753,7 +753,7 @@ async function main() {
     );
     await shoot(page, 'globe-regional');
     await page.evaluate(() => {
-      const { viewer } = window.__godsEyeView;
+      const { viewer } = window.__healthScope;
       viewer.camera.setView({
         destination: viewer.scene.globe.ellipsoid.cartographicToCartesian({
           longitude: (18.6 * Math.PI) / 180,
@@ -796,7 +796,7 @@ async function main() {
     console.log('\n(iv) DISABLE...');
     const shown = await page.evaluate(
       async (id, findGround) => {
-        await window.__godsEyeView.dataManager.setEnabled(id, false);
+        await window.__healthScope.dataManager.setEnabled(id, false);
         // eslint-disable-next-line no-new-func
         return new Function(`return (${findGround})()`)()[0]?.host.show;
       },
@@ -891,14 +891,14 @@ async function main() {
     await showLayerRow(retry);
     await retry.evaluate((id) => {
       window.__gnssQaFailedStarts = 0;
-      window.__godsEyeView.dataManager.subscribe((change) => {
+      window.__healthScope.dataManager.subscribe((change) => {
         if (change.layerId === id && change.type === 'visibility-failed')
           window.__gnssQaFailedStarts++;
       });
     }, LAYER_ID);
     const initial = await enableAndSettle(retry);
     const limited = await retry.evaluate((id) => {
-      const dm = window.__godsEyeView.dataManager;
+      const dm = window.__healthScope.dataManager;
       const row = document.querySelector(`[data-layer-id="${id}"]`);
       return {
         enabled: dm.isEnabled(id),
@@ -922,7 +922,7 @@ async function main() {
     });
     await retry.waitForFunction(
       (id) => {
-        const layer = window.__godsEyeView.dataManager.layers.get(id);
+        const layer = window.__healthScope.dataManager.layers.get(id);
         return (
           layer.enabled &&
           layer.module.getStats().error === null &&
@@ -935,7 +935,7 @@ async function main() {
     const recovered = await retry.evaluate(
       (id) => ({
         requests: window.__gnssQaRequests.length,
-        enabled: window.__godsEyeView.dataManager.isEnabled(id),
+        enabled: window.__healthScope.dataManager.isEnabled(id),
         label: document.querySelector(
           `[data-layer-id="${id}"] .data-toggle-btn`,
         ).textContent,

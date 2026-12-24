@@ -1088,11 +1088,7 @@ test('the voice TOOL SCHEMA matches the pinned contract — the mission mapping 
     .parameters.properties.panelId;
   assert.ok(panels.enum.includes('space-missions-panel'));
   panels.enum = panels.enum.filter((id) => id !== 'space-missions-panel');
-  // The HealthScope rename only changes the app name the descriptions use.
-  const block = JSON.stringify(legacyTools).replaceAll(
-    'HealthScope',
-    "God's Eye View",
-  );
+  const block = JSON.stringify(legacyTools);
   // Re-derived for the voice layer manifest (generated layer enums, alias and
   // field hints), point-and-ask's pointer/referent arguments and the prompt
   // consolidation (shorter analyst, annotate_map and ISS wording), plus the
@@ -1113,10 +1109,11 @@ test('the voice TOOL SCHEMA matches the pinned contract — the mission mapping 
   // adds the analyst area scopes and the osm-places layer.
   // control_cockpit states the own-layer entry rule (Contacts not required).
   // Fire Perimeters queries add lastGrowthTime.
-  assert.equal(block.length, 31387, 'serialized tool schema length drifted');
+  // The descriptions name the app HealthScope.
+  assert.equal(block.length, 31402, 'serialized tool schema length drifted');
   assert.equal(
     crypto.createHash('sha256').update(block).digest('hex'),
-    '909bc8924e5ad6adf599406d462d325a703d18993176d96498cbb057240a58b6',
+    'd498006b88ee37dd95efd8c56ee72af9a23ba80842d2a8ff67154fde1ee14c83',
     'the first-run missions must ride EXISTING tools: no schema edit, no cache bust',
   );
   const instructions = fs.readFileSync(

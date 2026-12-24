@@ -203,7 +203,7 @@ export const NEWS_CATEGORIES = Object.freeze({
   },
 });
 
-// Severity 0–3, in colours GEV already uses: its dim and primary text, the
+// Severity 0–3, in colours HealthScope already uses: its dim and primary text, the
 // military layers' amber and the Cockpit's emergency red. They are drawn on
 // a dark disc, so from minor up lightness falls as severity rises and the
 // ramp still reads under colour blindness and in greyscale.

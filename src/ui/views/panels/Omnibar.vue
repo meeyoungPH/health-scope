@@ -22,7 +22,7 @@ import { vRootClass } from '../../rail/rootClass.js';
 
 // One field for places, layers and questions. Places run through the location
 // controls, layers through the shell's omnibar actions, and anything else can
-// go to GEV's typed chat. The mic starts voice, as the dock's button does.
+// go to HealthScope's typed chat. The mic starts voice, as the dock's button does.
 const { controls, runner } = storeToRefs(useOmnibarStore());
 
 // A bundled city in the shape the place chips use, keyed by its Wikidata id
@@ -175,7 +175,7 @@ onBeforeUnmount(() => {
 // When the text names a place, a row of chips under the field offers
 // somewhere in it: a preset city's landmarks, the cities of a state or
 // country, and places you picked there before. The rows below keep the rest
-// of the line ("tokyo traffic") for layers and GEV.
+// of the line ("tokyo traffic") for layers and HealthScope.
 const RECENT_KEY = 'gev:omnibar:recent-places';
 const REGION_TYPES = new Set(['state', 'country', 'province', 'region', 'state_district', 'county']);
 const recentRevision = ref(0);
@@ -497,7 +497,7 @@ const countQuery = computed(() => {
 
 // ── Empty field ──────────────────────────────────────────────────────
 // With nothing typed or selected: what the view shows. "What's here?" asks
-// GEV about it, the strip lists the nearest things in view, and the most
+// HealthScope about it, the strip lists the nearest things in view, and the most
 // used layers that are off can be turned on here.
 const viewPlace = ref(null);
 let viewPlaceFor = '';
@@ -1066,8 +1066,8 @@ watch(
         :aria-busy="String(busy)"
         :aria-invalid="showFeedback ? 'true' : undefined"
         :aria-describedby="showFeedback ? 'omnibar-error' : undefined"
-        :aria-label="t('Search places, layers and things on the map, or ask GEV')"
-        :placeholder="t('Search places, layers, flights… or ask GEV  ·  > for commands')"
+        :aria-label="t('Search places, layers and things on the map, or ask HealthScope')"
+        :placeholder="t('Search places, layers, flights… or ask HealthScope  ·  > for commands')"
         :value="query"
         @input="onInput"
         @compositionend="onInput"
@@ -1076,7 +1076,7 @@ watch(
         @blur="focused = false"
       />
       <kbd class="omnibar-kbd" aria-hidden="true">{{ shortcut }}</kbd>
-      <UiButton class="omnibar-mic" :pressed="voiceOn" pressed-class="active" :disabled="!voice.controls" :label="t('Talk to GEV')" @click="onMic(true)">
+      <UiButton class="omnibar-mic" :pressed="voiceOn" pressed-class="active" :disabled="!voice.controls" :label="t('Talk to HealthScope')" @click="onMic(true)">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" /></svg>
       </UiButton>
     </div>

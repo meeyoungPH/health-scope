@@ -73,7 +73,7 @@ async function boot(page) {
     timeout: TIMEOUT_MS,
   });
   await page.waitForFunction(
-    () => window.__godsEyeView?.viewer && window.__godsEyeView?.dataManager,
+    () => window.__healthScope?.viewer && window.__healthScope?.dataManager,
     { timeout: TIMEOUT_MS },
   );
   await sleep(5000);
@@ -105,7 +105,7 @@ function ghostPins(prefix) {
     if (Array.isArray(node._primitives)) node._primitives.forEach(visit);
     visit(node._billboardCollection);
   };
-  visit(window.__godsEyeView.viewer.scene.primitives);
+  visit(window.__healthScope.viewer.scene.primitives);
   return out;
 }
 
@@ -133,11 +133,11 @@ async function enableAndSettle(page) {
     const panel = document.getElementById('data-panel');
     if (panel?.classList.contains('collapsed'))
       panel.querySelector('[data-collapse-target="data-panel"]')?.click();
-    return window.__godsEyeView.dataManager.setEnabled(id, true);
+    return window.__healthScope.dataManager.setEnabled(id, true);
   }, LAYER_ID);
   await page.waitForFunction(
     (id) => {
-      const stats = window.__godsEyeView.dataManager.layers
+      const stats = window.__healthScope.dataManager.layers
         .get(id)
         .module.getStats();
       return !stats.loading && stats.count > 0;
@@ -149,7 +149,7 @@ async function enableAndSettle(page) {
 
 const stats = (page) =>
   page.evaluate(
-    (id) => window.__godsEyeView.dataManager.layers.get(id).module.getStats(),
+    (id) => window.__healthScope.dataManager.layers.get(id).module.getStats(),
     LAYER_ID,
   );
 const sources = (page) =>
@@ -243,7 +243,7 @@ async function main() {
     const stream = await page
       .waitForFunction(
         (id) =>
-          window.__godsEyeView.dataManager.layers.get(id).module.getStats()
+          window.__healthScope.dataManager.layers.get(id).module.getStats()
             .stream === 'open',
         { timeout: 15000, polling: 250 },
         LAYER_ID,
@@ -285,7 +285,7 @@ async function main() {
       await page.$eval(selector, (button) => button.click());
       await page.waitForFunction(
         (id, age) => {
-          const s = window.__godsEyeView.dataManager.layers
+          const s = window.__healthScope.dataManager.layers
             .get(id)
             .module.getStats();
           return s.ageDays === age && !s.loading;
@@ -304,7 +304,7 @@ async function main() {
       `${live.count} → ${all.count}`,
     );
     await page.reload({ waitUntil: 'domcontentloaded' });
-    await page.waitForFunction(() => window.__godsEyeView?.dataManager, {
+    await page.waitForFunction(() => window.__healthScope?.dataManager, {
       timeout: TIMEOUT_MS,
     });
     await enableAndSettle(page);
@@ -329,7 +329,7 @@ async function main() {
     // ---- (ii) PICK ----------------------------------------------------------
     const target = await page.evaluate(`(() => {
       ${ghostPins};
-      const gev = window.__godsEyeView;
+      const gev = window.__healthScope;
       const pin = ghostPins(${JSON.stringify(`${LAYER_ID}:`)}).get(
         ${JSON.stringify(`${LAYER_ID}:cip`)},
       ).pins[0];
@@ -354,7 +354,7 @@ async function main() {
     })()`);
     await page
       .waitForFunction(
-        () => window.__godsEyeView.viewer.scene.globe.tilesLoaded,
+        () => window.__healthScope.viewer.scene.globe.tilesLoaded,
         { timeout: 30000 },
       )
       .catch(() => {});
@@ -362,7 +362,7 @@ async function main() {
     await page
       .waitForFunction(
         () => {
-          const v = window.__godsEyeView.viewer;
+          const v = window.__healthScope.viewer;
           v.scene.requestRender?.();
           const c = v.scene.canvas;
           return v.scene
@@ -375,7 +375,7 @@ async function main() {
       )
       .catch(() => {});
     const probe = await page.evaluate(() => {
-      const v = window.__godsEyeView.viewer;
+      const v = window.__healthScope.viewer;
       const c = v.scene.canvas;
       const box = c.getBoundingClientRect();
       const centre = { x: c.clientWidth / 2, y: c.clientHeight / 2 };
@@ -471,7 +471,7 @@ async function main() {
         async (id, lo, la, pinsSource) => {
           // eslint-disable-next-line no-new-func
           const ghostPins = new Function(`return (${pinsSource})`)();
-          const gev = window.__godsEyeView;
+          const gev = window.__healthScope;
           const d2r = Math.PI / 180;
           try {
             gev.viewer.camera.cancelFlight();
@@ -552,7 +552,7 @@ async function main() {
     await clickChip('kinetic-30d');
     await page.waitForFunction(
       (id) =>
-        !window.__godsEyeView.dataManager.layers
+        !window.__healthScope.dataManager.layers
           .get(id)
           .module.getStats()
           .products.includes('kinetic-30d'),
@@ -566,7 +566,7 @@ async function main() {
       without.map((s) => s.name).join(', '),
     );
     await page.reload({ waitUntil: 'domcontentloaded' });
-    await page.waitForFunction(() => window.__godsEyeView?.dataManager, {
+    await page.waitForFunction(() => window.__healthScope?.dataManager, {
       timeout: TIMEOUT_MS,
     });
     await sleep(3000);
@@ -581,7 +581,7 @@ async function main() {
     await clickChip('kinetic-30d');
     await page.waitForFunction(
       (id) =>
-        window.__godsEyeView.dataManager.layers
+        window.__healthScope.dataManager.layers
           .get(id)
           .module.getStats()
           .products.includes('kinetic-30d'),
@@ -595,7 +595,7 @@ async function main() {
 
     // ---- (v) DISABLE ------------------------------------------------------
     await page.evaluate(
-      (id) => window.__godsEyeView.dataManager.setEnabled(id, false),
+      (id) => window.__healthScope.dataManager.setEnabled(id, false),
       LAYER_ID,
     );
     await sleep(500);
@@ -667,7 +667,7 @@ async function main() {
     }, LAYER_ID);
     await push.waitForFunction(
       (id) => {
-        const layer = window.__godsEyeView.dataManager.layers.get(id).module;
+        const layer = window.__healthScope.dataManager.layers.get(id).module;
         return (
           !layer.getStats().loading &&
           layer.getRowControls().info.includes('QA push')

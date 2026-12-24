@@ -1,4 +1,4 @@
-// Stories loads its controller, catalog and engine on first use, not with GEV.
+// Stories loads its controller, catalog and engine on first use, not with HealthScope.
 import '../testSupport/registerDom.mjs';
 import { registerHooks } from 'node:module';
 import test from 'node:test';
@@ -158,7 +158,11 @@ test('the shell loads the controller on first open, then steps aside', async () 
     [...loaded].some((u) =>
       /stories\/(controller|catalog|protoEngine)\.js$/.test(u),
     );
-  assert.equal(engineLoaded(), false, 'GEV starts without the Stories chunk');
+  assert.equal(
+    engineLoaded(),
+    false,
+    'HealthScope starts without the Stories chunk',
+  );
   let current = true;
   const staleOpen = shell.open({ isCurrent: () => current });
   current = false;

@@ -8,10 +8,10 @@ export function chapterAt(story, w) {
 }
 
 /**
- * Where GEV's credit line sits while Stories is open: inside the map's bottom
+ * Where HealthScope's credit line sits while Stories is open: inside the map's bottom
  * left, clear of Explore's desktop feed when that covers the map's left side
  * (on a phone the feed is a sheet below the map). Null when there is no map,
- * so GEV's own placement applies.
+ * so HealthScope's own placement applies.
  * @param {{map?: DOMRect|null, feed?: DOMRect|null, width: number, height: number}} view
  * @returns {{bottom: number, left: number} | null} Pixels from the window's bottom and left.
  */
@@ -31,7 +31,7 @@ export function creditPlacement({ map, feed, width, height }) {
 }
 
 /**
- * The controls in GEV's top-right corner: the ACTIVE STYLE readout
+ * The controls in HealthScope's top-right corner: the ACTIVE STYLE readout
  * (`#style-indicator`) and any element marked with `data-stories-corner`.
  * @param {Document|Element} root Where to look.
  * @returns {Element[]}
@@ -45,10 +45,10 @@ export function cornerControls(root) {
 
 /**
  * Where the Stories button sits: just left of the leftmost visible control
- * in GEV's top-right corner — the ACTIVE STYLE readout, or an element marked
+ * in HealthScope's top-right corner — the ACTIVE STYLE readout, or an element marked
  * with `data-stories-corner` (with or beside the readout) — top-aligned with
  * it.
- * Where none of those shows (GEV's phone layout, whose top row of icon
+ * Where none of those shows (HealthScope's phone layout, whose top row of icon
  * buttons spans the corner), it goes icon-only just under the right-hand
  * column of corner actions, aligned with its right edge.
  * @param {Array<DOMRect|null|undefined>} corner The corner controls' boxes.

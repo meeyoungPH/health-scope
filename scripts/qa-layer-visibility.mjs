@@ -37,10 +37,10 @@ try {
   await focus.send('Emulation.setFocusEmulationEnabled', { enabled: true });
   await page.goto(url.href, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(
-    () => window.__gevQaRegisterLayer && window.__godsEyeView?.dataManager,
+    () => window.__gevQaRegisterLayer && window.__healthScope?.dataManager,
   );
   await page.evaluate(async () => {
-    const manager = window.__godsEyeView.dataManager;
+    const manager = window.__healthScope.dataManager;
     window.__qaVisibilityUpdates = 0;
     window.__gevQaRegisterLayer(manager, {
       id: 'qa-document-visibility',
@@ -73,7 +73,7 @@ try {
   check(
     'explicit refresh remains available while hidden',
     await page.evaluate(() =>
-      window.__godsEyeView.dataManager.refreshLayer('qa-document-visibility'),
+      window.__healthScope.dataManager.refreshLayer('qa-document-visibility'),
     ),
     true,
   );
@@ -91,7 +91,7 @@ try {
     hiddenCount + 2,
   );
   await page.evaluate(() =>
-    window.__godsEyeView.dataManager.setEnabled(
+    window.__healthScope.dataManager.setEnabled(
       'qa-document-visibility',
       false,
       { origin: 'qa' },
@@ -112,7 +112,7 @@ try {
     'QA layer destroys cleanly',
     await page.evaluate(() =>
       window.__gevQaUnregisterLayer(
-        window.__godsEyeView.dataManager,
+        window.__healthScope.dataManager,
         'qa-document-visibility',
       ),
     ),

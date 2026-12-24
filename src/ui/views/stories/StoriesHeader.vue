@@ -12,7 +12,7 @@ import { useStoriesStore } from '../../stores/stories.js';
 import UiButton from '../../kit/UiButton.vue';
 
 /**
- * The Stories top bar (prototype `.h-top.s-head`): back, GEV logo and
+ * The Stories top bar (prototype `.h-top.s-head`): back, HealthScope logo and
  * wordmark, breadcrumb, the phone title (scrolls when it is too long) and
  * the right-hand buttons.
  */
@@ -163,7 +163,7 @@ onBeforeUnmount(() => observer?.disconnect());
         >
           <path d="M19 12H5M11 6l-6 6 6 6" />
         </svg>
-        <span>{{ t('Back to GEV') }}</span>
+        <span>{{ t('Back to HealthScope') }}</span>
       </UiButton>
       <UiButton
         v-else
@@ -180,7 +180,7 @@ onBeforeUnmount(() => observer?.disconnect());
         >
           <path d="M19 12H5M11 6l-6 6 6 6" />
         </svg>
-        <span>{{ t('GEV Stories') }}</span>
+        <span>{{ t('HealthScope Stories') }}</span>
       </UiButton>
     </div>
   </header>

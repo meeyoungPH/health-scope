@@ -75,7 +75,7 @@ async function settledCanvasShot() {
   await page
     .waitForFunction(
       () => {
-        const scene = window.__godsEyeView.viewer.scene;
+        const scene = window.__healthScope.viewer.scene;
         scene.requestRender();
         return scene.globe.tilesLoaded;
       },
@@ -219,7 +219,7 @@ try {
     { timeout: 90_000 },
   );
   await page.evaluate((view) => {
-    const viewer = window.__godsEyeView.viewer;
+    const viewer = window.__healthScope.viewer;
     viewer.camera.cancelFlight?.();
     viewer.scene.tweens?.removeAll?.();
     viewer.camera.setView({
@@ -239,7 +239,7 @@ try {
   const settled = await page
     .waitForFunction(
       () => {
-        const primitives = window.__godsEyeView.viewer.scene.primitives;
+        const primitives = window.__healthScope.viewer.scene.primitives;
         for (let index = 0; index < primitives.length; index++) {
           const primitive = primitives.get(index);
           if (
@@ -489,13 +489,13 @@ try {
   // middle of the line sits near the middle of the view.
   await page.click(rowControl(ids[1], 'fly'));
   await page
-    .waitForFunction(() => !window.__godsEyeView.viewer.camera._currentFlight, {
+    .waitForFunction(() => !window.__healthScope.viewer.camera._currentFlight, {
       timeout: 15_000,
     })
     .catch(() => {});
   await wait(300);
   const framed = await page.evaluate((id) => {
-    const { viewer } = window.__godsEyeView;
+    const { viewer } = window.__healthScope;
     // No Cesium global in the page: borrow Cartesian3 from a live object.
     const Cartesian3 = viewer.camera.positionWC.constructor;
     const mark = window.__gevAnnotations.list().find((m) => m.id === id);
@@ -626,7 +626,7 @@ try {
     // camera to what it picked, so the drawing click has to come back here
     // and find the target again, or it would land on plain ground.
     await page.evaluate(() => {
-      const camera = window.__godsEyeView.viewer.camera;
+      const camera = window.__healthScope.viewer.camera;
       window.__qaTargetView = {
         destination: camera.positionWC.clone(),
         orientation: {
@@ -650,7 +650,7 @@ try {
     );
     await page.evaluate(clearSelection);
     await page.evaluate(() => {
-      const viewer = window.__godsEyeView.viewer;
+      const viewer = window.__healthScope.viewer;
       viewer.camera.cancelFlight?.();
       viewer.camera.setView(window.__qaTargetView);
       viewer.scene.requestRender();
@@ -741,7 +741,7 @@ try {
     { timeout: 10_000 },
   );
   await page.evaluate((view) => {
-    const viewer = window.__godsEyeView.viewer;
+    const viewer = window.__healthScope.viewer;
     viewer.camera.cancelFlight?.();
     viewer.camera.setView({
       destination: viewer.scene.globe.ellipsoid.cartographicToCartesian({
@@ -829,7 +829,7 @@ try {
 
   // ── a shape drawn across the antimeridian lands where it was drawn ──────
   await page.evaluate(() => {
-    const viewer = window.__godsEyeView.viewer;
+    const viewer = window.__healthScope.viewer;
     viewer.camera.cancelFlight?.();
     viewer.camera.setView({
       destination: viewer.scene.globe.ellipsoid.cartographicToCartesian({
@@ -941,7 +941,7 @@ async function findClickableTarget() {
   // tracking click gesture that flights and military use too.
   const camera = await page
     .evaluate(async () => {
-      const manager = window.__godsEyeView.dataManager;
+      const manager = window.__healthScope.dataManager;
       await manager.setEnabled('cctv', true, { origin: 'user' });
       const module = manager.layers.get('cctv')?.module;
       if (!module?.getUIState) return null;
@@ -966,7 +966,7 @@ async function findClickableTarget() {
 
   if (camera) {
     await page.evaluate((spot) => {
-      const viewer = window.__godsEyeView.viewer;
+      const viewer = window.__healthScope.viewer;
       viewer.camera.cancelFlight?.();
       viewer.camera.setView({
         destination: viewer.scene.globe.ellipsoid.cartographicToCartesian({
@@ -997,7 +997,7 @@ async function findClickableTarget() {
       // The app registers each local feature's context as `<layer id>:<feature id>`,
       // with its coordinates, whether the layer draws Cesium entities or
       // through the draw port.
-      await window.__godsEyeView.dataManager.setEnabled(
+      await window.__healthScope.dataManager.setEnabled(
         'local-datacenters',
         true,
         {
@@ -1022,7 +1022,7 @@ async function findClickableTarget() {
     .catch(() => null);
   if (!site) return null;
   await page.evaluate((spot) => {
-    const viewer = window.__godsEyeView.viewer;
+    const viewer = window.__healthScope.viewer;
     viewer.camera.cancelFlight?.();
     viewer.camera.setView({
       destination: viewer.scene.globe.ellipsoid.cartographicToCartesian({
@@ -1059,7 +1059,7 @@ function cameraEntity(entity) {
  */
 function dataCentre(entity) {
   return (
-    window.__godsEyeView.entityRecords
+    window.__healthScope.entityRecords
       .read(entity)
       ?.contextId?.startsWith('local-datacenters:') ||
     (typeof entity?.set === 'string' &&
@@ -1069,7 +1069,7 @@ function dataCentre(entity) {
 
 /** Clear both selection slots (runs in the page). */
 function clearSelection() {
-  window.__godsEyeView.viewer.selectedEntity = undefined;
+  window.__healthScope.viewer.selectedEntity = undefined;
   const store = window.__gevContextStore;
   if (store) store.selectedEntityId = null;
 }
@@ -1102,7 +1102,7 @@ function readSelectionCount(key) {
   return {
     all: seen.length,
     item: seen.filter((record) => record?.id === key).length,
-    entity: Boolean(window.__godsEyeView.viewer.selectedEntity),
+    entity: Boolean(window.__healthScope.viewer.selectedEntity),
   };
 }
 
@@ -1128,7 +1128,7 @@ async function onScreen(
       (belongsSource, prefix, want) => {
         // eslint-disable-next-line no-new-func
         const belongsTo = new Function(`return (${belongsSource})`)();
-        const viewer = window.__godsEyeView.viewer;
+        const viewer = window.__healthScope.viewer;
         const scene = viewer.scene;
         const collections = [viewer.entities];
         for (let i = 0; i < viewer.dataSources.length; i += 1) {
@@ -1178,7 +1178,7 @@ async function onScreen(
           // The picked item's context id: an entity's own record, or that of
           // the object a draw-port item carries as its `meta`.
           const pickId = hit.id;
-          const records = window.__godsEyeView.entityRecords;
+          const records = window.__healthScope.entityRecords;
           const key =
             records.read(pickId)?.contextId ||
             records.read(pickId.meta)?.contextId ||

@@ -5,11 +5,11 @@ import { gunzipSync } from 'node:zlib';
 import {
   filterTrailing24h,
   parseFirmsCsv,
-} from 'gods-eye-view/sources/firms-csv';
-import { terrainHeightsProxy } from 'gods-eye-view/server/providers/terrain';
-import { tomtomProxy } from 'gods-eye-view/server/providers/traffic';
-import { firmsProxy } from 'gods-eye-view/server/providers/firms';
-import { gbfsProxy } from 'gods-eye-view/server/providers/gbfs';
+} from 'healthscope/sources/firms-csv';
+import { terrainHeightsProxy } from 'healthscope/server/providers/terrain';
+import { tomtomProxy } from 'healthscope/server/providers/traffic';
+import { firmsProxy } from 'healthscope/server/providers/firms';
+import { gbfsProxy } from 'healthscope/server/providers/gbfs';
 import { localProviderPlugins } from '../../server/providers/local.js';
 import { makeFixtureRoot } from './fixtureRoot.mjs';
 

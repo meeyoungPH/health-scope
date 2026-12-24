@@ -32,7 +32,7 @@ export function environmentalLabel(choice = ENVIRONMENTAL_LABEL_CHOICE) {
  */
 export const FIRST_RUN_LINKS = Object.freeze({
   /** The open-source repository. */
-  source: 'https://github.com/bilawalsidhu/gods-eye-view',
+  source: 'https://github.com/meeyoungPH/health-scope',
   youtube: 'https://www.youtube.com/@bilawalsidhu',
   x: 'https://x.com/bilawalsidhu',
   instagram: 'https://www.instagram.com/bilawal.ai',

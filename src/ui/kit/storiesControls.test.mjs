@@ -1,7 +1,7 @@
 // The Stories views' buttons and checkboxes are the kit's: neither the
 // Stories entry nor any Explore or Story screen hand-writes a <button> or an
 // `<input type="checkbox">`. Their glyphs are inline SVG drawn for Stories
-// (play, pause, back, filter, search, clear, expand, the GEV eye); no
+// (play, pause, back, filter, search, clear, expand, the HealthScope eye); no
 // Material symbol the page loads draws any of them the same, so they stay
 // SVG, and no view hand-writes a Material Symbols span. The three search
 // fields (Explore's two and the Story context sheet's) keep their own markup
@@ -29,13 +29,13 @@ const views = {
   // each topic), the filter's Clear and Show, Clear all, a card's thumbnail
   // play and Play story, the map pins and the preview's Play story.
   'stories/ExploreScreen.vue': { buttons: 13, svgs: 8 },
-  // Back, the logo, the breadcrumb's link, search, Share and Back to GEV or
-  // GEV Stories.
+  // Back, the logo, the breadcrumb's link, search, Share and Back to HealthScope or
+  // HealthScope Stories.
   'stories/StoriesHeader.vue': { buttons: 8, svgs: 5 },
   // The sheet handle, voice search, the search results, Close, the key
   // moments and the related stories.
   'stories/StoryContext.vue': { buttons: 6, svgs: 3 },
-  // Open in GEV and Share.
+  // Open in HealthScope and Share.
   'stories/StoryRail.vue': { buttons: 2, svgs: 1 },
   // A chapter, Minimise, Expand, the card's page dots, the big Play and
   // Context.

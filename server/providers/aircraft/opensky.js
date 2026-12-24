@@ -394,7 +394,7 @@ async function fetchAdsbLolPointFallback(req) {
           {
             headers: {
               Accept: 'application/json',
-              'User-Agent': 'gods-eye-view-adsblol-regional-fallback/1.0',
+              'User-Agent': 'healthscope-adsblol-regional-fallback/1.0',
             },
             signal: controller.signal,
           },

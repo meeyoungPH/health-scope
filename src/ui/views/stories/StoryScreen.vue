@@ -26,7 +26,7 @@ import StoryRail from './StoryRail.vue';
 import UiButton from '../../kit/UiButton.vue';
 
 /**
- * One story (prototype `.scr-story`): a GEV scene playing on GEV's Cesium
+ * One story (prototype `.scr-story`): a HealthScope scene playing on HealthScope's Cesium
  * globe, which shows through the map area.
  */
 const props = defineProps({ story: { type: Object, required: true } });
@@ -55,7 +55,7 @@ const posText = computed(() => {
   const { lat, lon, altKm } = camera.value;
   return {
     pos: `${Math.abs(lat).toFixed(2)}°${lat >= 0 ? 'N' : 'S'} ${Math.abs(lon).toFixed(2)}°${lon >= 0 ? 'E' : 'W'}`,
-    // ALT and KM are HUD codes, as in GEV's own readout; the number follows
+    // ALT and KM are HUD codes, as in HealthScope's own readout; the number follows
     // the page's language.
     alt: ` · ALT ${formatNumber(altKm)} KM`,
   };
@@ -324,7 +324,7 @@ watch([k, page], () => nextTick(sizeCard));
       'sheet-hinting': sheetHint,
       'ctx-resizing': resizing,
     }"
-    :aria-label="t('GEV Story')"
+    :aria-label="t('HealthScope Story')"
     :data-sheet="sheet"
     data-chapters="timeline"
     :style="sectionStyle"

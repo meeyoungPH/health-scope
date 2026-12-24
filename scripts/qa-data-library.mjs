@@ -150,7 +150,7 @@ async function open(page, hash = '') {
   await page.waitForFunction(
     () =>
       window.__gevDataLibrary?.library.ready &&
-      window.__godsEyeView?.dataManager &&
+      window.__healthScope?.dataManager &&
       document.getElementById('loading-screen')?.classList.contains('hidden'),
     { timeout: 180_000 },
   );
@@ -287,7 +287,7 @@ try {
       assert.ok(seen.proxied >= 1);
       const draped = await page.evaluate(
         () =>
-          window.__godsEyeView.dataManager.layers
+          window.__healthScope.dataManager.layers
             .get('lib-nasa-black-marble')
             .module.getDiagnostics().draped,
       );
@@ -415,7 +415,7 @@ try {
 
   const cameraCenter = () =>
     page.evaluate(() => {
-      const { camera } = window.__godsEyeView.viewer;
+      const { camera } = window.__healthScope.viewer;
       const carto = camera.positionCartographic;
       return {
         lon: (carto.longitude * 180) / Math.PI,
@@ -425,7 +425,7 @@ try {
     });
   const waitForFlight = () =>
     page.waitForFunction(
-      () => !window.__godsEyeView.viewer.camera._currentFlight,
+      () => !window.__healthScope.viewer.camera._currentFlight,
       { timeout: 30_000, polling: 200 },
     );
 
@@ -439,7 +439,7 @@ try {
       );
       // The icons work while the layer is off; Zoom switches it back on.
       await page.evaluate(() =>
-        window.__godsEyeView.dataManager.setEnabled(
+        window.__healthScope.dataManager.setEnabled(
           'lib-eia-power-plants',
           false,
           { origin: 'user' },
@@ -452,7 +452,7 @@ try {
       );
       await page.waitForFunction(
         () =>
-          window.__godsEyeView.dataManager.isEnabled('lib-eia-power-plants'),
+          window.__healthScope.dataManager.isEnabled('lib-eia-power-plants'),
         { timeout: 30_000 },
       );
       await new Promise((resolve) => setTimeout(resolve, 300));
@@ -494,7 +494,7 @@ try {
         !document.querySelector(
           '#data-toggles [data-layer-id="lib-nasa-black-marble"]',
         ) &&
-        !window.__godsEyeView.dataManager.layers.has('lib-nasa-black-marble'),
+        !window.__healthScope.dataManager.layers.has('lib-nasa-black-marble'),
       { timeout: 30_000 },
     );
     const stored = await page.evaluate(() =>
@@ -513,7 +513,7 @@ try {
       const chip =
         '#data-toggles [data-layer-id="lib-eia-power-plants"] [data-chip-id="remove"]';
       await page.evaluate(() =>
-        window.__godsEyeView.dataManager.setEnabled(
+        window.__healthScope.dataManager.setEnabled(
           'lib-eia-power-plants',
           false,
           { origin: 'user' },
@@ -536,7 +536,7 @@ try {
       );
       await page.waitForFunction(
         () =>
-          !window.__godsEyeView.dataManager.layers.has(
+          !window.__healthScope.dataManager.layers.has(
             'lib-eia-power-plants',
           ) &&
           !document.querySelector(
@@ -569,7 +569,7 @@ try {
       );
       await page.waitForFunction(
         () =>
-          window.__godsEyeView.dataManager.layers
+          window.__healthScope.dataManager.layers
             .get('lib-fema-usa-structures')
             .module.getDiagnostics().count === 3,
         { timeout: 60_000, polling: 250 },
@@ -586,13 +586,13 @@ try {
       );
       // Climbing back out clears the buildings and shows the guidance again.
       await page.evaluate(() => {
-        const { viewer, requestRender } = window.__godsEyeView;
+        const { viewer, requestRender } = window.__healthScope;
         viewer.camera.zoomOut(60_000);
         requestRender?.('qa-data-library');
       });
       await page.waitForFunction(
         () =>
-          window.__godsEyeView.dataManager.layers
+          window.__healthScope.dataManager.layers
             .get('lib-fema-usa-structures')
             .module.getDiagnostics().tooHigh,
         { timeout: 30_000, polling: 250 },

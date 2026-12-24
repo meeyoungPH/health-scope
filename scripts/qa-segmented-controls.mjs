@@ -27,7 +27,7 @@ try {
   await page.setViewport({ width: 1440, height: 900 });
   await page.goto(`${base}/?welcome=0`, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(
-    () => window.__godsEyeView?.styleManager?._applicationShortcuts,
+    () => window.__healthScope?.styleManager?._applicationShortcuts,
     { timeout: 60000 },
   );
   await page.waitForFunction(
@@ -38,7 +38,7 @@ try {
   // DISPLAY holds most segmented controls; Draw's shape group is in UTILITIES.
   await page.evaluate(() => {
     for (const panel of ['pp-toggles', 'utilities-panel'])
-      window.__godsEyeView.styleManager.setPanelCollapsed(panel, false, {
+      window.__healthScope.styleManager.setPanelCollapsed(panel, false, {
         persist: false,
         syncShare: false,
       });
@@ -106,7 +106,7 @@ try {
   check(
     'model selection reaches both aircraft layers',
     await page.evaluate(() => {
-      const dm = window.__godsEyeView.dataManager;
+      const dm = window.__healthScope.dataManager;
       return (
         ['flights', 'military'].every(
           (id) => dm.layers.get(id).module.getParams().models3dMode === 'all',
@@ -146,7 +146,7 @@ try {
     'allocation selection still updates application tuning',
     await page.evaluate(
       () =>
-        window.__godsEyeView.styleManager._detectionAllocationPreference ===
+        window.__healthScope.styleManager._detectionAllocationPreference ===
           'WEIGHTED' &&
         document
           .getElementById('detection-allocation-weighted')
@@ -176,7 +176,7 @@ try {
     'panorama choice reaches the Street Level layer',
     await page.evaluate(
       () =>
-        window.__godsEyeView.dataManager.layers
+        window.__healthScope.dataManager.layers
           .get('street-level')
           .module.getParams().pano === 'flat',
     ),
@@ -194,7 +194,7 @@ try {
     'Street Level Home retains selection and roving tab state',
     await page.evaluate(
       () =>
-        window.__godsEyeView.dataManager.layers
+        window.__healthScope.dataManager.layers
           .get('street-level')
           .module.getParams().pano === 'all' &&
         document
@@ -223,7 +223,7 @@ try {
     'imagery mode reaches its controlled layer state',
     await page.evaluate(
       () =>
-        window.__godsEyeView.dataManager.layers
+        window.__healthScope.dataManager.layers
           .get('recent-imagery')
           .module.getSnapshot().mode === 'ab',
     ),
@@ -241,7 +241,7 @@ try {
     'imagery arrows wrap from the current selected value',
     await page.evaluate(
       () =>
-        window.__godsEyeView.dataManager.layers
+        window.__healthScope.dataManager.layers
           .get('recent-imagery')
           .module.getSnapshot().mode === 'image' &&
         document
@@ -251,7 +251,7 @@ try {
   );
 
   await page.evaluate(() => {
-    const manager = window.__godsEyeView.styleManager;
+    const manager = window.__healthScope.styleManager;
     manager._setDetectionAllocation('ELASTIC', {
       syncShare: false,
       persist: false,
@@ -277,7 +277,7 @@ try {
     ),
   );
   await page.evaluate(async () => {
-    const { dataManager, styleManager } = window.__godsEyeView;
+    const { dataManager, styleManager } = window.__healthScope;
     await dataManager.setEnabled('recent-imagery', true);
     styleManager.setPanelCollapsed('recent-imagery-panel', false, {
       persist: false,

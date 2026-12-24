@@ -786,7 +786,7 @@
   border-radius: 999px;
 }
 
-/* Actions: the three moves in a row, then asking GEV across the width. */
+/* Actions: the three moves in a row, then asking HealthScope across the width. */
 #entity-card .entity-card__actions {
   display: grid;
   gap: 0.35rem;

@@ -1,6 +1,6 @@
 # Reusing infrastructure layers
 
-`gods-eye-view/infrastructure` exports `createInfrastructureLayers(services)`.
+`healthscope/infrastructure` exports `createInfrastructureLayers(services)`.
 It returns fresh datacenter and dam layers in that order, with the existing IDs,
 appearance, label budgets and bundled public datasets. Importing the module or
 calling the factory does not load data, create a viewer, or start the application.
@@ -10,7 +10,7 @@ base paths. This browser source export expects a Vite-compatible asset build.
 Pass the application's existing functions:
 
 ```js
-import { createInfrastructureLayers } from 'gods-eye-view/infrastructure';
+import { createInfrastructureLayers } from 'healthscope/infrastructure';
 
 const layers = createInfrastructureLayers({
   overlayHost: { setEntries, setVisible, clearSource },
@@ -54,7 +54,7 @@ Cesium installation shared with its viewer; it must not bundle separate copies.
 The layers draw, size their stems and fly the camera through the renderer's
 ports. A viewer the application has bound a renderer to needs nothing more; a
 Cesium viewer with no renderer bound loads
-`gods-eye-view/render/cesium/unbound` once first; until then the layer reports
+`healthscope/render/cesium/unbound` once first; until then the layer reports
 an error naming it, as it does for a dataset it cannot load.
 A selected feature is the context record its draw item carries as `meta`; the
 layer no longer sets the viewer's `selectedEntity`.
@@ -70,7 +70,7 @@ loaded. The assets are found as the renderer finds them from a page script: the
 page bundling Cesium as modules sets `CESIUM_BASE_URL` for icon pins. Polygons with heights are drawn at them, outlined; points with
 heights stand their pin on the stem's tip. Edges follow rhumb lines.
 
-`gods-eye-view/infrastructure/geojson` exports the lower-level
+`healthscope/infrastructure/geojson` exports the lower-level
 `createLocalGeoJsonLayer(options, services)` and existing infrastructure overlay
 helpers. Its options also take `loadFeatures({ signal })`, a loader resolving to
 GeoJSON features in place of `url`, and `featureColor(properties)`, a CSS colour
@@ -78,7 +78,7 @@ per feature for its fill, stem, dot, pin and label accent. The layer it returns
 also has `dropCachedFeatures()`, so the next `enable` loads again, and
 `replaceFeatures(viewer, features)`, which draws a new feature set in place of
 the current one: the current one stays drawn until the new one is built, and
-stays if that fails (the call then rejects). `gods-eye-view/infrastructure/lod` exports the existing LOD policy helpers.
+stays if that fails (the call then rejects). `healthscope/infrastructure/lod` exports the existing LOD policy helpers.
 Consumers use the package exports, which do not import standalone application
 globals.
 

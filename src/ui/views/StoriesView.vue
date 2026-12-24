@@ -22,7 +22,7 @@ import UiButton from '../kit/UiButton.vue';
 import { followSelectorRootClass } from '../rail/rootClass.js';
 
 // The screens, their styles and the story data load with Stories (see
-// src/stories/boot.js); only the button, popup and toast load with GEV.
+// src/stories/boot.js); only the button, popup and toast load with HealthScope.
 const ExploreScreen = defineAsyncComponent(
   () => import('./stories/ExploreScreen.vue'),
 );
@@ -31,9 +31,9 @@ const StoryScreen = defineAsyncComponent(
 );
 
 /**
- * GEV Stories, as the Stories prototype lays it out: a Stories button in
- * GEV's top-right row, Explore (the globe beside the story feed) and the
- * Story page. Both show GEV's own Cesium globe through their map areas.
+ * HealthScope Stories, as the Stories prototype lays it out: a Stories button in
+ * HealthScope's top-right row, Explore (the globe beside the story feed) and the
+ * Story page. Both show HealthScope's own Cesium globe through their map areas.
  */
 const store = useStoriesStore();
 const { mode, storyId, toast, openedToast } = storeToRefs(store);
@@ -41,11 +41,11 @@ const story = computed(() => (storyId.value ? store.byId(storyId.value) : null))
 const reduceMotion = () =>
   globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-// ── Entry: in GEV's top-right row, left of what sits in the corner ──
-// GEV has its ACTIVE STYLE readout there; an element marked with
+// ── Entry: in HealthScope's top-right row, left of what sits in the corner ──
+// HealthScope has its ACTIVE STYLE readout there; an element marked with
 // data-stories-corner (with or beside the readout) can come after Stories
 // mounts (cornerControls).
-// GEV's phone layout shows neither; the button then sits under this column.
+// HealthScope's phone layout shows neither; the button then sits under this column.
 const COLUMN = 'corner-actions';
 const entry = ref({ top: 14, right: 14 });
 function placeEntry() {
@@ -86,8 +86,8 @@ function watchCorner() {
     entryTimer = setTimeout(watchCorner, 1000);
 }
 
-// ── GEV's required credit line: bottom left of the map, at every size ──
-// A playing GEV scene turns on GEV's recording mode, whose rule drops the
+// ── HealthScope's required credit line: bottom left of the map, at every size ──
+// A playing HealthScope scene turns on HealthScope's recording mode, whose rule drops the
 // credit to the window's bottom edge, under the Stories timeline. Measure
 // the map instead and pin the credit just inside it, playing or not.
 let creditSlot = null;
@@ -134,7 +134,7 @@ function watchCredit() {
   }
 }
 
-// ── One onboarding popup in GEV ──
+// ── One onboarding popup in HealthScope ──
 const POP_KEY = 'gevStoriesPopSeen';
 const popOpen = ref(false);
 function readPopSeen() {
@@ -158,7 +158,7 @@ async function openExplore() {
   if (await store.controller.open()) markPopSeen();
 }
 
-// ── Opened in GEV: a toast that leads back to the story ──
+// ── Opened in HealthScope: a toast that leads back to the story ──
 let openedTimer = 0;
 watch(openedToast, (v) => {
   clearTimeout(openedTimer);
@@ -330,7 +330,7 @@ watch([mode, storyId], () => nextTick(watchCredit));
   <div id="gev-stories" ref="rootEl">
     <svg width="0" height="0" style="position: absolute" aria-hidden="true" v-html="GEV_LOGO_SYMBOL"></svg>
 
-    <!-- GEV: the Stories entry, its first-visit popup and the Opened-in-GEV toast -->
+    <!-- HealthScope: the Stories entry, its first-visit popup and the Opened-in-GEV toast -->
     <template v-if="mode === 'closed' && store.available">
       <UiButton
         id="hStories"
@@ -352,7 +352,7 @@ watch([mode, storyId], () => nextTick(watchCredit));
         :style="{ top: `${entry.top + 52}px`, right: `${Math.max(12, entry.right - 40)}px` }"
       >
         <span class="k">{{ t('NEW') }}</span>
-        <h2 id="hPopT">{{ t('GEV Stories') }}</h2>
+        <h2 id="hPopT">{{ t('HealthScope Stories') }}</h2>
         <p>{{ t('Curated, interactive views of what is happening on Earth. Play one, take over the map whenever you like, then pick the story back up.') }}</p>
         <div class="row">
           <UiButton class="tbtn solid" @click="openExplore">{{ t('Browse stories') }}</UiButton>
@@ -360,7 +360,7 @@ watch([mode, storyId], () => nextTick(watchCredit));
         </div>
       </div>
       <div v-if="openedToast" id="hToast" class="h-toast glass gs-opened-toast" role="status">
-        <b>{{ t('Opened in GEV') }}</b>
+        <b>{{ t('Opened in HealthScope') }}</b>
         <span>{{ openedToast.title }} · {{ openedWhen }}</span>
         <UiButton class="tbtn" @click="backToStory">{{ t('Back to story') }}</UiButton>
       </div>

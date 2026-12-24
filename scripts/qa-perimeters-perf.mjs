@@ -66,13 +66,13 @@ try {
   await page.setViewport({ width: 1440, height: 860 });
   await page.goto(`${APP_URL}/?welcome=0`, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(
-    () => window.__godsEyeView?.viewer && window.__godsEyeView?.dataManager,
+    () => window.__healthScope?.viewer && window.__healthScope?.dataManager,
     { timeout: 120_000 },
   );
   await sleep(8000);
   await page.keyboard.press('Escape');
   await page.evaluate(async () => {
-    const gev = window.__godsEyeView;
+    const gev = window.__healthScope;
     const v = gev.viewer;
     v.camera.cancelFlight?.();
     for (const [id, entry] of gev.dataManager.layers)
@@ -98,7 +98,7 @@ try {
       const { createFirePerimetersLayer } = await import(layerUrl);
       const { perimeterPeak, peakSnapshot, peakVertices } =
         await import('/scripts/fixtures/perimeterPeak.mjs');
-      const v = window.__godsEyeView.viewer;
+      const v = window.__healthScope.viewer;
       const peak = perimeterPeak({ afterHours: steps });
       const bench = (window.__perimeterBench = {
         at: peak.start,
@@ -160,7 +160,7 @@ try {
         const long = bench.long
           .filter((entry) => entry.start + entry.ms > t0)
           .map((entry) => Math.round(entry.ms));
-        const scene = window.__godsEyeView.viewer.scene;
+        const scene = window.__healthScope.viewer.scene;
         let drawn = 0;
         const off = scene.postRender.addEventListener(() => {
           drawn += 1;

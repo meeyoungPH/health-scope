@@ -299,13 +299,13 @@ test('the visible layer leads with low navigation accuracy and exposes its prove
   assert.match(blurb, /not the raw share/);
   assert.match(blurb, /not a detection/);
   assert.equal(layer.provenance.classifier.id, 'gev-nic-nacp-v2');
-  assert.equal(layer.provenance.classifier.definedBy, 'GEV');
+  assert.equal(layer.provenance.classifier.definedBy, 'HealthScope');
   assert.equal(layer.provenance.classifier.validated, false);
   assert.equal(layer.provenance.aggregation.source, 'https://gpsjam.org/faq');
   assert.deepEqual(layer.provenance.window, {
     minutes: 30,
     scope: 'visited-view',
-    definedBy: 'GEV',
+    definedBy: 'HealthScope',
   });
   assert.equal(layer.provenance.aggregation.grid, 'h3');
   assert.equal(layer.provenance.aggregation.h3Resolution, 4);

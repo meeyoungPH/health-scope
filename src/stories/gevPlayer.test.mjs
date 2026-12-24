@@ -1,4 +1,4 @@
-// A GEV scene's Play waits for the last run to tear down and for the new run
+// A HealthScope scene's Play waits for the last run to tear down and for the new run
 // to finish; a Pause, Seek or Destroy meanwhile must win.
 import test from 'node:test';
 import assert from 'node:assert/strict';

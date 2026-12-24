@@ -57,7 +57,7 @@ try {
   await page.goto(APP_URL, { waitUntil: 'domcontentloaded', timeout: 120_000 });
   await page.waitForFunction(
     () =>
-      window.__godsEyeView?.viewer &&
+      window.__healthScope?.viewer &&
       document.getElementById('loading-screen')?.classList.contains('hidden'),
     { timeout: 180_000 },
   );
@@ -69,7 +69,7 @@ try {
     const Cesium = await import(cesiumUrl);
     const { createTrail, CHUNK_POINTS } =
       await import('/src/data/trailRenderer.js');
-    const viewer = window.__godsEyeView.viewer;
+    const viewer = window.__healthScope.viewer;
     const scene = viewer.scene;
     const nextFrame = () =>
       new Promise((resolve) => {

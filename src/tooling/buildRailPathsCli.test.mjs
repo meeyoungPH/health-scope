@@ -56,7 +56,7 @@ test('a download follows https redirects hop by hop and records where it ended',
   );
   const dest = path.join(dir, 'gtfs.zip');
   const got = await downloadStatic('https://example.test/gtfs.zip', dest, {
-    'Digitraffic-User': 'GodsEyeView/RailLayer',
+    'Digitraffic-User': 'HealthScope/RailLayer',
   });
   assert.deepEqual(
     calls.map((call) => call.url),
@@ -67,8 +67,8 @@ test('a download follows https redirects hop by hop and records where it ended',
   );
   for (const { init } of calls) {
     assert.equal(init.redirect, 'manual');
-    assert.match(init.headers['User-Agent'], /gods-eye-view-rail-paths/);
-    assert.equal(init.headers['Digitraffic-User'], 'GodsEyeView/RailLayer');
+    assert.match(init.headers['User-Agent'], /healthscope-rail-paths/);
+    assert.equal(init.headers['Digitraffic-User'], 'HealthScope/RailLayer');
   }
   assert.equal(got.finalUrl, 'https://cdn.example.test/files/gtfs.zip');
   assert.equal(got.lastModified, 'Thu, 05 Nov 2026 10:00:00 GMT');
