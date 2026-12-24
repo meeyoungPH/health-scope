@@ -486,6 +486,32 @@ export function localGeojsonParts(features) {
   return parts;
 }
 
+/**
+ * The parts that speak for their feature: its largest polygon, and every
+ * point. An alert over a lake shore can come in dozens of pieces, and the same
+ * label on each hides the map it describes.
+ * @param {ReturnType<typeof localGeojsonParts>} parts
+ * @returns {Set<object>}
+ */
+export function labelledParts(parts) {
+  const largest = new Map();
+  const labelled = new Set();
+  for (const part of parts) {
+    if (part.kind !== 'polygon') {
+      labelled.add(part);
+      continue;
+    }
+    const xs = part.coordinates[0].map(([x]) => x);
+    const ys = part.coordinates[0].map(([, y]) => y);
+    const size =
+      (Math.max(...xs) - Math.min(...xs)) * (Math.max(...ys) - Math.min(...ys));
+    const best = largest.get(part.feature);
+    if (!best || size > best.size) largest.set(part.feature, { part, size });
+  }
+  for (const { part } of largest.values()) labelled.add(part);
+  return labelled;
+}
+
 const lonLatOf = (coordinates) => ({
   lon: coordinates[0],
   lat: coordinates[1],
@@ -756,6 +782,7 @@ export function createLocalGeoJsonLayer(
       return found.rgba ? found : { css: color, rgba };
     };
     const parts = localGeojsonParts(features);
+    const labelled = labels ? labelledParts(parts) : null;
     const sets = {};
     const built = { sets, parts: new Map(), records: [], count: parts.length };
     const prefix = `${setPrefix}:${++builds}`;
@@ -872,7 +899,7 @@ export function createLocalGeoJsonLayer(
           // A point past the stem budget is a dot on the ground this many
           // pixels wide; 0 when it has its stem or is out of view.
           smallDot: 0,
-          entry: labels
+          entry: labelled?.has(part)
             ? createLocalInfrastructureOverlayEntry({
                 id: recordId,
                 layerId: id,
