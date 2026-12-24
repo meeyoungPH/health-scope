@@ -71,6 +71,12 @@ test('the main search finds health layers by everyday words', () => {
     ['preschools', 'lib-ohs-head-start-centers'],
     ['universities', 'lib-nces-colleges'],
     ['water treatment plants', 'lib-epa-wastewater-plants'],
+    ['flood zones', 'lib-fema-flood-zones'],
+    ['potential shelters', 'lib-fema-potential-shelters'],
+    ['prisons', 'lib-hifld-prisons'],
+    ['public housing', 'lib-hud-public-housing'],
+    ['subsidized housing', 'lib-hud-assisted-housing'],
+    ['doctor shortage', 'lib-hrsa-primary-care-shortage'],
     ['superfund sites', 'lib-epa-superfund-sites'],
   ])
     assert.equal(first(text)?.id, id, text);

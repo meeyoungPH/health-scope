@@ -1,0 +1,100 @@
+{
+  "id": "fema-potential-shelters",
+  "kind": "dataset",
+  "family": "health",
+  "title": "Places that could open as shelters (FEMA)",
+  "provider": "FEMA & Red Cross",
+  "description": "Schools, churches and other sites on FEMA's shelter list that are NOT open now, in view below 150 km. The list does not say when a site was last checked, and some may be gone. Confirm with local emergency managers.",
+  "icon": "⌂",
+  "maintainer": "github:parkmee",
+  "coverage": {
+    "countries": [
+      "US"
+    ],
+    "bbox": [
+      -180,
+      13,
+      -64,
+      72
+    ]
+  },
+  "source": {
+    "format": "arcgis",
+    "url": "https://gis.fema.gov/arcgis/rest/services/NSS/FEMA_NSS/MapServer/1",
+    "query": {
+      "where": "UPPER(shelter_name) NOT LIKE '%DOMESTIC%' AND UPPER(shelter_name) NOT LIKE '%WOMEN%'",
+      "outFields": "shelter_name,evacuation_capacity,post_impact_capacity,wheelchair_accessible,generator_onsite,address_1,city,state",
+      "orderByFields": "objectid"
+    },
+    "codes": {
+      "evacuation_capacity": {
+        "0": "Not listed",
+        "null": "Not listed"
+      },
+      "post_impact_capacity": {
+        "0": "Not listed",
+        "null": "Not listed"
+      },
+      "wheelchair_accessible": {
+        "YES": "Yes",
+        "NO": "No",
+        "UNK": "Not listed",
+        " ": "Not listed",
+        "null": "Not listed"
+      },
+      "generator_onsite": {
+        "YES": "Yes",
+        "NO": "No",
+        "UNK": "Not listed",
+        " ": "Not listed",
+        "null": "Not listed"
+      }
+    },
+    "fetch": "browser-direct",
+    "view": {
+      "maxAltitudeM": 150000,
+      "window": "visible",
+      "sample": [
+        -84.4,
+        33.7,
+        -84.3,
+        33.8
+      ]
+    },
+    "cacheSeconds": 86400,
+    "maxBytes": 16777216,
+    "maxFeatures": 6000,
+    "maxPages": 6
+  },
+  "display": {
+    "color": "#a0aec0",
+    "label": "shelter_name",
+    "fields": [
+      "evacuation_capacity",
+      "wheelchair_accessible"
+    ],
+    "fieldLabels": {
+      "shelter_name": "Name",
+      "evacuation_capacity": "Room for, evacuation",
+      "post_impact_capacity": "Room for, longer stay",
+      "wheelchair_accessible": "Wheelchair access",
+      "generator_onsite": "Generator",
+      "address_1": "Address",
+      "city": "City",
+      "state": "State"
+    }
+  },
+  "freshness": {
+    "cadence": "unknown"
+  },
+  "licence": {
+    "name": "FEMA data: U.S. government public data",
+    "url": "https://www.fema.gov/about/openfema/terms-conditions"
+  },
+  "attribution": {
+    "text": "FEMA ESF #6 Shelter System, with the American Red Cross",
+    "url": "https://gis.fema.gov/arcgis/rest/services/NSS/FEMA_NSS/MapServer"
+  },
+  "status": "community",
+  "reviewed": "2026-12-24"
+}

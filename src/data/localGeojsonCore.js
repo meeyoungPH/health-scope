@@ -520,8 +520,9 @@ function wideFov(pose) {
  *   resolving to GeoJSON features), identity, appearance (an optional
  *   `featureColor(properties)` returns a CSS colour per feature), whether its
  *   ground areas keep their fill past the stem budget (`areasAlwaysShown`: a
- *   map of areas with some left out reads as "nothing here"), and optional
- *   adapters.
+ *   map of areas with some left out reads as "nothing here"), whether its
+ *   points past that budget keep a small dot (`pointsAlwaysShown`), and
+ *   optional adapters.
  * @param {object} services Caller-owned operations; see docs/INFRASTRUCTURE-LAYERS.md.
  *   An optional `getSelectedEntityContext()` lets `replaceFeatures` keep the
  *   selection on a feature the new set still has.
@@ -544,6 +545,7 @@ export function createLocalGeoJsonLayer(
     loadFeatures = null,
     featureColor = null,
     areasAlwaysShown = false,
+    pointsAlwaysShown = false,
     inputFor = defaultInputFor,
     projectToWindow = (viewer, position) =>
       findQuery(viewer)?.project(position) ?? null,
@@ -864,6 +866,8 @@ export function createLocalGeoJsonLayer(
           visible: true,
           // The fill or pin: with its stem, unless areas always show.
           bodyVisible: true,
+          // A point past the stem budget is a small dot on the ground.
+          smallDot: false,
           entry: labels
             ? createLocalInfrastructureOverlayEntry({
                 id: recordId,
@@ -891,7 +895,7 @@ export function createLocalGeoJsonLayer(
         carrier.record = record;
         // A context record is active while its feature shows.
         Object.defineProperty(carrier, 'show', {
-          get: () => record.bodyVisible,
+          get: () => record.bodyVisible || record.smallDot,
           enumerable: true,
         });
         built.records.push(record);
@@ -1266,12 +1270,19 @@ export function createLocalGeoJsonLayer(
                 !record.part.raised
                   ? isVisible || inView(record.base)
                   : isVisible;
+              const smallDot =
+                pointsAlwaysShown &&
+                !isActive &&
+                record.part.kind === 'point' &&
+                inView(record.base);
               if (
                 record.visible !== isVisible ||
-                record.bodyVisible !== bodyVisible
+                record.bodyVisible !== bodyVisible ||
+                record.smallDot !== smallDot
               ) {
                 record.visible = isVisible;
                 record.bodyVisible = bodyVisible;
+                record.smallDot = smallDot;
                 shown.add(record);
               }
 
@@ -1576,18 +1587,19 @@ const stemItem = (record) => ({
 
 /**
  * The dot on a record's tip, never depth-tested against the photoreal
- * mesh: the walk's horizon test hides it behind the globe.
+ * mesh: the walk's horizon test hides it behind the globe. A point past the
+ * stem budget keeps a small one where it stands (`pointsAlwaysShown`).
  */
 const dotItem = (record) => ({
   id: record.id,
-  pos: copy(record.tip),
-  pixelSize: 10,
+  pos: copy(record.smallDot ? record.base : record.tip),
+  pixelSize: record.smallDot ? 5 : 10,
   color: record.rgba,
   outlineColor: BLACK,
-  outlineWidth: 2,
+  outlineWidth: record.smallDot ? 1 : 2,
   disableDepthTest: Number.POSITIVE_INFINITY,
   meta: record.carrier,
-  show: record.visible,
+  show: record.visible || record.smallDot,
 });
 
 /**

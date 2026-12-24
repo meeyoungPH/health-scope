@@ -662,6 +662,16 @@
   font-size: 0;
 }
 
+/* A layer that is off is a name and a switch, so more of the list is in view:
+   its source is in the name, and its tools come back when it is on. */
+.hs-map-layer-content
+  :deep(
+    .data-toggle-row:has(.data-toggle-btn[data-feed-state='off'])
+      :is(.data-toggle-meta, .data-toggle-controls, .data-count-empty)
+  ) {
+  display: none;
+}
+
 /* A state word needs the room that a count with nothing to say would take. */
 .hs-map-layer-content
   :deep(
