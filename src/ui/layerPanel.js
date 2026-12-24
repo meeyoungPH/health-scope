@@ -464,6 +464,14 @@ export class LayerPanel {
     this._rows = [];
     this._rowViews = new Map();
     let previousGroup = '';
+    // A hosting dashboard's group ends with the way to its tucked-away rows.
+    const endGroup = () => {
+      if (pilot && previousGroup)
+        this._rows.push({
+          key: `more:${previousGroup}`,
+          moreOf: `group:${previousGroup}`,
+        });
+    };
     for (const layer of layers) {
       if (!layer.showInTogglePanel) continue;
       const group =
@@ -474,6 +482,7 @@ export class LayerPanel {
         ? containerId
         : null;
       // A group in a list of its own needs no heading there.
+      if ((container ? '' : group) !== previousGroup) endGroup();
       if (!container && group && group !== previousGroup)
         this._rows.push({ key: `group:${group}`, heading: group });
       previousGroup = container ? '' : group;
@@ -499,6 +508,7 @@ export class LayerPanel {
         info: false,
       });
     }
+    endGroup();
     // The rows carry text this panel translates; show it in a new locale.
     this._removers.push(
       onLocaleChange(() => {
@@ -525,6 +535,7 @@ export class LayerPanel {
     for (const row of this._rows) {
       let item;
       if (row.heading) item = { key: row.key, heading: t(row.heading) };
+      else if (row.moreOf) item = { key: row.key, moreOf: row.moreOf };
       else if (row.pilotSource) {
         const source = sources.get(row.id);
         if (source) {

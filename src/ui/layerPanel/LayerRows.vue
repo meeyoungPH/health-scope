@@ -7,6 +7,7 @@ import RowSwitch from './RowSwitch.vue';
 import RowText from './RowText.vue';
 import UiButton from '../kit/UiButton.vue';
 import { vClassToggle } from '../rail/classToggle.js';
+import { chooseGroup, mapLayerPanelOutlet } from '../mapLayerPanelOutlet.js';
 
 // The data layer rows under their group headings. LayerPanel presents every
 // value; clicks reach it with the layer id, and it re-reads the live
@@ -19,6 +20,10 @@ defineProps({
   onSlider: { type: Function, default: () => {} },
   onRange: { type: Function, default: () => {} },
 });
+
+// A hosting dashboard's groups fold; without one, or during a search, the
+// headings are plain. The dashboard words the buttons (`groupText`).
+const folding = (key) => mapLayerPanelOutlet.groups?.[key];
 </script>
 
 <template>
@@ -27,7 +32,35 @@ defineProps({
       v-if="item.heading"
       class="data-layer-group-heading"
       :data-group="item.key"
-      >{{ item.heading }}</h3
+      :data-group-label="item.heading"
+      ><UiButton
+        v-if="folding(item.key)"
+        class="data-layer-group-toggle"
+        :aria-expanded="String(folding(item.key).open)"
+        @click="chooseGroup(item.key, { open: !folding(item.key).open })"
+        ><span class="data-layer-group-name">{{ item.heading }}</span
+        ><span
+          :class="[
+            'data-layer-group-count',
+            { 'data-layer-group-count--on': folding(item.key).on },
+          ]"
+          >{{
+            mapLayerPanelOutlet.grouping?.groupText.count(folding(item.key))
+          }}</span
+        ></UiButton
+      ><template v-else>{{ item.heading }}</template></h3
+    ><template v-else-if="item.moreOf"
+      ><UiButton
+        v-if="folding(item.moreOf)?.open && folding(item.moreOf).more"
+        class="data-layer-group-more"
+        :aria-expanded="String(folding(item.moreOf).showMore)"
+        @click="
+          chooseGroup(item.moreOf, { showMore: !folding(item.moreOf).showMore })
+        "
+        >{{
+          mapLayerPanelOutlet.grouping?.groupText.more(folding(item.moreOf))
+        }}</UiButton
+      ></template
     ><div
       v-else
       class="data-toggle-row"

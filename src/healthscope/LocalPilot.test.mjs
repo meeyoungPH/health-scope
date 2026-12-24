@@ -240,7 +240,7 @@ test('dashboard sends all filtered rows to the globe and requests only the read-
   assert.deepEqual(render.at(-1), [wahis.key, stable.key, gdacs.key]);
   assert.equal($('.hs-account'), null);
   assert.equal(eventRow(historical.key), null);
-  assert.match($('.hs-results').textContent, /3 matching source records/);
+  assert.match($('.hs-results').textContent, /3 event records/);
 
   source('GDACS').toggle();
   await settle();
@@ -359,7 +359,7 @@ test('GDACS cutoff agrees across the layer count, Events list, and records sent 
     [wahis.key, gdacs.key, retained.key],
   );
   assert.equal(source('GDACS').count, 2);
-  assert.match($('.hs-results').textContent, /3 matching source records/);
+  assert.match($('.hs-results').textContent, /3 event records/);
   assert.equal(eventRow(hidden.key), null);
   assert.match(eventRow(gdacs.key).textContent, /Score unknown/);
   assert.match(eventRow(retained.key).textContent, /Score 1\.01/);
@@ -379,6 +379,12 @@ test('desktop navigation keeps the map key before results and returns to event f
   const details = $('#hs-tab-details');
   assert.equal(events.getAttribute('aria-selected'), 'true');
   assert.equal(events.tabIndex, 0);
+  // With no place searched, the panel offers one and opens the map's search.
+  const search = document.body.appendChild(document.createElement('input'));
+  search.id = 'gev-omnibar-input';
+  t.after(() => search.remove());
+  $('.hs-find-place').click();
+  assert.equal(document.activeElement, search);
   assert.equal(layers.tabIndex, -1);
   assert.equal($('#hs-panel-layers').style.display, 'none');
   assert.notEqual($('#hs-panel-events').style.display, 'none');
@@ -400,17 +406,13 @@ test('desktop navigation keeps the map key before results and returns to event f
   assert.equal(document.activeElement, layers);
   assert.equal(layers.getAttribute('aria-selected'), 'true');
   assert.equal($('#hs-panel-events').style.display, 'none');
-  assert.equal(
-    $('.hs-matching-context').textContent,
-    '3 matching source records',
-  );
 
   layers.dispatchEvent(
     new KeyboardEvent('keydown', { key: 'End', bubbles: true }),
   );
   await nextTick();
   assert.equal(document.activeElement, details);
-  assert.match($('#hs-panel-details').textContent, /Choose a feature/);
+  assert.match($('#hs-panel-details').textContent, /Nothing is selected yet/);
   details.dispatchEvent(
     new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }),
   );
@@ -452,7 +454,7 @@ test('clearing event filters preserves source choices, and source totals follow 
   search.dispatchEvent(new Event('input', { bubbles: true }));
   await settle();
   assert.deepEqual(rendered.at(-1), []);
-  assert.match($('.hs-results').textContent, /0 matching source records/);
+  assert.match($('.hs-results').textContent, /0 event records/);
   assert.deepEqual(sourceTotals(), [3, 1]);
 
   const toggle = $('[aria-controls="hs-event-filters"]');
@@ -729,7 +731,7 @@ test('CDC, FRA, and linked features route to desktop Details with their source i
   button('Close description').click();
   await settle();
   assert.equal(document.activeElement, $('#hs-tab-details'));
-  assert.match(details.textContent, /Choose a feature/);
+  assert.match(details.textContent, /Nothing is selected yet/);
 });
 
 test('travel notices share Events filters and map visibility without using event points', async (t) => {
@@ -778,7 +780,7 @@ test('travel notices share Events filters and map visibility without using event
   await settle();
   assert.ok(eventRow('CDC:dengue'));
   assert.equal(eventRow('CDC:measles'), null);
-  assert.match($('.hs-results').textContent, /4 matching source records/);
+  assert.match($('.hs-results').textContent, /4 event records/);
   assert.deepEqual(travelNoticesState.eventView.records, [current]);
   assert.deepEqual(render.at(-1), [wahis.key, stable.key, gdacs.key]);
 
@@ -801,7 +803,7 @@ test('travel notices share Events filters and map visibility without using event
   assert.deepEqual(travelNoticesState.eventView.records, [unlisted]);
   assert.ok(eventRow('CDC:measles'));
   assert.equal(eventRow('CDC:dengue'), null);
-  assert.match($('.hs-results').textContent, /1 matching source record/);
+  assert.match($('.hs-results').textContent, /1 event record/);
   assert.match($('.hs-results').textContent, /0 on map · 1 list only/);
   assert.match(
     $('.hs-coverage').textContent,
@@ -843,7 +845,7 @@ test('cluster expansion shows topic counts and opens exactly its source records 
   assert.ok(eventRow(wahis.key));
   assert.ok(eventRow(gdacs.key));
   assert.equal(eventRow(stable.key), null);
-  assert.match($('.hs-results').textContent, /2 matching source records/);
+  assert.match($('.hs-results').textContent, /2 event records/);
   eventRow(gdacs.key).click();
   await settle();
   assert.equal(document.activeElement, $('.hs-details'));
@@ -1008,7 +1010,7 @@ test('HealthScope moves the live layer controls and keeps their state across col
   assert.equal(document.querySelectorAll('#data-toggles').length, 1);
   assert.deepEqual(
     [...panel.querySelectorAll('.data-layer-group-heading')].map(
-      (heading) => heading.textContent,
+      (heading) => heading.dataset.groupLabel,
     ),
     [
       'Outbreaks & disasters',
@@ -1028,19 +1030,34 @@ test('HealthScope moves the live layer controls and keeps their state across col
   const observations = panel.querySelectorAll('.data-layer-group-heading')[2];
   const frames = () => new Promise((resolve) => setTimeout(resolve, 40));
   await frames();
-  assert.equal(tucked('earthquakes'), false);
+  assert.equal(tucked('WAHIS'), false, 'a group with a layer on starts open');
+  assert.equal(tucked('earthquakes'), true);
   assert.equal(tucked('flights'), true);
-  assert.equal(observations.classList.contains('is-filtered'), true);
-  const more = $('.hs-more-layers');
-  assert.equal(more.textContent.trim(), 'More layers (1)');
+  // A group with nothing on starts folded; its heading counts what is inside.
+  const fold = observations.querySelector('button');
+  assert.match(fold.textContent, /Observations & activity.*1 layer$/);
+  assert.equal(fold.getAttribute('aria-expanded'), 'false');
+  fold.click();
+  await settle();
+  await frames();
+  const more = $('.data-layer-group-more');
+  assert.equal(more.textContent.trim(), 'Show 1 more');
   more.click();
   await settle();
+  await frames();
   assert.equal(tucked('flights'), false);
-  assert.equal(observations.classList.contains('is-filtered'), false);
   assert.equal(more.getAttribute('aria-expanded'), 'true');
   more.click();
   await settle();
+  await frames();
   assert.equal(tucked('flights'), true);
+  fold.click();
+  await settle();
+  await frames();
+  assert.equal(more.isConnected, false);
+  fold.click();
+  await settle();
+  await frames();
   assert.equal($('#hs-panel-layers').style.display, '');
   button('Events').click();
   await nextTick();
@@ -1072,7 +1089,7 @@ test('HealthScope moves the live layer controls and keeps their state across col
   assert.equal(dataManager.isEnabled('flights'), true);
   assert.equal(flightToggle.textContent, 'ON');
   assert.equal(document.activeElement, flightToggle);
-  assert.match($('.hs-results').textContent, /3 matching source records/);
+  assert.match($('.hs-results').textContent, /3 event records/);
   const keyed = () =>
     [...document.querySelectorAll('.hs-key-layer')].map((node) =>
       [...node.querySelectorAll('h4, li')].map((part) =>
@@ -1290,6 +1307,17 @@ test('a place search limits events to that place and offers its country and the 
   assert.match(choice('area').textContent, /Within 50 km of Atlanta \(1\)/);
   assert.match(choice('country').textContent, /United States \(2\)/);
   assert.match(choice('all').textContent, /Worldwide \(3\)/);
+  assert.equal($('.hs-find-place'), null);
+  // Layers says which events the map shows and leaves the choice to Events.
+  $('#hs-tab-layers').click();
+  await settle();
+  assert.equal(choice('country'), null);
+  assert.match(
+    $('.hs-scope-note').textContent.replace(/\s+/g, ' '),
+    /Events shown: Within 50 km of Atlanta \(1\)/,
+  );
+  $('.hs-scope-note button').click();
+  await settle();
   choice('country').click();
   await settle();
   assert.deepEqual(keys(), ['GDACS:DR:1', 'GDACS:DR:3']);

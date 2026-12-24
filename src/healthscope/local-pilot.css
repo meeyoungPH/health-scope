@@ -81,7 +81,7 @@
 }
 
 .hs-map-guide {
-  grid-area: 2 / 1 / 3 / -1;
+  grid-column: 1 / -1;
   min-width: 0;
   font-size: 0.75rem;
 }
@@ -97,15 +97,6 @@
   scrollbar-color: #647486 var(--hs-surface);
 }
 
-.hs-matching-context {
-  grid-area: 2 / 2 / 3 / 3;
-  justify-self: end;
-  align-self: start;
-  padding-block: 0.3rem;
-  font-variant-numeric: tabular-nums;
-  pointer-events: none;
-}
-
 .hs-searched-area {
   display: grid;
   flex: none;
@@ -119,6 +110,30 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 0.75rem;
+}
+
+.hs-find-place {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--hs-accent);
+  border-radius: 0.25rem;
+  background: #1b2c3a;
+  text-align: start;
+}
+
+.hs-find-place > :last-child {
+  display: grid;
+  line-height: 1.35;
+}
+
+.hs-no-details {
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
 }
 
 .hs-scopes {
@@ -488,7 +503,7 @@
 }
 
 .hs-desktop .hs-map-layers {
-  padding-block: 0.75rem;
+  padding-block: 0 0.75rem;
   border-bottom: 0;
 }
 
@@ -507,6 +522,15 @@
 
 .hs-map-layer-heading {
   justify-content: space-between;
+}
+
+/* Search and filter stay in reach while the list scrolls. */
+.hs-desktop .hs-map-layer-heading {
+  position: sticky;
+  z-index: 2;
+  inset-block-start: 0;
+  padding-block: 0.375rem;
+  background: var(--hs-surface);
 }
 
 .hs-map-layer-toggle {
@@ -544,6 +568,20 @@
   color: var(--hs-accent);
 }
 
+/* The field around it draws the border. */
+.healthscope
+  .hs-map-layer-content
+  :deep(.layer-finder__field input[type='search']) {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.hs-map-layer-heading h2 {
+  font-size: 1rem;
+}
+
 .hs-map-layer-actions :deep(.layer-finder__menu) {
   max-height: min(16rem, 30dvh);
   inset-inline: auto 0;
@@ -562,24 +600,87 @@
 }
 
 .hs-map-layer-content :deep(#data-toggles) {
-  max-height: min(32rem, calc(100dvh - 20.5rem));
-  padding-inline: 0 1rem;
-  scrollbar-color: #647486 var(--hs-surface);
-  overscroll-behavior: auto;
-}
-
-.hs-map-layer-content :deep(.layer-section-index) {
-  inset-block: 0.375rem;
-  inset-inline-end: 0;
+  /* The panel scrolls as one; a second scroller inside it hides rows. */
+  max-height: none;
+  padding-inline: 0;
+  overflow: visible;
 }
 
 .hs-map-layer-content :deep(.data-layer-group-heading) {
-  margin-inline: 0.25rem;
+  margin: 0;
+  padding: 0.375rem 0.25rem;
   border-top: 0;
-  color: var(--hs-muted);
-  font-size: 0.75rem;
+  color: var(--hs-ink);
+  font-size: 0.875rem;
   letter-spacing: normal;
   text-transform: none;
+}
+
+/* Group rows are divided by a line; the layers inside one are not. */
+.hs-map-layer-content :deep(.data-layer-group-heading:has(button)) {
+  padding: 0;
+}
+
+.hs-map-layer-content
+  :deep(.data-layer-group-heading:has(button):not(:first-child)) {
+  border-top: 1px solid var(--hs-border);
+}
+
+.hs-map-layer-content :deep(.data-layer-group-toggle) {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  width: 100%;
+  min-height: 2.5rem;
+  padding: 0.25rem;
+  border: 0;
+  background: transparent;
+  font-weight: 600;
+  text-align: start;
+}
+
+.hs-map-layer-content :deep(.data-layer-group-toggle)::before {
+  content: '';
+  flex: none;
+  width: 0.4rem;
+  height: 0.4rem;
+  margin-inline: 0.125rem;
+  border: solid var(--hs-muted);
+  border-width: 0 1.5px 1.5px 0;
+  rotate: -45deg;
+}
+
+.hs-map-layer-content
+  :deep(.data-layer-group-toggle[aria-expanded='true'])::before {
+  rotate: 45deg;
+}
+
+.hs-map-layer-content :deep(.data-layer-group-name) {
+  flex: 1;
+  min-width: 0;
+}
+
+.hs-map-layer-content :deep(.data-layer-group-count) {
+  flex: none;
+  color: var(--hs-muted);
+  font-size: 0.75rem;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.hs-map-layer-content :deep(.data-layer-group-count--on) {
+  color: var(--hs-accent);
+  font-weight: 600;
+}
+
+.hs-map-layer-content :deep(.data-layer-group-more) {
+  align-self: start;
+  min-height: 2.25rem;
+  margin-block-end: 0.375rem;
+  padding: 0 0.25rem 0 2.25rem;
+  border: 0;
+  background: transparent;
+  color: var(--hs-accent);
 }
 
 .hs-map-layer-content :deep(.data-toggle-row) {
@@ -683,15 +784,6 @@
       .data-count-empty
   ) {
   display: none;
-}
-
-.hs-map-layers .hs-more-layers {
-  min-height: 2.25rem;
-  padding: 0 0.25rem;
-  border: 0;
-  border-radius: 0.25rem;
-  background: transparent;
-  color: var(--hs-accent);
 }
 
 .hs-map-layers :deep(:is(button, a):focus-visible) {
@@ -1007,9 +1099,14 @@
     inset-block-end: var(--hs-search-clearance);
     inset-inline: var(--hs-edge, 0.75rem);
     width: auto;
+    /* Leaves the map's own buttons, 13.25rem tall, uncovered where it can. */
     max-height: min(
       61dvh,
-      calc(100dvh - var(--hs-search-clearance) - var(--hs-top) - 3.5rem)
+      calc(100dvh - var(--hs-search-clearance) - var(--hs-top) - 3.5rem),
+      max(
+        20rem,
+        calc(100dvh - var(--hs-search-clearance) - var(--hs-top) - 13.25rem)
+      )
     );
   }
 
@@ -1059,17 +1156,21 @@
     max-height: 12rem;
   }
 
-  .hs-map-layer-content :deep(#data-toggles) {
-    max-height: 29dvh;
-    padding-inline-end: 0;
-  }
 }
 
 @media (pointer: coarse) {
   .hs-heading > .hs-action,
   .hs-map-files :deep(#geo-import-button),
   .hs-map-layer-toggle,
-  .hs-map-layer-content :deep(.data-toggle-btn),
+  .hs-map-layer-content
+    :deep(
+      :is(
+        .data-toggle-btn,
+        .data-layer-group-toggle,
+        .data-layer-group-more
+      )
+    ),
+  .healthscope .hs-scopes button,
   .hs-map-layer-actions :deep(.layer-finder__menu button) {
     min-height: 2.75rem;
   }

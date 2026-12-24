@@ -1,6 +1,7 @@
 <script setup>
 import UiButton from '../ui/kit/UiButton.vue';
 import UiCheckbox from '../ui/kit/UiCheckbox.vue';
+import UiIcon from '../ui/kit/UiIcon.vue';
 import {
   computed,
   nextTick,
@@ -308,8 +309,17 @@ mapLayerPanelOutlet.grouping = {
   wordsFor: layerWords,
   keyFor: layerKeyFor,
   isSecondary: isSecondaryLayer,
+  groupText: {
+    count: ({ on, total }) =>
+      on ? `${on} of ${total} on` : `${total} layer${total === 1 ? '' : 's'}`,
+    more: ({ more, showMore }) =>
+      showMore ? 'Show fewer' : `Show ${more} more`,
+  },
+  // The layers the search offers before anything is typed.
+  popular: ['lib-nws-severe-alerts', 'lib-hrsa-cms-hospitals'],
   glyphComponent: TopicGlyph,
 };
+mapLayerPanelOutlet.searchHint = 'Find a place or a layer';
 const historicalCount = computed(
   () =>
     events.value.filter(
@@ -638,13 +648,18 @@ const canClear = computed(
 
 const filteredCount = computed(
   () =>
-    `${rows.value.length} matching ${rows.value.length === 1 ? 'source record' : 'source records'}`,
+    `${rows.value.length} ${rows.value.length === 1 ? 'event record' : 'event records'}`,
 );
 
 // The control that was pressed goes away with its filter.
 function clearFilter(filter) {
   filter.clear();
   filtersToggle.value?.$el?.focus();
+}
+
+// The search field is the shell's own, below the map.
+function findPlace() {
+  document.getElementById('gev-omnibar-input')?.focus();
 }
 
 async function showSources() {
@@ -698,7 +713,7 @@ async function fetchSnapshot() {
   });
   if (!response.ok)
     throw new Error(
-      'Check that the local pilot is enabled and its verified data is available.',
+      'Select Retry. If that does not help, restart HealthScope.',
     );
   return normalizePilot(await response.json());
 }
@@ -952,7 +967,9 @@ onUnmounted(() => {
   mapLayerPanelOutlet.grouping = null;
   mapLayerPanelOutlet.eventSources = null;
   mapLayerPanelOutlet.layerKeys = [];
-  mapLayerPanelOutlet.showMore = false;
+  mapLayerPanelOutlet.groups = null;
+  mapLayerPanelOutlet.groupChoices = {};
+  mapLayerPanelOutlet.searchHint = null;
   travelNoticesState.eventView = null;
 });
 </script>
@@ -976,14 +993,7 @@ onUnmounted(() => {
               height="28"
             />HealthScope</h1
           >
-          <p class="hs-muted"
-            >Local read-only pilot<span v-if="snapshot">
-              · WAHIS data
-              {{
-                snapshot.sources.WAHIS?.exportDate || snapshot.snapshotDate
-              }}</span
-            ></p
-          >
+          <p class="hs-muted">Current conditions for any place</p>
         </div>
         <div :ref="setGeoImportOutlet" class="hs-map-files"></div>
         <UiButton
@@ -1030,11 +1040,6 @@ onUnmounted(() => {
           <summary>Map key</summary>
           <MapKey :use="mapKeyUse" />
         </details>
-        <p
-          v-if="activeTab !== 'events' && loadStatus === 'ready'"
-          class="hs-matching-context hs-muted"
-          >{{ filteredCount }}</p
-        >
       </div>
 
       <div
@@ -1056,7 +1061,7 @@ onUnmounted(() => {
           >
         </div>
         <div
-          v-if="scopeChoices.length"
+          v-if="scopeChoices.length && (!desktop || activeTab === 'events')"
           class="hs-scopes"
           role="group"
           aria-label="Show events in"
@@ -1072,6 +1077,23 @@ onUnmounted(() => {
             >{{ choice.label }} ({{ choice.count }})</UiButton
           >
         </div>
+        <p v-else-if="scopeChoices.length" class="hs-scope-note hs-muted"
+          >Events shown: {{ scopeLabel || 'Worldwide' }} ({{ rows.length }})
+          <UiButton
+            type="button"
+            class="hs-link"
+            @click="showTab('events', true)"
+            >Change<span class="hs-sr"> which events are shown</span></UiButton
+          ></p
+        >
+      </div>
+      <div v-else class="hs-searched-area">
+        <UiButton type="button" class="hs-find-place" @click="findPlace"
+          ><UiIcon name="search" :size="18" /><span
+            ><strong>Start with a place</strong
+            ><span class="hs-muted">Find a county, state or country</span></span
+          ></UiButton
+        >
       </div>
 
       <div ref="views" class="hs-views">
@@ -1117,23 +1139,6 @@ onUnmounted(() => {
             :ref="setMapLayerContent"
             class="hs-map-layer-content"
           ></div>
-          <UiButton
-            v-if="mapLayerPanelOutlet.moreCount"
-            v-show="desktop || mapLayersOpen"
-            type="button"
-            class="hs-more-layers"
-            aria-controls="data-toggles"
-            :aria-expanded="mapLayerPanelOutlet.showMore"
-            @click="
-              mapLayerPanelOutlet.showMore = !mapLayerPanelOutlet.showMore
-            "
-          >
-            {{
-              mapLayerPanelOutlet.showMore
-                ? 'Fewer layers'
-                : `More layers (${mapLayerPanelOutlet.moreCount})`
-            }}
-          </UiButton>
           <Teleport
             :to="detailOutlet || 'body'"
             :disabled="!desktop || !detailOutlet"
@@ -1167,11 +1172,11 @@ onUnmounted(() => {
           :aria-labelledby="desktop ? 'hs-tab-events' : null"
         >
           <p v-if="loadStatus === 'loading'" class="hs-section" role="status"
-            >Loading source layers…</p
+            >Loading events…</p
           >
           <div v-else-if="loadStatus === 'error'" class="hs-section">
             <p role="alert"
-              >The source layers could not load. {{ loadError }}</p
+              >Events could not load. Map layers still work. {{ loadError }}</p
             >
             <UiButton type="button" class="hs-action" @click="load"
               >Retry</UiButton
@@ -1332,24 +1337,25 @@ onUnmounted(() => {
                     >The globe is unavailable. The event list is still
                     available.</p
                   >
-                  <p v-else-if="mapSummary" class="hs-muted">
+                  <p v-else-if="mapSummary && unmappedCount" class="hs-muted">
                     {{ mappedCount }} on map · {{ unmappedCount }} list only
                   </p>
                   <p v-if="wahisRows.length" class="hs-muted">
-                    WAHIS shows events with a report in the last
-                    {{ WAHIS_RECENT_DAYS }} days.
-                  </p>
-                  <p v-if="uncertainWahisCount" class="hs-muted">
-                    {{ uncertainWahisCount }} WAHIS
-                    {{
-                      uncertainWahisCount === 1 ? 'event has' : 'events have'
-                    }}
-                    uncertain or missing outbreak evidence. Dotted markers show
-                    outbreaks with no reported end date.
+                    Animal disease events have a WAHIS report from the last
+                    {{ WAHIS_RECENT_DAYS }} days.<template
+                      v-if="uncertainWahisCount"
+                    >
+                      For {{ uncertainWahisCount }} of {{ wahisRows.length }},
+                      evidence of an active outbreak is uncertain or missing.
+                      Dotted markers have no reported end date.</template
+                    >
                   </p>
                   <p
                     v-if="
-                      mapSummary && wahisRows.length && !activeWahisPointCount
+                      mapSummary &&
+                      wahisRows.length &&
+                      !activeWahisPointCount &&
+                      uncertainWahisCount < wahisRows.length
                     "
                     class="hs-muted"
                     >No locations in these results have source evidence of
@@ -2156,12 +2162,21 @@ onUnmounted(() => {
           id="hs-panel-details"
           role="tabpanel"
           aria-labelledby="hs-tab-details"
-          :tabindex="hasDetails ? null : 0"
         >
           <div ref="detailOutlet" class="hs-detail-outlet"></div>
-          <p v-if="!hasDetails" class="hs-section hs-muted">
-            Choose a feature on the map or an event from the Events tab.
-          </p>
+          <div v-if="!hasDetails" class="hs-section hs-no-details">
+            <p>Nothing is selected yet.</p>
+            <p class="hs-muted"
+              >Select a symbol on the map, or choose an event from the list, to
+              see its facts and source here.</p
+            >
+            <UiButton
+              type="button"
+              class="hs-action"
+              @click="showTab('events', true)"
+              >See events</UiButton
+            >
+          </div>
         </section>
       </div>
     </div>
