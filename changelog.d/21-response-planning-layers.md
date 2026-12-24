@@ -5,3 +5,6 @@
   switch, so more of the longer list is in view (parkmee, #21).
 - The Omnibar puts a layer found by the exact word before layers found by a
   longer phrase that begins with it (parkmee, #21).
+- Zoomed out, Data Library layers keep a small dot for every point on the
+  visible side of the globe. Only the 80 to 420 nearest were drawn, so sites
+  farther away were missing without a notice (parkmee, #21).

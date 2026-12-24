@@ -1458,6 +1458,7 @@ test('after the cap a camera-motion frame still samples, and re-opens the budget
 async function createMultiFeatureLodHarness({
   featureCount = 150,
   cameraHeightM = 9_000_000,
+  points = false,
   options = {},
 } = {}) {
   const originalFetch = globalThis.fetch;
@@ -1479,7 +1480,9 @@ async function createMultiFeatureLodHarness({
               tags: { name: `Datacenter ${i}`, operator: 'Example Cloud' },
             }
           : { tags: {} },
-      geometry: {
+      geometry: points
+        ? { type: 'Point', coordinates: [lon, lat] }
+        : {
         type: 'Polygon',
         coordinates: [
           [
@@ -1632,6 +1635,45 @@ test('areasAlwaysShown keeps every area in front of the globe filled past the st
       env.cleanup();
     }
   }
+});
+
+test('pointsAlwaysShown keeps a small dot for every point past the stem budget', async (t) => {
+  const clock = installFakeClock(t);
+  const env = await createMultiFeatureLodHarness({
+    featureCount: 150,
+    cameraHeightM: 9_000_000,
+    points: true,
+    options: { pointsAlwaysShown: true },
+  });
+  t.after(() => {
+    env.layer.destroy(env.viewer);
+    env.cleanup();
+  });
+  clock.advance(500);
+  const dots = (size) =>
+    [...env.fake.set('dots').items.values()].filter(
+      (dot) => dot.show !== false && dot.pixelSize === size,
+    );
+  env.preRender.raise();
+  assert.equal(env.shownCount(), INFRA_LOD_ACTIVE_MIN);
+  assert.equal(dots(10).length, INFRA_LOD_ACTIVE_MIN);
+  assert.equal(dots(5).length, 150 - INFRA_LOD_ACTIVE_MIN);
+  assert.ok(
+    dots(5).every((dot) => dot.meta.show),
+    'a small dot can be clicked and read',
+  );
+
+  // Closer, each has its stem again; behind the globe, all hide.
+  env.setCameraHeight(1_000_000);
+  env.moveEnd.raise();
+  clock.advance(500);
+  env.preRender.raise();
+  assert.equal(dots(10).length, 150);
+  env.fake.setEye(82, -30, 9_000_000);
+  env.moveEnd.raise();
+  clock.advance(500);
+  env.preRender.raise();
+  assert.equal(dots(5).length + dots(10).length, 0);
 });
 
 test('globe-LOD selection is stable between camera moves (no per-frame churn)', async (t) => {
