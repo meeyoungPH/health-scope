@@ -193,7 +193,7 @@ test('a card says when its record was updated, or that nobody says', () => {
   assert.deepEqual(line({}, null), []);
 });
 
-test('the update time follows both of the entry\'s own card lines', () => {
+test("the update time follows both of the entry's own card lines", () => {
   const shown = presentLibraryProperties(
     { size: 5, contained: 10, t: Date.UTC(2026, 11, 9) },
     { fields: ['size', 'contained'] },
@@ -323,4 +323,103 @@ test('every health entry says how current its data is', () => {
   assert.ok(health.length >= 5);
   for (const entry of health)
     assert.ok(entry.freshness?.cadence, `${entry.id} has a cadence`);
+});
+
+test('freshness.current is validated: an age, an end time or both', () => {
+  const errors = (current) =>
+    validateLibraryManifest(
+      manifest({ freshness: { cadence: 'live', current } }),
+    ).errors.join(' | ');
+  assert.equal(errors({ field: 't', withinHours: 6 }), '');
+  assert.equal(errors({ until: 'ends' }), '');
+  assert.equal(errors({ field: 't', withinHours: 6, until: 'ends' }), '');
+  for (const current of [
+    null,
+    {},
+    { field: 't' },
+    { withinHours: 6 },
+    { until: 'ends', withinHours: 6 },
+    { field: 't', withinHours: 0 },
+    { until: true },
+    { until: 'ends', extra: 1 },
+  ])
+    assert.match(errors(current), /freshness\.current/);
+});
+
+test('out-of-date records are left out and counted; undated ones stay', async () => {
+  const { entry } = validateLibraryManifest(
+    manifest({
+      freshness: {
+        field: 't',
+        cadence: 'live',
+        current: { field: 't', withinHours: 6, until: 'ends' },
+      },
+    }),
+  );
+  const now = Date.UTC(2026, 11, 24, 4);
+  const ago = (hours) => now - hours * 3_600_000;
+  const body = JSON.stringify({
+    type: 'FeatureCollection',
+    features: [
+      point({ id: 'new', t: ago(1) }),
+      point({ id: 'limit', t: ago(6) }),
+      point({ id: 'old', t: ago(6.1) }),
+      point({ id: 'over', t: ago(1), ends: ago(0.1) }),
+      point({ id: 'under way', t: ago(1), ends: ago(-1) }),
+      point({ id: 'undated' }),
+    ],
+  });
+  const result = await loadLibraryDataset(entry, async () => body, { now });
+  assert.deepEqual(
+    result.features.map(({ properties }) => properties.id),
+    ['new', 'limit', 'under way', 'undated'],
+  );
+  assert.equal(result.outdated, 2);
+});
+
+test('a row counts the out-of-date records it leaves out', () => {
+  const now = Date.now();
+  assert.equal(
+    LayerPanel.prototype._buildMetaText({
+      id: 'library:fixture',
+      enabled: true,
+      stats: {
+        count: 0,
+        source: 'NIFC',
+        lastUpdate: now,
+        cadence: 'live',
+        outdatedRecords: 32,
+      },
+    }),
+    'NIFC · just now · 32 out of date, not shown · updates live',
+  );
+});
+
+test('event and reading entries leave out-of-date records out', () => {
+  const byId = new Map(LIBRARY_ENTRIES.map((entry) => [entry.id, entry]));
+  for (const id of [
+    'cdc-hospital-beds-state',
+    'cdc-respiratory-ed-visits',
+    'epa-airnow-aqi',
+    'gdacs-disaster-alerts',
+    'imf-portwatch-disruptions',
+    'nasa-eonet-events',
+    'noaa-storm-reports',
+    'noaa-wildfire-smoke',
+    'nws-active-alerts',
+    'nws-river-flood-gauges',
+    'nws-severe-alerts',
+    'usdm-drought',
+    'usdot-work-zones',
+    'wfigs-incident-locations',
+  ])
+    assert.ok(byId.get(id).freshness.current, id);
+  // A date the query leaves out would keep every record.
+  for (const { id, source, freshness } of LIBRARY_ENTRIES)
+    for (const field of [
+      freshness?.current?.field,
+      freshness?.current?.until,
+    ].filter(Boolean))
+      if (source.format === 'arcgis' && source.query?.outFields)
+        assert.ok(source.query.outFields.split(',').includes(field), id);
 });

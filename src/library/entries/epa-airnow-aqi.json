@@ -62,8 +62,11 @@
   "freshness": {
     "field": "ValidTime",
     "cadence": "hourly",
-    "staleAfterHours": 3,
-    "latestPer": "AQSID"
+    "latestPer": "AQSID",
+    "current": {
+      "field": "ValidTime",
+      "withinHours": 3
+    }
   },
   "licence": {
     "name": "EPA AirNow data: public, preliminary; acknowledge EPA AirNow",

@@ -4665,6 +4665,7 @@
   "checked {ago}": "перевірено {ago}",
   "update time unknown": "час оновлення невідомий",
   "{stale} of {total} not updated in {hours}h": "{stale} з {total} не оновлювалися {hours} год",
+  "{count} out of date, not shown": "застаріло й не показано: {count}",
   "Last updated": "Останнє оновлення",
   "data {ago}": "дані {ago}",
   "{count}d ago": "{count} дн тому",

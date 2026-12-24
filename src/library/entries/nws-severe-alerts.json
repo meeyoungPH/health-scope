@@ -8,21 +8,14 @@
   "icon": "⚠",
   "maintainer": "github:parkmee",
   "coverage": {
-    "countries": [
-      "US"
-    ],
-    "bbox": [
-      -180,
-      13,
-      -64,
-      72
-    ]
+    "countries": ["US"],
+    "bbox": [-180, 13, -64, 72]
   },
   "source": {
     "format": "arcgis",
     "url": "https://services9.arcgis.com/RHVPKKiFTONKtxq3/arcgis/rest/services/NWS_Watches_Warnings_v1/FeatureServer/6",
     "query": {
-      "where": "Severity IN ('Extreme','Severe') AND Event NOT IN ('Storm Warning','Storm Watch','Special Marine Warning','Heavy Freezing Spray Warning','Heavy Freezing Spray Watch','Hurricane Force Wind Warning','Hurricane Force Wind Watch')",
+      "where": "Urgency <> 'Past' AND Severity IN ('Extreme','Severe') AND Event NOT IN ('Storm Warning','Storm Watch','Special Marine Warning','Heavy Freezing Spray Warning','Heavy Freezing Spray Watch','Hurricane Force Wind Warning','Hurricane Force Wind Watch')",
       "outFields": "Event,Severity,Affected,Start,End_,Updated",
       "maxAllowableOffset": "0.01",
       "geometryPrecision": "3"
@@ -36,10 +29,7 @@
   "display": {
     "color": "#a0aec0",
     "label": "Event",
-    "fields": [
-      "Severity",
-      "Affected"
-    ],
+    "fields": ["Severity", "Affected"],
     "fieldLabels": {
       "Severity": "Severity",
       "Affected": "Area",
@@ -49,10 +39,7 @@
     },
     "rank": {
       "field": "Severity",
-      "values": [
-        "Extreme",
-        "Severe"
-      ]
+      "values": ["Extreme", "Severe"]
     },
     "colorBy": {
       "field": "Severity",
@@ -68,7 +55,10 @@
   },
   "freshness": {
     "field": "Updated",
-    "cadence": "live"
+    "cadence": "live",
+    "current": {
+      "until": "End_"
+    }
   },
   "licence": {
     "name": "NWS data: U.S. public domain",

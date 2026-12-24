@@ -4,7 +4,7 @@
   "family": "events",
   "title": "NASA EONET open natural events",
   "provider": "NASA EONET",
-  "description": "Wildfires, severe storms, volcanoes, sea and lake ice and other natural events NASA's Earth Observatory is tracking now.",
+  "description": "Wildfires, severe storms, volcanoes, sea and lake ice and other natural events NASA's Earth Observatory is tracking, each at its latest position from the past 30 days.",
   "icon": "✦",
   "maintainer": "github:asturksever",
   "coverage": {
@@ -46,7 +46,13 @@
     }
   },
   "freshness": {
-    "cadence": "daily"
+    "cadence": "daily",
+    "field": "date",
+    "latestPer": "id",
+    "current": {
+      "field": "date",
+      "withinHours": 720
+    }
   },
   "licence": {
     "name": "NASA data: U.S. public domain; no endorsement implied",

@@ -8,15 +8,8 @@
   "icon": "◌",
   "maintainer": "github:parkmee",
   "coverage": {
-    "countries": [
-      "US"
-    ],
-    "bbox": [
-      -180,
-      13,
-      -64,
-      72
-    ]
+    "countries": ["US"],
+    "bbox": [-180, 13, -64, 72]
   },
   "source": {
     "format": "arcgis",
@@ -36,9 +29,7 @@
   "display": {
     "color": "#ffaa00",
     "label": "dm",
-    "fields": [
-      "dm"
-    ],
+    "fields": ["dm"],
     "fieldLabels": {
       "dm": "Drought level",
       "update_dat": "Updated"
@@ -63,7 +54,11 @@
   },
   "freshness": {
     "field": "update_dat",
-    "cadence": "weekly"
+    "cadence": "weekly",
+    "current": {
+      "field": "update_dat",
+      "withinHours": 336
+    }
   },
   "licence": {
     "name": "US Drought Monitor: free to use with credit",

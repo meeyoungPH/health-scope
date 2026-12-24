@@ -20,6 +20,7 @@ import {
   wahisNotice,
   withNewSnapshot,
   wahisRecentlyUpdated,
+  gdacsRecentlyUpdated,
 } from './model.js';
 
 test('explicit CDC removals are distinct, hidden by default, and searchable when unlisted records are included', () => {
@@ -347,6 +348,19 @@ test('WAHIS events count as recent for 30 days after their latest report', () =>
   assert.equal(updated('2026-11-21'), false);
   assert.equal(updated(null), false);
   assert.equal(updated('not a date'), false);
+});
+
+test('GDACS events leave 30 days after their latest date, even from a saved copy', () => {
+  const now = Date.parse('2026-12-24T12:00:00Z');
+  const recent = (...dates) =>
+    gdacsRecentlyUpdated(
+      { observations: dates.map((toDateRaw) => ({ toDateRaw })) },
+      now,
+    );
+  assert.equal(recent('2026-12-20T09:00:00'), true);
+  assert.equal(recent('2026-10-01T09:00:00', '2026-12-01T09:00:00'), true);
+  assert.equal(recent('2026-11-20T09:00:00'), false);
+  assert.equal(recent(null), true, 'an undated event stays');
 });
 
 test('WAHIS list and map retain outbreak activity independent of parent status', () => {

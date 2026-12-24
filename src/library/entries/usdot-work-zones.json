@@ -8,15 +8,8 @@
   "icon": "⛔",
   "maintainer": "github:parkmee",
   "coverage": {
-    "countries": [
-      "US"
-    ],
-    "bbox": [
-      -180,
-      13,
-      -64,
-      72
-    ]
+    "countries": ["US"],
+    "bbox": [-180, 13, -64, 72]
   },
   "source": {
     "format": "wzdx",
@@ -130,10 +123,7 @@
   "display": {
     "color": "#a0aec0",
     "label": "road",
-    "fields": [
-      "impact",
-      "description"
-    ],
+    "fields": ["impact", "description"],
     "fieldLabels": {
       "impact": "Effect on traffic",
       "description": "Work",
@@ -146,11 +136,7 @@
     },
     "rank": {
       "field": "impact",
-      "values": [
-        "closed",
-        "reduced",
-        "unstated"
-      ]
+      "values": ["closed", "reduced", "unstated"]
     },
     "colorBy": {
       "field": "impact",
@@ -168,7 +154,10 @@
   },
   "freshness": {
     "field": "updated",
-    "cadence": "live"
+    "cadence": "live",
+    "current": {
+      "until": "ends"
+    }
   },
   "licence": {
     "name": "US DOT Work Zone Data Feed Registry: U.S. government work",
