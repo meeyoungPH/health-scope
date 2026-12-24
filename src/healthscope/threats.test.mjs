@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { eventScopes } from './eventScope.js';
 import { PILOT_LIBRARY_ENTRIES } from './layerGroups.js';
 import { LIFELINE_FACTS, LIFELINES } from './lifelines.js';
 import { bundledPlaceFor, countryQuery } from './placeSearch.js';
@@ -7,6 +8,7 @@ import {
   abroadSections,
   isAbroad,
   loadCountryPack,
+  plainDiseaseName,
   threatAreas,
   threatSections,
   threatsFrom,
@@ -145,6 +147,39 @@ test('a threat is looked at in the counties and countries its source gives', asy
   );
   const [region] = threatsFrom([notice('Polio', 2, ['Global'])]);
   assert.deepEqual(await threatAreas(region, pack), []);
+});
+
+test('a notice for some provinces opens in their country, and says it is the whole of it', async () => {
+  const scope =
+    'Ituri and Nord-Kivu Provinces of the Democratic Republic of the Congo';
+  const record = notice('Ebola', 4, [scope]);
+  assert.deepEqual(await threatAreas(threatsFrom([record])[0], pack), [
+    {
+      id: 'country:COD',
+      label: 'Democratic Republic of the Congo (whole country)',
+      query: 'Country of Democratic Republic of the Congo',
+      time: 0,
+    },
+  ]);
+  assert.equal(isAbroad(record, pack), true);
+  const congo = await bundledPlaceFor('Democratic Republic of the Congo');
+  const [country] = await eventScopes(congo);
+  assert.equal(country.has(record), true, 'a search for the country lists it');
+});
+
+test('disease names lose the marks of the WOAH catalog', () => {
+  for (const [name, plain] of [
+    [
+      'Mycobacterium tuberculosis complex (Inf. with)(2019-)',
+      'Mycobacterium tuberculosis complex',
+    ],
+    [
+      'Influenza A viruses of high pathogenicity (Inf. with) (non-poultry including wild birds) (2017-)',
+      'Influenza A viruses of high pathogenicity (non-poultry including wild birds)',
+    ],
+    ['Anthrax', 'Anthrax'],
+  ])
+    assert.equal(plainDiseaseName(name), plain);
 });
 
 test('every country a threat can name is found again by its wording', async () => {

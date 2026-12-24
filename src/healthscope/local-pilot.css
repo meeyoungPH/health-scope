@@ -184,7 +184,7 @@
 }
 
 :global(
-  :is(.ui-clean-view, .recording-mode, .scene-playback-mode, .cockpit-mode)
+  body:is(.ui-clean-view, .recording-mode, .scene-playback-mode, .cockpit-mode)
     .hs-bar
 ) {
   display: none;

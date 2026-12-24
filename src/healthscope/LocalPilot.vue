@@ -52,6 +52,7 @@ import {
   abroadSections,
   isAbroad,
   loadCountryPack,
+  plainDiseaseName,
   threatAreas,
   threatSections,
   threatsFrom,
@@ -740,9 +741,13 @@ const followed = computed(() =>
   ),
 );
 const knownConditions = computed(() =>
-  [...new Set(currentRows.value.map(({ title, type }) => type ?? title))].sort(
-    compareLabels,
-  ),
+  [
+    ...new Set(
+      currentRows.value.map(
+        ({ title, type }) => type ?? plainDiseaseName(title),
+      ),
+    ),
+  ].sort(compareLabels),
 );
 function addCondition() {
   if (!conditions.add(newCondition.value, currentRows.value)) return;

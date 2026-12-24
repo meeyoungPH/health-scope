@@ -13,7 +13,7 @@ import { countryQuery } from './placeSearch.js';
 import {
   LEVELS,
   TRAVEL_SOURCE_NAME,
-  findDestination,
+  destinationCountry,
 } from './travelNoticesModel.js';
 
 const COUNTRIES = new URL(
@@ -62,7 +62,8 @@ function countryOf(name, record, pack) {
   const listed = record.countries?.find((item) => item?.name === name);
   return (
     matchCountry(pack.features, listed ?? { name }, record.source) ??
-    findDestination(name, pack)
+    destinationCountry(name, pack)?.feature ??
+    null
   );
 }
 
@@ -118,6 +119,16 @@ function gdacsThreat(record) {
   };
 }
 
+/**
+ * A WAHIS disease name without the marks of WOAH's own catalog: "(Inf. with)"
+ * for "infection with", and the years an entry has been in use.
+ */
+export const plainDiseaseName = (name) =>
+  String(name ?? '')
+    .replace(/\s*\((?:Inf\. with|\d{4}-(?:\d{4})?)\)/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
 /** One animal disease, in one line for all its countries or one for each. */
 function diseaseThreats(records, { byCountry }) {
   const groups = new Map();
@@ -135,7 +146,7 @@ function diseaseThreats(records, { byCountry }) {
     return {
       id,
       source: 'WAHIS',
-      title: found[0].title,
+      title: plainDiseaseName(found[0].title),
       where: shortList(countries) || 'Location unknown',
       detail: [`${plural(found.length, 'event')} in animals`],
       when: newest ? `reported ${dayText(newest)}` : '',
@@ -342,7 +353,13 @@ export async function threatAreas(threat, pack, shapes = loadShapes) {
       if (!feature || (feature.iso === 'USA' && counties.length)) continue;
       const known = countries.get(feature.iso) ?? {
         id: `country:${feature.iso}`,
-        label: feature.nameEn || feature.name,
+        // A notice for some provinces is looked at in the whole country.
+        label: `${feature.nameEn || feature.name}${
+          record.source === TRAVEL_SOURCE &&
+          destinationCountry(name, pack)?.part
+            ? ' (whole country)'
+            : ''
+        }`,
         query: countryQuery(feature.name),
         time: 0,
       };
