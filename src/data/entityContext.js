@@ -300,6 +300,8 @@ const NOISE_TAG =
   /^(name:|alt_name|old_name|official_name|short_name|osm_|source|note|fixme|check_date|ref:|wikimedia|wikipedia|wikidata|website|url|image|layer$|area$|type$|id$|@)|:wikidata$|:wikipedia$/;
 
 const MAX_FACTS = 8;
+/** Room for a storm report or a detour, which end in what matters. */
+const MAX_FACT_CHARS = 280;
 const EARTH_RADIUS_KM = 6371;
 
 const text = (value) => {
@@ -502,6 +504,20 @@ function shipTypeName(code) {
   return msg('Other');
 }
 
+const ISO_MOMENT =
+  /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/;
+
+/** A fact that is a moment, to the minute or only its day. */
+function momentFact(at, dateOnly = false) {
+  const iso = new Date(at).toISOString();
+  return dateOnly
+    ? { value: iso.slice(0, 10), words: { date: at } }
+    : {
+        value: `${iso.slice(0, 10)} ${iso.slice(11, 16)} UTC`,
+        words: { dateTime: at },
+      };
+}
+
 export function formatFact(
   field,
   value,
@@ -529,13 +545,8 @@ export function formatFact(
     )
       return { value: '', age: Math.max(0, nowMs - number) };
     // When an alert starts and ends matters to the minute.
-    if (/^(Start|End)_?$/.test(field) && isEpochMs(number)) {
-      const iso = new Date(number).toISOString();
-      return {
-        value: `${iso.slice(0, 10)} ${iso.slice(11, 16)} UTC`,
-        words: { dateTime: number },
-      };
-    }
+    if (/^(Start|End)_?$|_DATETIME$/.test(field) && isEpochMs(number))
+      return momentFact(number);
     // Any other moment reads as a date.
     if (
       (/(Time|Ms|At)$/.test(field) || /_(date|dt)$/i.test(field)) &&
@@ -584,6 +595,10 @@ export function formatFact(
   }
   const raw = text(value);
   if (!raw) return null;
+  // A full timestamp reads as a moment, or as a day when it is midnight UTC,
+  // the way federal feeds write a date.
+  if (ISO_MOMENT.test(raw) && Number.isFinite(Date.parse(raw)))
+    return momentFact(Date.parse(raw), /T00:00:00(\.0+)?Z$/.test(raw));
   const coded = CODE_WORDS[field]?.[raw];
   if (coded)
     return said(coded, coded, null, {
@@ -592,7 +607,12 @@ export function formatFact(
   // Identifiers and names stay exactly as the feed gives them.
   const verbatim = KEY_FIELDS.includes(field) || TITLE_FIELDS.includes(field);
   const shown = verbatim ? raw : plainWord(raw);
-  return { value: shown.length > 80 ? `${shown.slice(0, 77)}…` : shown };
+  return {
+    value:
+      shown.length > MAX_FACT_CHARS
+        ? `${shown.slice(0, MAX_FACT_CHARS - 1)}…`
+        : shown,
+  };
 }
 
 /**

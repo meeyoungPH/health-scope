@@ -1,0 +1,61 @@
+{
+  "id": "nces-colleges",
+  "kind": "dataset",
+  "family": "infrastructure",
+  "title": "US colleges, universities and trade schools (NCES)",
+  "provider": "NCES",
+  "description": "About 6,400 institutions in the 2025-26 federal college list, including trade, beauty and other career schools. One point each, usually the main address, so branch campuses can be missing.",
+  "icon": "✎",
+  "maintainer": "github:parkmee",
+  "coverage": {
+    "countries": [
+      "US"
+    ],
+    "bbox": [
+      -180,
+      13,
+      -64,
+      72
+    ]
+  },
+  "source": {
+    "format": "arcgis",
+    "url": "https://services1.arcgis.com/Ua5sjt3LWTPigjyD/arcgis/rest/services/Postsecondary_School_Locations_Current/FeatureServer/0",
+    "query": {
+      "outFields": "NAME,STREET,CITY,STATE,NMCNTY",
+      "orderByFields": "OBJECTID"
+    },
+    "fetch": "browser-direct",
+    "cacheSeconds": 86400,
+    "maxBytes": 8388608,
+    "maxFeatures": 8000,
+    "maxPages": 5
+  },
+  "display": {
+    "color": "#7f8cff",
+    "label": "NAME",
+    "fields": [
+      "STREET",
+      "CITY"
+    ],
+    "fieldLabels": {
+      "STREET": "Address",
+      "CITY": "City",
+      "STATE": "State",
+      "NMCNTY": "County"
+    }
+  },
+  "freshness": {
+    "cadence": "yearly"
+  },
+  "licence": {
+    "name": "US Department of Education data: U.S. public domain",
+    "url": "https://nces.ed.gov/programs/edge/Geographic/SchoolLocations"
+  },
+  "attribution": {
+    "text": "National Center for Education Statistics, EDGE postsecondary schools, 2025-26",
+    "url": "https://nces.ed.gov/programs/edge/Geographic/SchoolLocations"
+  },
+  "status": "community",
+  "reviewed": "2026-12-24"
+}

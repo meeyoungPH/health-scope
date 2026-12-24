@@ -1,0 +1,100 @@
+{
+  "id": "nces-public-schools",
+  "kind": "dataset",
+  "family": "infrastructure",
+  "title": "US public schools (NCES)",
+  "provider": "NCES",
+  "description": "Public schools in the 2024-25 federal school list, in view below 150 km. Leaves out online-only, inactive and not-yet-open schools. Does not show whether a school is open today.",
+  "icon": "✎",
+  "maintainer": "github:parkmee",
+  "coverage": {
+    "countries": [
+      "US"
+    ],
+    "bbox": [
+      -180,
+      13,
+      -64,
+      72
+    ]
+  },
+  "source": {
+    "format": "arcgis",
+    "url": "https://services1.arcgis.com/Ua5sjt3LWTPigjyD/arcgis/rest/services/School_Characteristics_Current/FeatureServer/1",
+    "query": {
+      "where": "SY_STATUS_TEXT NOT IN ('Inactive','Future') AND VIRTUAL <> 'Full Virtual'",
+      "outFields": "SCH_NAME,SCHOOL_LEVEL,TOTAL,GSLO,GSHI,PHONE,LEA_NAME,LSTREET1,LCITY"
+    },
+    "codes": {
+      "TOTAL": {
+        "-1": "Not reported",
+        "-2": "Not reported",
+        "-9": "Not reported"
+      }
+    },
+    "fetch": "browser-direct",
+    "view": {
+      "maxAltitudeM": 150000,
+      "window": "visible",
+      "sample": [
+        -84.5,
+        33.65,
+        -84.3,
+        33.85
+      ]
+    },
+    "cacheSeconds": 86400,
+    "maxBytes": 16777216,
+    "maxFeatures": 6000,
+    "maxPages": 3
+  },
+  "display": {
+    "color": "#8a94a6",
+    "label": "SCH_NAME",
+    "fields": [
+      "SCHOOL_LEVEL",
+      "TOTAL"
+    ],
+    "fieldLabels": {
+      "SCHOOL_LEVEL": "Level",
+      "TOTAL": "Students",
+      "GSLO": "Lowest grade",
+      "GSHI": "Highest grade",
+      "PHONE": "Phone",
+      "LEA_NAME": "School district",
+      "LSTREET1": "Address",
+      "LCITY": "City",
+      "SCH_NAME": "Name"
+    },
+    "colorBy": {
+      "field": "SCHOOL_LEVEL",
+      "colors": {
+        "Prekindergarten": "#ffc23d",
+        "Elementary": "#5fd3a5",
+        "Middle": "#4fa3ff",
+        "High": "#c9a0ff",
+        "Secondary": "#c9a0ff"
+      },
+      "labels": {
+        "Prekindergarten": "Preschool only",
+        "Elementary": "Elementary",
+        "Middle": "Middle",
+        "High": "High",
+        "Secondary": "High"
+      }
+    }
+  },
+  "freshness": {
+    "cadence": "yearly"
+  },
+  "licence": {
+    "name": "US Department of Education data: U.S. public domain",
+    "url": "https://nces.ed.gov/programs/edge/Geographic/SchoolLocations"
+  },
+  "attribution": {
+    "text": "National Center for Education Statistics, EDGE public schools, 2024-25",
+    "url": "https://nces.ed.gov/programs/edge/Geographic/SchoolLocations"
+  },
+  "status": "community",
+  "reviewed": "2026-12-24"
+}

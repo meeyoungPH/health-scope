@@ -480,16 +480,30 @@ function jsonCandidates(payload, { records, columns } = {}) {
  * area without an outline are left out. County codes regain the leading zero
  * that sources storing them as numbers drop.
  * @param {unknown} payload Parsed JSON.
- * @param {{ records?: string, join: { shapes: string, key: string } }} source
+ * A key made of two fields (state and county code) is joined in order.
+ * `join.gather` draws an area with several records once: the foremost class in
+ * `first.values` leads (the source's order decides within a class), and `as`
+ * lists them all, each as "one field (the other)".
+ * @param {{ records?: string, join: { shapes: string, key: string|string[], gather?: object } }} source
  * @param {Map<string, { area: string, geometry: object }>} shapes
  */
-export function joinedCandidates(payload, { records, join }, shapes) {
+export function joinedCandidates(
+  payload,
+  { records, join, withinDays: recent },
+  shapes,
+  now = Date.now(),
+) {
   const list = records ? readPath(payload, records) : payload;
   if (!Array.isArray(list))
     throw new LibraryFormatError('JSON has no record list to join');
   const features = [];
-  for (const record of list) {
-    const code = String(record?.[join.key] ?? '').trim();
+  for (const row of list) {
+    // An ArcGIS answer without geometry keeps each row's fields one level down.
+    const record = row?.attributes ?? row;
+    const code = [join.key]
+      .flat()
+      .map((key) => String(record?.[key] ?? '').trim())
+      .join('');
     const shape = shapes.get(
       join.shapes === 'us-counties' ? code.padStart(5, '0') : code,
     );
@@ -502,7 +516,86 @@ export function joinedCandidates(payload, { records, join }, shapes) {
   }
   if (list.length && !features.length)
     throw new LibraryFormatError('no record matches an outline');
-  return features;
+  const current = recent ? withinDays(features, recent, now) : features;
+  return join.gather
+    ? gatherByArea(current, join.gather, [join.key].flat())
+    : current;
+}
+
+const gatherByArea = (features, gather, keys) =>
+  gatherRecords(features, gather, ({ properties }) => properties.area, keys);
+
+/** Records of one place, told apart by name and position, drawn once. */
+const gatherByPlace = (features, gather, label) =>
+  gatherRecords(
+    features.filter(({ geometry }) => geometry),
+    gather,
+    ({ geometry, properties }) =>
+      JSON.stringify([properties[label], geometry.coordinates]),
+  );
+
+function gatherRecords(
+  features,
+  { as, fields: [what, which], first },
+  groupOf,
+  keys = [],
+) {
+  const groups = new Map();
+  for (const feature of features) {
+    const group = groupOf(feature);
+    if (!groups.has(group)) groups.set(group, []);
+    groups.get(group).push(feature);
+  }
+  const place = ({ properties }) => {
+    const index = first.values.indexOf(properties[first.field]);
+    return index < 0 ? first.values.length : index;
+  };
+  return [...groups.values()].map((group) => {
+    const [lead] = [...group].sort((a, b) => place(a) - place(b));
+    const all = group.map(
+      ({ properties }) => `${properties[what]} (${properties[which]})`,
+    );
+    const properties = {
+      ...lead.properties,
+      [as]: [...new Set(all)].join('; '),
+    };
+    // The place's name and the list say what these did.
+    for (const field of [which, ...keys]) delete properties[field];
+    return { ...lead, properties };
+  });
+}
+
+/**
+ * `source.only` keeps the records whose field holds one of the values, and
+ * `source.codes` spells out coded values (-999 → "Withheld for privacy").
+ * `source.keep` drops every field it does not name.
+ */
+function readableRecords(candidates, { only, keep, codes = {} }) {
+  const kept = only
+    ? candidates.filter((candidate) =>
+        only.values.includes(String(candidate?.properties?.[only.field])),
+      )
+    : candidates;
+  if (!keep && !Object.keys(codes).length) return kept;
+  return kept.map((candidate) => {
+    if (!candidate?.properties) return candidate;
+    const source = candidate.properties;
+    const properties = Object.fromEntries(
+      (keep ?? Object.keys(source)).map((field) => [field, source[field]]),
+    );
+    for (const [field, words] of Object.entries(codes))
+      if (Object.hasOwn(words, String(properties[field])))
+        properties[field] = words[String(properties[field])];
+    return { ...candidate, properties };
+  });
+}
+
+/** Records whose `field` date falls in the last `days`; undated ones go. */
+function withinDays(candidates, { field, days }, now) {
+  const since = now - days * 24 * 60 * 60_000;
+  return candidates.filter(
+    (candidate) => libraryFeatureTime(candidate?.properties, field) >= since,
+  );
 }
 
 /**
@@ -602,7 +695,8 @@ export function datasetRequestUrl(source) {
  * @param {(url: string, budget: { remainingBytes: number }) => Promise<string>} readPage
  * @param {{ bbox?: number[]|null }} [options] A view-bounded ArcGIS load's
  *   `[west, south, east, north]`. `loadShapes` reads the outlines a
- *   `source.join` names.
+ *   `source.join` names; `now` is the moment `source.withinDays` and work
+ *   zone dates are read against.
  * @returns {Promise<{ type: 'FeatureCollection', features: object[], dropped: number, truncated: boolean }>}
  */
 export async function loadLibraryDataset(
@@ -610,6 +704,7 @@ export async function loadLibraryDataset(
   readPage,
   {
     bbox = null,
+    now = Date.now(),
     loadShapes = async (name) => (await import('./shapes.js')).loadShapes(name),
   } = {},
 ) {
@@ -639,13 +734,30 @@ export async function loadLibraryDataset(
         break;
       }
     }
+  } else if (source.format === 'wzdx') {
+    const { wzdxFeedUrls, wzdxCandidates } = await import('./wzdx.js');
+    const registry = parseLibraryJson(
+      await readPage(datasetRequestUrl(source), budget),
+    );
+    // Each agency answers for itself: one that fails leaves the map partial.
+    const read = await Promise.allSettled(
+      wzdxFeedUrls(registry, source.feeds).map(async ({ area, url }) => {
+        if (!url) throw new LibraryFormatError('feed is not in the registry');
+        const text = await readPage(url, { remainingBytes: source.maxBytes });
+        return wzdxCandidates(parseLibraryJson(text), { area, now });
+      }),
+    );
+    if (read.every(({ status }) => status === 'rejected'))
+      throw new LibraryFormatError('no work zone feed answered');
+    truncated = read.some(({ status }) => status === 'rejected');
+    for (const { value } of read) if (value) candidates.push(...value);
   } else if (source.join) {
     const [text, shapes] = await Promise.all([
       readPage(datasetRequestUrl(source), budget),
       loadShapes(source.join.shapes),
     ]);
     candidates.push(
-      ...joinedCandidates(parseLibraryJson(text), source, shapes),
+      ...joinedCandidates(parseLibraryJson(text), source, shapes, now),
     );
   } else {
     const parsed = parseLibraryBody(
@@ -656,10 +768,14 @@ export async function loadLibraryDataset(
     candidates.push(...parsed.candidates);
   }
   const freshness = entry.freshness;
+  const readable = readableRecords(candidates, source);
+  const records = source.gather
+    ? gatherByPlace(readable, source.gather, display.label)
+    : readable;
   const kept =
     freshness?.latestPer && freshness.field
-      ? latestFeaturePerSite(candidates, freshness.field, freshness.latestPer)
-      : candidates;
+      ? latestFeaturePerSite(records, freshness.field, freshness.latestPer)
+      : records;
   const bounded = boundLibraryFeatures(kept, {
     maxFeatures: source.maxFeatures,
     display,

@@ -28,6 +28,7 @@ export const DATASET_FORMATS = Object.freeze([
   'json',
   'arcgis',
   'geoparquet',
+  'wzdx',
 ]);
 
 /** Bundled outline sets `source.join` can give a source without geometry. */
@@ -210,6 +211,12 @@ const SOURCE_KEYS = new Set([
   'columns',
   'join',
   'records',
+  'withinDays',
+  'only',
+  'keep',
+  'codes',
+  'gather',
+  'feeds',
   'partitions',
   'view',
   'cacheSeconds',
@@ -324,6 +331,18 @@ function checkCoverage(coverage, errors) {
 function boundedInteger(value, min, max) {
   return Number.isInteger(value) && value >= min && value <= max;
 }
+
+/** `gather`: draw one place's several records once, and list them all. */
+const validGather = (gather) =>
+  isObject(gather) &&
+  Object.keys(gather).every((key) => ['as', 'fields', 'first'].includes(key)) &&
+  FIELD_PATTERN.test(gather.as ?? '') &&
+  Array.isArray(gather.fields) &&
+  gather.fields.length === 2 &&
+  gather.fields.every((field) => FIELD_PATTERN.test(field ?? '')) &&
+  FIELD_PATTERN.test(gather.first?.field ?? '') &&
+  Array.isArray(gather.first?.values) &&
+  gather.first.values.every((value) => isText(value, 80));
 
 function checkSource(entry, errors) {
   const { source, kind } = entry;
@@ -468,18 +487,112 @@ function checkSource(entry, errors) {
         'source.columns needs lat and lon column names (csv or json only)',
       );
   }
+  if (source.withinDays !== undefined) {
+    const { withinDays } = source;
+    const valid =
+      isObject(withinDays) &&
+      Object.keys(withinDays).every((key) => ['field', 'days'].includes(key)) &&
+      FIELD_PATTERN.test(withinDays.field ?? '') &&
+      boundedInteger(withinDays.days, 1, 3660);
+    if (!valid || source.join === undefined)
+      errors.push(
+        'source.withinDays needs a date field and days (1–3660), with source.join',
+      );
+  }
+  if (
+    source.only !== undefined &&
+    !(
+      kind === 'dataset' &&
+      isObject(source.only) &&
+      Object.keys(source.only).every((key) =>
+        ['field', 'values'].includes(key),
+      ) &&
+      FIELD_PATTERN.test(source.only.field ?? '') &&
+      Array.isArray(source.only.values) &&
+      source.only.values.length > 0 &&
+      source.only.values.every((value) => isText(value, 80))
+    )
+  )
+    errors.push('source.only needs a field and the values to keep (datasets)');
+  if (
+    source.keep !== undefined &&
+    !(
+      kind === 'dataset' &&
+      Array.isArray(source.keep) &&
+      source.keep.length > 0 &&
+      source.keep.every((field) => FIELD_PATTERN.test(field ?? ''))
+    )
+  )
+    errors.push('source.keep lists the fields to keep (datasets)');
+  if (
+    source.codes !== undefined &&
+    !(
+      kind === 'dataset' &&
+      isObject(source.codes) &&
+      Object.entries(source.codes).every(
+        ([field, words]) =>
+          FIELD_PATTERN.test(field) &&
+          isObject(words) &&
+          Object.values(words).every((word) => isText(word, 80)),
+      )
+    )
+  )
+    errors.push('source.codes maps fields to { code: words } (datasets)');
+  if (
+    source.gather !== undefined &&
+    !(
+      ['json', 'csv'].includes(source.format) &&
+      source.join === undefined &&
+      isText(entry.display?.label, 64) &&
+      validGather(source.gather)
+    )
+  )
+    errors.push(
+      'source.gather needs as, two fields and first, with display.label (json or csv points; with source.join use join.gather)',
+    );
+  if ((source.format === 'wzdx') !== (source.feeds !== undefined))
+    errors.push('source.feeds and format wzdx go together');
+  else if (source.feeds !== undefined) {
+    // The hosts are the allowlist: the registry only supplies each address.
+    const valid =
+      source.fetch === 'proxied' &&
+      Array.isArray(source.feeds) &&
+      source.feeds.length > 0 &&
+      source.feeds.length <= 60 &&
+      source.feeds.every(
+        (feed) =>
+          isObject(feed) &&
+          Object.keys(feed).every((key) =>
+            ['name', 'host', 'area'].includes(key),
+          ) &&
+          isText(feed.name, 64) &&
+          isText(feed.area, 60) &&
+          libraryUpstreamUrl(`https://${feed.host}/`)?.host === feed.host,
+      );
+    if (!valid)
+      errors.push(
+        'source.feeds needs a name, host and area for each feed, and fetch proxied',
+      );
+  }
   if (source.join !== undefined) {
     const { join } = source;
+    const keys = Array.isArray(join?.key) ? join.key : [join?.key];
+    const { gather } = join ?? {};
     const valid =
       source.format === 'json' &&
       source.columns === undefined &&
       isObject(join) &&
-      Object.keys(join).every((key) => ['shapes', 'key'].includes(key)) &&
+      Object.keys(join).every((key) =>
+        ['shapes', 'key', 'gather'].includes(key),
+      ) &&
       JOIN_SHAPES.includes(join.shapes) &&
-      FIELD_PATTERN.test(join.key ?? '');
+      keys.length > 0 &&
+      keys.length <= 2 &&
+      keys.every((key) => FIELD_PATTERN.test(key ?? '')) &&
+      (gather === undefined || validGather(gather));
     if (!valid)
       errors.push(
-        `source.join needs shapes (${JOIN_SHAPES.join(', ')}) and a key field (json only, without columns)`,
+        `source.join needs shapes (${JOIN_SHAPES.join(', ')}) and a key field or two, with an optional gather (json only, without columns)`,
       );
   }
   if (source.bounded !== undefined) {

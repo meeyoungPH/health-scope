@@ -430,3 +430,93 @@ test('a feature named by its class goes by the legend words', () => {
     'Heavy smoke',
   );
 });
+
+test('an area with several recent records draws once and lists them all', async () => {
+  const { source, display, freshness } = libraryEntry(
+    'fema-disaster-declarations',
+  );
+  const row = (declarationType, day, incidentType, number, county = '121') => ({
+    declarationType,
+    declarationDate: `${day}T00:00:00.000Z`,
+    incidentType,
+    femaDeclarationString: number,
+    fipsStateCode: '13',
+    fipsCountyCode: county,
+    lastRefresh: '2026-12-12T12:00:00.000Z',
+  });
+  const { features } = await loadLibraryDataset(
+    { source, display, freshness },
+    async () =>
+      JSON.stringify({
+        DisasterDeclarationsSummaries: [
+          row('EM', '2026-12-01', 'Flood', 'EM-2-GA'),
+          row('DR', '2026-10-01', 'Hurricane', 'DR-1-GA'),
+          row('DR', '2026-01-01', 'Winter Storm', 'DR-0-GA'),
+          row('DR', '2026-10-01', 'Hurricane', 'DR-1-GA', '000'),
+        ],
+      }),
+    {
+      now: Date.UTC(2026, 11, 24),
+      loadShapes: async () =>
+        new Map([
+          [
+            '13121',
+            {
+              area: 'Fulton County, GA',
+              geometry: { type: 'Point', coordinates: [-84, 33] },
+            },
+          ],
+        ]),
+    },
+  );
+  assert.equal(features.length, 1);
+  const { properties } = features[0];
+  assert.equal(properties.__gevColorKey, 'DR');
+  assert.equal(properties.declarations, 'Flood (EM-2-GA); Hurricane (DR-1-GA)');
+  assert.equal('fipsCountyCode' in properties, false);
+});
+
+test('coded values are spelled out and one place is drawn once', async () => {
+  const place = { name: 'A', lat: 1, lon: 2, status: 'Open', extra: 'x' };
+  const rows = [
+    { ...place, program: 2, slots: 16 },
+    { ...place, program: 1, slots: 45 },
+    { ...place, program: 1, slots: 9, status: 'Closed' },
+    { ...place, name: 'B', program: 2, slots: -9 },
+  ];
+  const { features } = await loadLibraryDataset(
+    {
+      source: {
+        format: 'json',
+        url: 'https://example.gov/centers.json',
+        only: { field: 'status', values: ['Open'] },
+        keep: ['name', 'program', 'slots'],
+        codes: {
+          program: { 1: 'Preschool', 2: 'Infants' },
+          slots: { '-9': 'not reported' },
+        },
+        gather: {
+          as: 'programs',
+          fields: ['program', 'slots'],
+          first: { field: 'program', values: ['Preschool', 'Infants'] },
+        },
+        maxBytes: 4096,
+        maxFeatures: 10,
+      },
+      display: { label: 'name', fields: ['programs'] },
+    },
+    async () => JSON.stringify(rows),
+  );
+  assert.deepEqual(
+    features.map(({ properties }) => [
+      properties.name,
+      properties.program,
+      properties.programs,
+      properties.extra,
+    ]),
+    [
+      ['A', 'Preschool', 'Infants (16); Preschool (45)', undefined],
+      ['B', 'Infants', 'Infants (not reported)', undefined],
+    ],
+  );
+});

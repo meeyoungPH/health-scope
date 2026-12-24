@@ -1,0 +1,87 @@
+{
+  "id": "noaa-storm-reports",
+  "kind": "dataset",
+  "family": "events",
+  "title": "Storm damage reports, past week (NOAA)",
+  "provider": "NOAA",
+  "description": "Tornadoes, floods, wind damage and other harm reported to the National Weather Service. Early reports, so counts and places can change. Snow, hail and gust readings show only if someone was hurt.",
+  "icon": "⚑",
+  "maintainer": "github:parkmee",
+  "coverage": {
+    "countries": [
+      "US"
+    ],
+    "bbox": [
+      -180,
+      13,
+      -64,
+      72
+    ]
+  },
+  "source": {
+    "format": "arcgis",
+    "url": "https://services9.arcgis.com/RHVPKKiFTONKtxq3/arcgis/rest/services/NOAA_storm_reports_v1/FeatureServer/4",
+    "query": {
+      "where": "INCIDENT_TYPE NOT IN ('Snow','Hail','Wind Gust','Rain','Heavy Rain') OR FATALITIES > 0 OR INJURIES > 0",
+      "outFields": "INCIDENT_TYPE,INCIDENT_DATETIME,FATALITIES,INJURIES,LOCATION,COMMENTS,SOURCE,ISSUANCE"
+    },
+    "fetch": "browser-direct",
+    "cacheSeconds": 900,
+    "maxBytes": 8388608,
+    "maxFeatures": 3000,
+    "maxPages": 3
+  },
+  "display": {
+    "color": "#a0aec0",
+    "label": "INCIDENT_TYPE",
+    "fields": [
+      "LOCATION",
+      "COMMENTS"
+    ],
+    "fieldLabels": {
+      "INCIDENT_TYPE": "Type",
+      "INCIDENT_DATETIME": "Happened",
+      "FATALITIES": "Deaths reported",
+      "INJURIES": "Injuries reported",
+      "LOCATION": "Place",
+      "COMMENTS": "What was reported",
+      "SOURCE": "Reported by",
+      "ISSUANCE": "Report issued"
+    },
+    "rank": {
+      "field": "INCIDENT_DATETIME",
+      "order": "desc"
+    },
+    "colorBy": {
+      "field": "INCIDENT_TYPE",
+      "colors": {
+        "Tornado": "#d03b3b",
+        "Flash Flood": "#2f7fd6",
+        "Flood": "#2f7fd6",
+        "Wind Damage": "#ec835a",
+        "Lightning": "#ffc23d"
+      },
+      "labels": {
+        "Tornado": "Tornado",
+        "Flash Flood": "Flood",
+        "Flood": "Flood",
+        "Wind Damage": "Wind damage",
+        "Lightning": "Lightning"
+      }
+    }
+  },
+  "freshness": {
+    "field": "ISSUANCE",
+    "cadence": "live"
+  },
+  "licence": {
+    "name": "NOAA data: U.S. public domain",
+    "url": "https://www.weather.gov/disclaimer"
+  },
+  "attribution": {
+    "text": "NOAA National Weather Service local storm reports, served by Esri",
+    "url": "https://www.spc.noaa.gov/climo/reports/"
+  },
+  "status": "community",
+  "reviewed": "2026-12-24"
+}

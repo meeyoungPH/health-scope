@@ -1,0 +1,105 @@
+{
+  "id": "fema-disaster-declarations",
+  "kind": "dataset",
+  "family": "events",
+  "title": "Federal disaster declarations, past 6 months (FEMA)",
+  "provider": "FEMA",
+  "description": "Counties declared a disaster, emergency or fire in the past 180 days. A declaration means federal aid is approved. It does not measure damage. Tribal reservations have no outline here.",
+  "icon": "⚑",
+  "maintainer": "github:parkmee",
+  "coverage": {
+    "countries": [
+      "US"
+    ],
+    "bbox": [
+      -180,
+      13,
+      -64,
+      72
+    ]
+  },
+  "source": {
+    "format": "json",
+    "url": "https://www.fema.gov/api/open/v2/DisasterDeclarationsSummaries",
+    "records": "DisasterDeclarationsSummaries",
+    "query": {
+      "$select": "femaDeclarationString,declarationType,declarationDate,incidentType,declarationTitle,incidentBeginDate,incidentEndDate,fipsStateCode,fipsCountyCode,lastRefresh",
+      "$orderby": "declarationDate desc",
+      "$top": "4000"
+    },
+    "withinDays": {
+      "field": "declarationDate",
+      "days": 180
+    },
+    "join": {
+      "shapes": "us-counties",
+      "key": [
+        "fipsStateCode",
+        "fipsCountyCode"
+      ],
+      "gather": {
+        "as": "declarations",
+        "fields": [
+          "incidentType",
+          "femaDeclarationString"
+        ],
+        "first": {
+          "field": "declarationType",
+          "values": [
+            "DR",
+            "EM",
+            "FM"
+          ]
+        }
+      }
+    },
+    "fetch": "browser-direct",
+    "cacheSeconds": 1200,
+    "maxBytes": 4194304,
+    "maxFeatures": 3300
+  },
+  "display": {
+    "color": "#8a94a6",
+    "label": "area",
+    "fields": [
+      "declarationType",
+      "declarations"
+    ],
+    "fieldLabels": {
+      "declarationType": "Declaration",
+      "declarations": "All in the past 6 months",
+      "incidentType": "Kind of incident",
+      "declarationTitle": "FEMA's title",
+      "declarationDate": "Declared",
+      "incidentBeginDate": "Incident began",
+      "incidentEndDate": "Incident ended"
+    },
+    "colorBy": {
+      "field": "declarationType",
+      "colors": {
+        "DR": "#d03b3b",
+        "EM": "#ec835a",
+        "FM": "#ffc23d"
+      },
+      "labels": {
+        "DR": "Major disaster",
+        "EM": "Emergency",
+        "FM": "Fire management aid"
+      }
+    }
+  },
+  "freshness": {
+    "field": "lastRefresh",
+    "cadence": "daily"
+  },
+  "licence": {
+    "name": "OpenFEMA terms: free to use, citation required",
+    "url": "https://www.fema.gov/about/openfema/terms-conditions"
+  },
+  "attribution": {
+    "text": "FEMA, OpenFEMA Disaster Declarations Summaries. FEMA and the federal government cannot vouch for the data or analyses derived from these data after retrieval.",
+    "url": "https://www.fema.gov/about/openfema/disaster-declarations-summaries"
+  },
+  "status": "community",
+  "reviewed": "2026-12-24"
+}

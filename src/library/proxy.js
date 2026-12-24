@@ -9,7 +9,7 @@
  *   GET <base>/index/<id>                a partitioned GeoParquet's index
  *
  * The browser names an entry id, never a URL: every upstream request is built
- * from that entry's manifest and stays on its host, so the allowlist is
+ * from that entry's manifest and stays on the hosts it names, so the allowlist is
  * exactly the catalog. Redirects are refused, bodies are capped while
  * streaming, keys come from the server's environment and upstream error text
  * is never returned.
@@ -207,12 +207,17 @@ export function createLibraryHandler({
     entry.kind !== 'pack' &&
     (entry.source.fetch === 'proxied' || proxied(entry) === true);
 
-  /** The upstream request for `url`, on the manifest's host only. */
+  /** The upstream request for `url`, on the manifest's hosts only. */
   async function upstream(entry, url, { timeoutMs, signal, headers = {} }) {
-    // Defense in depth: every derived request stays on the manifest's host.
+    // Defense in depth: every derived request stays on a host the manifest
+    // names: its source's, or one of its feeds'.
     const target = libraryUpstreamUrl(url);
     const declared = libraryUpstreamUrl(entry.source.url);
-    if (!target || !declared || target.host !== declared.host)
+    const hosts = [
+      declared?.host,
+      ...(entry.source.feeds ?? []).map(({ host }) => host),
+    ];
+    if (!target || !declared || !hosts.includes(target.host))
       throw Object.assign(new Error('off_manifest_host'), { status: 502 });
     const keyHeaders = {};
     const keyed = withKey(url, entry.source.key, env, keyHeaders);

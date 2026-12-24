@@ -22,6 +22,7 @@ import cctvNycDot from './entries/cctv-nyc-dot.json' with { type: 'json' };
 import cdcHospitalBedsState from './entries/cdc-hospital-beds-state.json' with { type: 'json' };
 import cdcRespiratoryEdVisits from './entries/cdc-respiratory-ed-visits.json' with { type: 'json' };
 import cdcSvi2022County from './entries/cdc-svi-2022-county.json' with { type: 'json' };
+import censusEmergencyContextCounty from './entries/census-emergency-context-county.json' with { type: 'json' };
 import ctStatewideImagery from './entries/ct-statewide-imagery.json' with { type: 'json' };
 import dakotaCountyMn from './entries/dakota-county-mn.json' with { type: 'json' };
 import dcStatewideImagery from './entries/dc-statewide-imagery.json' with { type: 'json' };
@@ -37,6 +38,7 @@ import epaWaterSystems from './entries/epa-water-systems.json' with { type: 'jso
 import epcEnglandWales from './entries/epc-england-wales.json' with { type: 'json' };
 import faaAirportsHeliports from './entries/faa-airports-heliports.json' with { type: 'json' };
 import femaDialysisCenters from './entries/fema-dialysis-centers.json' with { type: 'json' };
+import femaDisasterDeclarations from './entries/fema-disaster-declarations.json' with { type: 'json' };
 import femaOpenShelters from './entries/fema-open-shelters.json' with { type: 'json' };
 import femaUsaStructures from './entries/fema-usa-structures.json' with { type: 'json' };
 import gbifOccurrenceDensity from './entries/gbif-occurrence-density.json' with { type: 'json' };
@@ -48,6 +50,7 @@ import gvpHoloceneVolcanoes from './entries/gvp-holocene-volcanoes.json' with { 
 import hhsEmpowerCounty from './entries/hhs-empower-county.json' with { type: 'json' };
 import hrsaCmsHospitals from './entries/hrsa-cms-hospitals.json' with { type: 'json' };
 import hrsaCmsNursingHomes from './entries/hrsa-cms-nursing-homes.json' with { type: 'json' };
+import hrsaHealthCenters from './entries/hrsa-health-centers.json' with { type: 'json' };
 import iaStatewideImagery from './entries/ia-statewide-imagery.json' with { type: 'json' };
 import idStatewideImagery from './entries/id-statewide-imagery.json' with { type: 'json' };
 import ignOrthophotosFrance from './entries/ign-orthophotos-france.json' with { type: 'json' };
@@ -86,11 +89,15 @@ import naip from './entries/naip.json' with { type: 'json' };
 import nasaBlackMarble from './entries/nasa-black-marble.json' with { type: 'json' };
 import nasaEonetEvents from './entries/nasa-eonet-events.json' with { type: 'json' };
 import ncStatewideImagery from './entries/nc-statewide-imagery.json' with { type: 'json' };
+import ncesColleges from './entries/nces-colleges.json' with { type: 'json' };
+import ncesPrivateSchools from './entries/nces-private-schools.json' with { type: 'json' };
+import ncesPublicSchools from './entries/nces-public-schools.json' with { type: 'json' };
 import nctcogTx from './entries/nctcog-tx.json' with { type: 'json' };
 import ndStatewideImagery from './entries/nd-statewide-imagery.json' with { type: 'json' };
 import newOrleansRpcLa from './entries/new-orleans-rpc-la.json' with { type: 'json' };
 import nhStatewideImagery from './entries/nh-statewide-imagery.json' with { type: 'json' };
 import njStatewideImagery from './entries/nj-statewide-imagery.json' with { type: 'json' };
+import noaaStormReports from './entries/noaa-storm-reports.json' with { type: 'json' };
 import noaaTideStations from './entries/noaa-tide-stations.json' with { type: 'json' };
 import noaaWildfireSmoke from './entries/noaa-wildfire-smoke.json' with { type: 'json' };
 import nrwDop from './entries/nrw-dop.json' with { type: 'json' };
@@ -104,6 +111,7 @@ import nwsSevereAlerts from './entries/nws-severe-alerts.json' with { type: 'jso
 import nyStatewideImagery from './entries/ny-statewide-imagery.json' with { type: 'json' };
 import oaklandCountyMi from './entries/oakland-county-mi.json' with { type: 'json' };
 import ohStatewideImagery from './entries/oh-statewide-imagery.json' with { type: 'json' };
+import ohsHeadStartCenters from './entries/ohs-head-start-centers.json' with { type: 'json' };
 import orStatewideImagery from './entries/or-statewide-imagery.json' with { type: 'json' };
 import paStatewideImagery from './entries/pa-statewide-imagery.json' with { type: 'json' };
 import plOrtofotomapa from './entries/pl-ortofotomapa.json' with { type: 'json' };
@@ -114,6 +122,8 @@ import riStatewideImagery from './entries/ri-statewide-imagery.json' with { type
 import swisstopoSwissimage from './entries/swisstopo-swissimage.json' with { type: 'json' };
 import txStatewideImagery from './entries/tx-statewide-imagery.json' with { type: 'json' };
 import unionCountyOh from './entries/union-county-oh.json' with { type: 'json' };
+import usdaFarmsCounty from './entries/usda-farms-county.json' with { type: 'json' };
+import usdotWorkZones from './entries/usdot-work-zones.json' with { type: 'json' };
 import usgsFireEmsStations from './entries/usgs-fire-ems-stations.json' with { type: 'json' };
 import usgsHydrography from './entries/usgs-hydrography.json' with { type: 'json' };
 import usgsTopo from './entries/usgs-topo.json' with { type: 'json' };
@@ -140,6 +150,7 @@ export const LIBRARY_MANIFESTS = Object.freeze([
   cdcHospitalBedsState,
   cdcRespiratoryEdVisits,
   cdcSvi2022County,
+  censusEmergencyContextCounty,
   ctStatewideImagery,
   dakotaCountyMn,
   dcStatewideImagery,
@@ -155,6 +166,7 @@ export const LIBRARY_MANIFESTS = Object.freeze([
   epcEnglandWales,
   faaAirportsHeliports,
   femaDialysisCenters,
+  femaDisasterDeclarations,
   femaOpenShelters,
   femaUsaStructures,
   gbifOccurrenceDensity,
@@ -166,6 +178,7 @@ export const LIBRARY_MANIFESTS = Object.freeze([
   hhsEmpowerCounty,
   hrsaCmsHospitals,
   hrsaCmsNursingHomes,
+  hrsaHealthCenters,
   iaStatewideImagery,
   idStatewideImagery,
   ignOrthophotosFrance,
@@ -204,11 +217,15 @@ export const LIBRARY_MANIFESTS = Object.freeze([
   nasaBlackMarble,
   nasaEonetEvents,
   ncStatewideImagery,
+  ncesColleges,
+  ncesPrivateSchools,
+  ncesPublicSchools,
   nctcogTx,
   ndStatewideImagery,
   newOrleansRpcLa,
   nhStatewideImagery,
   njStatewideImagery,
+  noaaStormReports,
   noaaTideStations,
   noaaWildfireSmoke,
   nrwDop,
@@ -222,6 +239,7 @@ export const LIBRARY_MANIFESTS = Object.freeze([
   nyStatewideImagery,
   oaklandCountyMi,
   ohStatewideImagery,
+  ohsHeadStartCenters,
   orStatewideImagery,
   paStatewideImagery,
   plOrtofotomapa,
@@ -232,6 +250,8 @@ export const LIBRARY_MANIFESTS = Object.freeze([
   swisstopoSwissimage,
   txStatewideImagery,
   unionCountyOh,
+  usdaFarmsCounty,
+  usdotWorkZones,
   usgsFireEmsStations,
   usgsHydrography,
   usgsTopo,

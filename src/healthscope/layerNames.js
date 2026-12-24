@@ -15,6 +15,11 @@ const LAYERS = {
     words:
       'emergency, hazard, drought, flood, earthquake, cyclone, hurricane, volcano, wildfire',
   },
+  'lib-fema-disaster-declarations': {
+    name: 'US disaster declarations, past 6 months (FEMA)',
+    words:
+      'disaster declaration, declared disaster, federal disaster, major disaster, emergency declaration, federal aid, public assistance, individual assistance',
+  },
   'lib-cdc-respiratory-ed-visits': {
     name: 'Flu, COVID-19 and RSV emergency visits by US county (CDC)',
     words:
@@ -29,6 +34,16 @@ const LAYERS = {
     name: 'US hospitals (Medicare-certified)',
     words:
       'hospitals, health care, healthcare, medical center, emergency room, emergency department, beds, clinic, CMS, HRSA',
+  },
+  'lib-hrsa-health-centers': {
+    name: 'US community health centers (HRSA)',
+    words:
+      'community health centers, health centers, clinics, free clinic, sliding scale, uninsured, primary care, FQHC',
+  },
+  'lib-census-emergency-context-county': {
+    name: 'People who may need extra help, by US county (Census)',
+    words:
+      'vehicle, no vehicle, no car, limited English, language, uninsured, no internet, older adults, functional needs, access needs, sociodemographics, ACS',
   },
   'lib-fema-open-shelters': {
     name: 'Open emergency shelters (FEMA & Red Cross)',
@@ -53,6 +68,39 @@ const LAYERS = {
     name: 'Medicare patients who need powered devices (HHS emPOWER)',
     words:
       'vulnerable, at risk, power outage, electricity, oxygen, ventilator, medical equipment, elderly',
+  },
+  'lib-noaa-storm-reports': {
+    name: 'US storm damage reports, past week (NOAA)',
+    words: 'storm damage, storm reports, damage, injuries, deaths',
+  },
+  'lib-ohs-head-start-centers': {
+    name: 'Preschools: US Head Start centers (HHS)',
+    words:
+      'preschools, preschool, pre-k, head start, early head start, child care, childcare, day care, daycare, infants, toddlers, young children',
+  },
+  'lib-nces-public-schools': {
+    name: 'US public schools (NCES)',
+    words:
+      'schools, school, public schools, elementary school, middle school, high school, kindergarten, students, children, K-12, education',
+  },
+  'lib-nces-private-schools': {
+    name: 'US private schools (NCES)',
+    words: 'private schools, religious schools, independent schools',
+  },
+  'lib-nces-colleges': {
+    name: 'US universities, colleges and trade schools (NCES)',
+    words:
+      'universities, university, colleges, college, campus, higher education, trade schools, postsecondary',
+  },
+  'lib-usda-farms-county': {
+    name: 'Farms and livestock by US county (USDA 2022)',
+    words:
+      'farms, farm, farming, agriculture, livestock, cattle, cows, dairy, hogs, pigs, chickens, turkeys, poultry farms',
+  },
+  'lib-epa-superfund-sites': {
+    name: 'US Superfund hazardous waste sites (EPA)',
+    words:
+      'superfund, superfund sites, superfund site, hazardous waste, toxic waste, contaminated sites, contamination, chemicals, national priorities list, NPL, cleanup sites',
   },
   earthquakes: {
     name: 'Earthquakes, last 24 hours',
@@ -149,11 +197,12 @@ const LAYERS = {
   'lib-epa-water-systems': {
     name: 'US drinking water systems (EPA)',
     words:
-      'drinking water, water system, water supply, water utility, tap water, public water, boil water',
+      'drinking water, water system, water supply, water utility, tap water, public water, boil water, water treatment plants, water treatment',
   },
   'lib-epa-wastewater-plants': {
     name: 'US wastewater treatment plants (EPA)',
-    words: 'wastewater, sewage, sewer, sanitation, water treatment',
+    words:
+      'wastewater, sewage, sewer, sanitation, sewage treatment, water treatment plants, water treatment',
   },
   'lib-faa-airports-heliports': {
     name: 'US airports and medical heliports (FAA)',
@@ -163,6 +212,11 @@ const LAYERS = {
     name: 'US fire stations (USGS)',
     words:
       'fire stations, fire department, firefighters, first responders, emergency',
+  },
+  'lib-usdot-work-zones': {
+    name: 'Road closures and work zones, 21 US states (US DOT)',
+    words:
+      'road closures, closed roads, road closed, road work, construction, detour, highway, lane closures, work zones, WZDx',
   },
   'fra-rail-lines': { name: 'US rail lines (FRA)', words: 'trains, railroad' },
   'fra-rail-yards': { name: 'US rail yards (FRA)', words: 'trains, railroad' },
