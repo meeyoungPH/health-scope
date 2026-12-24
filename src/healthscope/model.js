@@ -483,6 +483,23 @@ export function wahisRecentlyUpdated(record, now = Date.now()) {
   );
 }
 
+/** GDACS events leave once GDACS last dated them more than this many days ago. */
+export const GDACS_RECENT_DAYS = 30;
+
+/**
+ * The server asks GDACS for recent events only, but its saved copy can age.
+ * A day of slack covers events that GDACS dates without a time zone.
+ */
+export function gdacsRecentlyUpdated(record, now = Date.now()) {
+  const dates = (record?.observations ?? [])
+    .map(({ toDateRaw }) => Date.parse(clean(toDateRaw).slice(0, 10)))
+    .filter(Number.isFinite);
+  return (
+    !dates.length ||
+    now - Math.max(...dates) <= (GDACS_RECENT_DAYS + 1) * 24 * 60 * 60 * 1000
+  );
+}
+
 export function filterEvents(
   records,
   {

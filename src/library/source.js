@@ -471,7 +471,8 @@ export function createLibrarySource({
    * @param {object} entry
    * @param {{ signal?: AbortSignal, bbox?: number[]|null }} [options] `bbox`
    *   bounds a view-bounded ArcGIS entry to the camera's box.
-   * @returns {Promise<{ features: object[], truncated: boolean }>}
+   * @returns {Promise<{ features: object[], outdated?: number, truncated: boolean }>}
+   *   `outdated` counts the records left out as no longer current.
    */
   async function loadDataset(entry, { signal, bbox = null } = {}) {
     if (requireCatalog && !offered.has(entry.id))
@@ -503,6 +504,7 @@ export function createLibrarySource({
       });
       return {
         features: bounded.features,
+        outdated: (Number(body?.outdated) || 0) + bounded.outdated,
         truncated: Boolean(body?.truncated) || bounded.truncated,
       };
     }
@@ -549,7 +551,11 @@ export function createLibrarySource({
       },
       { bbox },
     );
-    return { features: collection.features, truncated: collection.truncated };
+    return {
+      features: collection.features,
+      outdated: collection.outdated,
+      truncated: collection.truncated,
+    };
   }
 
   /** The tile URL template the imagery provider requests. */

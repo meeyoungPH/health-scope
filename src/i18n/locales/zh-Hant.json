@@ -4347,6 +4347,7 @@
   "checked {ago}": "{ago}檢查",
   "update time unknown": "更新時間未知",
   "{stale} of {total} not updated in {hours}h": "{total} 條中有 {stale} 條超過 {hours} 小時未更新",
+  "{count} out of date, not shown": "{count} 條已過時，未顯示",
   "Last updated": "最後更新",
   "data {ago}": "數據 {ago}",
   "{count}d ago": "{count} 天前",

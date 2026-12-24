@@ -97,6 +97,8 @@ test('one cached acquisition; outage preserves complete records and retrieval ti
   assert.equal(stale.stale, true);
   assert.equal(stale.retrievedAt, first.retrievedAt);
   assert.deepEqual(stale.records, first.records);
+  clock += 7 * 24 * 3_600_000;
+  await assert.rejects(service.get(), 'a copy over a week old is not shown');
 });
 test('complete absence retains prior notice as unlisted, never resolved; identity survives level change', async () => {
   let clock = 1_800_000_000_000,

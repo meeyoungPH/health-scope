@@ -518,6 +518,8 @@ layer" and nothing is fetched. Footprints are ground-clamped polygons (draped on
 Google 3D tiles too), without outlines. Zoom to layer lands straight above the
 manifest's `view.sample` area at 60 % of the altitude limit. View-bounded
 entries are ArcGIS or GeoParquet, and browser-direct, in this build.
+Records the manifest marks as no longer current (`freshness.current`: an age, an
+end time or both) are not drawn, and the row says how many were left out.
 
 `geoparquet` datasets are read in the browser with `hyparquet` (with `fzstd`
 for ZSTD), imported lazily on first use; only the columns an entry uses are

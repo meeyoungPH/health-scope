@@ -54,7 +54,10 @@
   "freshness": {
     "field": "obstime",
     "cadence": "live",
-    "staleAfterHours": 6
+    "current": {
+      "field": "obstime",
+      "withinHours": 6
+    }
   },
   "licence": {
     "name": "NWS data: U.S. public domain",

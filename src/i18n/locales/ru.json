@@ -4665,6 +4665,7 @@
   "checked {ago}": "проверено {ago}",
   "update time unknown": "время обновления неизвестно",
   "{stale} of {total} not updated in {hours}h": "{stale} из {total} не обновлялись {hours} ч",
+  "{count} out of date, not shown": "устарело и не показано: {count}",
   "Last updated": "Последнее обновление",
   "data {ago}": "данные {ago}",
   "{count}d ago": "{count} дн назад",

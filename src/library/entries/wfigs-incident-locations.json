@@ -4,7 +4,7 @@
   "family": "events",
   "title": "Active wildfire incidents (NIFC WFIGS)",
   "provider": "NIFC WFIGS",
-  "description": "Current interagency wildfire incident points with name, size, containment and personnel, from IRWIN. Pairs with the Fire Perimeters layer.",
+  "description": "Interagency wildfire incidents updated in the past 7 days, with name, size, containment and personnel, from IRWIN. Pairs with the Fire Perimeters layer.",
   "icon": "♨",
   "maintainer": "github:parkmee",
   "coverage": {
@@ -43,7 +43,11 @@
   "freshness": {
     "field": "ModifiedOnDateTime_dt",
     "cadence": "live",
-    "staleAfterHours": 24
+    "staleAfterHours": 24,
+    "current": {
+      "field": "ModifiedOnDateTime_dt",
+      "withinHours": 168
+    }
   },
   "licence": {
     "name": "NIFC open data: U.S. public domain",

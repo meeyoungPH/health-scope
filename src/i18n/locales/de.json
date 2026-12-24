@@ -4453,6 +4453,7 @@
   "checked {ago}": "geprüft {ago}",
   "update time unknown": "Aktualisierungszeit unbekannt",
   "{stale} of {total} not updated in {hours}h": "{stale} von {total} seit {hours} h nicht aktualisiert",
+  "{count} out of date, not shown": "{count} veraltet, nicht angezeigt",
   "Last updated": "Zuletzt aktualisiert",
   "data {ago}": "Daten {ago}",
   "{count}d ago": "vor {count} T",
