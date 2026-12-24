@@ -343,6 +343,28 @@
   scale: none;
 }
 
+/* A dark backing keeps the map credits readable over bright imagery. It sits
+   outside the line, whose height --credit-line-height follows. */
+:global(
+  body.healthscope-local
+    :is(#cesium-credits .cesium-widget-credits, #gev-credits)::before
+) {
+  position: absolute;
+  z-index: -1;
+  inset: -0.25rem;
+  border-radius: 0.4rem;
+  background: var(--hs-map-button);
+  content: '';
+}
+
+:global(
+  body.healthscope-local
+    :is(#cesium-credits, #gev-credits)
+    :is(a, .cesium-credit-expand-link, .gev-credits-expand)
+) {
+  color: #f2f5f7;
+}
+
 :global(body.healthscope-local #loading-screen) {
   padding-inline: calc(var(--hs-panel-width) + var(--hs-edge) * 2)
     var(--hs-edge);
