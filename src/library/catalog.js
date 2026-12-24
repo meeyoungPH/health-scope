@@ -89,6 +89,9 @@ import naip from './entries/naip.json' with { type: 'json' };
 import nasaBlackMarble from './entries/nasa-black-marble.json' with { type: 'json' };
 import nasaEonetEvents from './entries/nasa-eonet-events.json' with { type: 'json' };
 import ncStatewideImagery from './entries/nc-statewide-imagery.json' with { type: 'json' };
+import ncesColleges from './entries/nces-colleges.json' with { type: 'json' };
+import ncesPrivateSchools from './entries/nces-private-schools.json' with { type: 'json' };
+import ncesPublicSchools from './entries/nces-public-schools.json' with { type: 'json' };
 import nctcogTx from './entries/nctcog-tx.json' with { type: 'json' };
 import ndStatewideImagery from './entries/nd-statewide-imagery.json' with { type: 'json' };
 import newOrleansRpcLa from './entries/new-orleans-rpc-la.json' with { type: 'json' };
@@ -108,6 +111,7 @@ import nwsSevereAlerts from './entries/nws-severe-alerts.json' with { type: 'jso
 import nyStatewideImagery from './entries/ny-statewide-imagery.json' with { type: 'json' };
 import oaklandCountyMi from './entries/oakland-county-mi.json' with { type: 'json' };
 import ohStatewideImagery from './entries/oh-statewide-imagery.json' with { type: 'json' };
+import ohsHeadStartCenters from './entries/ohs-head-start-centers.json' with { type: 'json' };
 import orStatewideImagery from './entries/or-statewide-imagery.json' with { type: 'json' };
 import paStatewideImagery from './entries/pa-statewide-imagery.json' with { type: 'json' };
 import plOrtofotomapa from './entries/pl-ortofotomapa.json' with { type: 'json' };
@@ -118,6 +122,7 @@ import riStatewideImagery from './entries/ri-statewide-imagery.json' with { type
 import swisstopoSwissimage from './entries/swisstopo-swissimage.json' with { type: 'json' };
 import txStatewideImagery from './entries/tx-statewide-imagery.json' with { type: 'json' };
 import unionCountyOh from './entries/union-county-oh.json' with { type: 'json' };
+import usdaFarmsCounty from './entries/usda-farms-county.json' with { type: 'json' };
 import usdotWorkZones from './entries/usdot-work-zones.json' with { type: 'json' };
 import usgsFireEmsStations from './entries/usgs-fire-ems-stations.json' with { type: 'json' };
 import usgsHydrography from './entries/usgs-hydrography.json' with { type: 'json' };
@@ -212,6 +217,9 @@ export const LIBRARY_MANIFESTS = Object.freeze([
   nasaBlackMarble,
   nasaEonetEvents,
   ncStatewideImagery,
+  ncesColleges,
+  ncesPrivateSchools,
+  ncesPublicSchools,
   nctcogTx,
   ndStatewideImagery,
   newOrleansRpcLa,
@@ -231,6 +239,7 @@ export const LIBRARY_MANIFESTS = Object.freeze([
   nyStatewideImagery,
   oaklandCountyMi,
   ohStatewideImagery,
+  ohsHeadStartCenters,
   orStatewideImagery,
   paStatewideImagery,
   plOrtofotomapa,
@@ -241,6 +250,7 @@ export const LIBRARY_MANIFESTS = Object.freeze([
   swisstopoSwissimage,
   txStatewideImagery,
   unionCountyOh,
+  usdaFarmsCounty,
   usdotWorkZones,
   usgsFireEmsStations,
   usgsHydrography,

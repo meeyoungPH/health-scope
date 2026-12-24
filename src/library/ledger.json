@@ -115,5 +115,10 @@
   ["usdot-work-zones", "35"],
   ["hrsa-health-centers", "36"],
   ["census-emergency-context-county", "37"],
-  ["noaa-storm-reports", "38"]
+  ["noaa-storm-reports", "38"],
+  ["nces-public-schools", "39"],
+  ["nces-private-schools", "3a"],
+  ["nces-colleges", "3b"],
+  ["ohs-head-start-centers", "3c"],
+  ["usda-farms-county", "3d"]
 ]

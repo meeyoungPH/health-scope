@@ -26,6 +26,12 @@ export const PILOT_LIBRARY_ENTRIES = Object.freeze([
   'hrsa-health-centers',
   'census-emergency-context-county',
   'noaa-storm-reports',
+  'nces-public-schools',
+  'nces-private-schools',
+  'nces-colleges',
+  'ohs-head-start-centers',
+  'usda-farms-county',
+  'epa-superfund-sites',
 ]);
 
 export const PILOT_LAYER_GROUPS = [
@@ -47,6 +53,19 @@ export const PILOT_LAYER_GROUPS = [
       'lib-fema-dialysis-centers',
       'lib-hhs-empower-county',
     ],
+  },
+  {
+    label: 'Schools & child care',
+    ids: [
+      'lib-ohs-head-start-centers',
+      'lib-nces-public-schools',
+      'lib-nces-private-schools',
+      'lib-nces-colleges',
+    ],
+  },
+  {
+    label: 'Farms & hazardous sites',
+    ids: ['lib-usda-farms-county', 'lib-epa-superfund-sites'],
   },
   {
     label: 'Hazards & other events',
@@ -128,8 +147,8 @@ export const PILOT_LAYER_GROUPS = [
   },
 ];
 
-// Public-health events, hospitals, shelters, community vulnerability, hazards
-// and reference areas. Every other layer sits behind More layers until it is on.
+// Public-health events, hospitals, nursing homes, schools, shelters, water,
+// farms, community vulnerability, hazards and reference areas. Every other layer sits behind More layers until it is on.
 const PRIMARY_LAYER_IDS = new Set([
   'WAHIS',
   'GDACS',
@@ -153,6 +172,15 @@ const PRIMARY_LAYER_IDS = new Set([
   'lib-fema-disaster-declarations',
   'lib-usdot-work-zones',
   'lib-census-emergency-context-county',
+  'lib-hrsa-cms-nursing-homes',
+  'lib-ohs-head-start-centers',
+  'lib-nces-public-schools',
+  'lib-nces-private-schools',
+  'lib-nces-colleges',
+  'lib-epa-water-systems',
+  'lib-epa-wastewater-plants',
+  'lib-usda-farms-county',
+  'lib-epa-superfund-sites',
 ]);
 export const isSecondaryLayer = (id) => !PRIMARY_LAYER_IDS.has(id);
 
@@ -195,6 +223,7 @@ export function layerTopics(layerId) {
 }
 
 const CARE = 'M12 5v14M5 12h14';
+const SCHOOL = 'M3 9l9-4 9 4-9 4-9-4Zm4 2v5c3 2 7 2 10 0v-5';
 const neutralGlyphs = new Map([
   ['lib-fema-open-shelters', 'M4 19 12 5l8 14H4Zm8-6v6'],
   ['lib-hrsa-cms-hospitals', CARE],
@@ -207,6 +236,12 @@ const neutralGlyphs = new Map([
     'lib-epa-wastewater-plants',
     'M12 4c4 5 6 7 6 10a6 6 0 0 1-12 0c0-3 2-5 6-10Z',
   ],
+  ['lib-ohs-head-start-centers', SCHOOL],
+  ['lib-nces-public-schools', SCHOOL],
+  ['lib-nces-private-schools', SCHOOL],
+  ['lib-nces-colleges', SCHOOL],
+  ['lib-usda-farms-county', 'M4 20V10l8-6 8 6v10H4Zm5 0v-6h6v6'],
+  ['lib-epa-superfund-sites', 'M12 4 3 20h18L12 4Zm0 6v5m0 2.5v.1'],
   ['lib-faa-airports-heliports', 'M12 3v18M3 13l9-5 9 5M8 20l4-3 4 3'],
   ['lib-usgs-fire-ems-stations', 'M12 4v16M5 8l14 8M19 8 5 16'],
   ['cctv', 'M4 7h12v10H4zM16 11l4-3v8l-4-3'],

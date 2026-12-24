@@ -1,0 +1,116 @@
+{
+  "id": "usda-farms-county",
+  "kind": "dataset",
+  "family": "demographics",
+  "title": "Farms and livestock by county (USDA)",
+  "provider": "USDA",
+  "description": "Farm counts, cattle, hogs, chickens and turkeys, 2022. USDA does not publish where single farms are, and withholds numbers that could identify one. Connecticut is missing: its county lines changed.",
+  "icon": "❀",
+  "maintainer": "github:parkmee",
+  "coverage": {
+    "countries": [
+      "US"
+    ],
+    "bbox": [
+      -180,
+      13,
+      -64,
+      72
+    ]
+  },
+  "source": {
+    "format": "json",
+    "url": "https://services.arcgis.com/P3ePLMYs2RVChkJx/arcgis/rest/services/USDA_Census_of_Agriculture_2022_All/FeatureServer/0/query",
+    "records": "features",
+    "query": {
+      "where": "FRM_OPS_NUM_OF_OPS_TOT > 0",
+      "outFields": "FRM_OPS_NUM_OF_OPS_TOT,CATTLE_INCL_CLVS_INV,HOGS_INV_TOT,CHK_LAY_INV_TOT,CHK_BROL_INV,TURKEYS_INV_TOT,GEOID",
+      "returnGeometry": "false",
+      "resultType": "standard",
+      "resultRecordCount": "4000",
+      "f": "json"
+    },
+    "codes": {
+      "FRM_OPS_NUM_OF_OPS_TOT": {
+        "-999": "Withheld for privacy"
+      },
+      "CATTLE_INCL_CLVS_INV": {
+        "-999": "Withheld for privacy"
+      },
+      "HOGS_INV_TOT": {
+        "-999": "Withheld for privacy"
+      },
+      "CHK_LAY_INV_TOT": {
+        "-999": "Withheld for privacy"
+      },
+      "CHK_BROL_INV": {
+        "-999": "Withheld for privacy"
+      },
+      "TURKEYS_INV_TOT": {
+        "-999": "Withheld for privacy"
+      }
+    },
+    "join": {
+      "shapes": "us-counties",
+      "key": "GEOID"
+    },
+    "fetch": "browser-direct",
+    "cacheSeconds": 86400,
+    "maxBytes": 4194304,
+    "maxFeatures": 3300
+  },
+  "display": {
+    "color": "#8a94a6",
+    "label": "area",
+    "fields": [
+      "FRM_OPS_NUM_OF_OPS_TOT",
+      "CATTLE_INCL_CLVS_INV"
+    ],
+    "fieldLabels": {
+      "FRM_OPS_NUM_OF_OPS_TOT": "Farms",
+      "CATTLE_INCL_CLVS_INV": "Cattle and calves",
+      "HOGS_INV_TOT": "Hogs",
+      "CHK_LAY_INV_TOT": "Egg-laying hens",
+      "CHK_BROL_INV": "Chickens raised for meat",
+      "TURKEYS_INV_TOT": "Turkeys",
+      "GEOID": "County code"
+    },
+    "colorBy": {
+      "field": "FRM_OPS_NUM_OF_OPS_TOT",
+      "breaks": [
+        0,
+        150,
+        300,
+        500,
+        800
+      ],
+      "colors": {
+        "0": "#edf8e9",
+        "150": "#bae4b3",
+        "300": "#74c476",
+        "500": "#31a354",
+        "800": "#006d2c"
+      },
+      "labels": {
+        "0": "Under 150 farms",
+        "150": "150–299",
+        "300": "300–499",
+        "500": "500–799",
+        "800": "800 or more"
+      }
+    }
+  },
+  "freshness": {
+    "cadence": "static"
+  },
+  "licence": {
+    "name": "USDA data: U.S. public domain",
+    "url": "https://www.usda.gov/policies-and-links"
+  },
+  "attribution": {
+    "text": "USDA National Agricultural Statistics Service, 2022 Census of Agriculture, served by Esri",
+    "url": "https://www.nass.usda.gov/AgCensus/"
+  },
+  "status": "community",
+  "reviewed": "2026-12-24"
+}

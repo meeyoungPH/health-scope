@@ -4,7 +4,7 @@
   "family": "infrastructure",
   "title": "Drinking water systems and areas served (EPA)",
   "provider": "EPA",
-  "description": "The community water system that serves each area, in view below 150 km. EPA modeled about 4 in 10 boundaries, so confirm with the utility. Private wells are not shown.",
+  "description": "The community water system that serves each area, in view below 150 km. EPA modeled about 4 in 10 boundaries, so confirm with the utility. Treatment plants (EPA treats where they are as sensitive) and private wells are not shown.",
   "icon": "◍",
   "maintainer": "github:parkmee",
   "coverage": {

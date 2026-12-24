@@ -1,0 +1,70 @@
+{
+  "id": "nces-private-schools",
+  "kind": "dataset",
+  "family": "infrastructure",
+  "title": "US private schools (NCES)",
+  "provider": "NCES",
+  "description": "Private schools that answered the 2023-24 federal survey, in view below 150 km. Schools that did not answer, or opened since, are missing.",
+  "icon": "✎",
+  "maintainer": "github:parkmee",
+  "coverage": {
+    "countries": [
+      "US"
+    ],
+    "bbox": [
+      -180,
+      13,
+      -64,
+      72
+    ]
+  },
+  "source": {
+    "format": "arcgis",
+    "url": "https://services1.arcgis.com/Ua5sjt3LWTPigjyD/arcgis/rest/services/Private_School_Locations_Current/FeatureServer/0",
+    "query": {
+      "outFields": "NAME,STREET,CITY,STATE,NMCNTY"
+    },
+    "fetch": "browser-direct",
+    "view": {
+      "maxAltitudeM": 150000,
+      "window": "visible",
+      "sample": [
+        -84.5,
+        33.65,
+        -84.3,
+        33.85
+      ]
+    },
+    "cacheSeconds": 86400,
+    "maxBytes": 8388608,
+    "maxFeatures": 4000,
+    "maxPages": 2
+  },
+  "display": {
+    "color": "#f29ac0",
+    "label": "NAME",
+    "fields": [
+      "STREET",
+      "CITY"
+    ],
+    "fieldLabels": {
+      "STREET": "Address",
+      "CITY": "City",
+      "STATE": "State",
+      "NMCNTY": "County"
+    }
+  },
+  "freshness": {
+    "cadence": "yearly"
+  },
+  "licence": {
+    "name": "US Department of Education data: U.S. public domain",
+    "url": "https://nces.ed.gov/programs/edge/Geographic/SchoolLocations"
+  },
+  "attribution": {
+    "text": "National Center for Education Statistics, EDGE private schools, 2023-24",
+    "url": "https://nces.ed.gov/programs/edge/Geographic/SchoolLocations"
+  },
+  "status": "community",
+  "reviewed": "2026-12-24"
+}

@@ -4,37 +4,73 @@
   "family": "environment",
   "title": "Superfund sites (US EPA)",
   "provider": "US EPA",
-  "description": "The about 1,400 hazardous waste sites on the EPA's Superfund list, from the Facility Registry Service.",
+  "description": "The hazardous waste sites on EPA's National Priorities List (about 1,340), plus sites proposed for it. One point each, not the size of the site. Sites taken off the list after cleanup are left out.",
   "icon": "☢",
   "maintainer": "github:asturksever",
   "coverage": {
-    "countries": ["US"],
-    "bbox": [-180, 13, -64, 72]
+    "countries": [
+      "US"
+    ],
+    "bbox": [
+      -180,
+      13,
+      -64,
+      72
+    ]
   },
   "source": {
     "format": "arcgis",
-    "url": "https://geopub.epa.gov/arcgis/rest/services/EMEF/efpoints/MapServer/0",
+    "url": "https://services.arcgis.com/cJ9YHowT8TU7DUyn/arcgis/rest/services/Superfund_National_Priorities_List_(NPL)_Sites_with_Status_Information/FeatureServer/0",
     "query": {
-      "outFields": "primary_name,city_name,state_code"
+      "where": "Status IN ('NPL Site','Proposed NPL Site')",
+      "outFields": "Site_Name,Status,City,County,State,Listing_Date,Construction_Completion_Date,Site_EPA_ID",
+      "orderByFields": "SEMS_ID"
     },
     "fetch": "browser-direct",
     "cacheSeconds": 86400,
-    "maxFeatures": 2000,
-    "maxPages": 1
+    "maxFeatures": 3000,
+    "maxPages": 2
   },
   "display": {
     "color": "#d69e2e",
-    "label": "primary_name",
-    "fields": ["city_name", "state_code"]
+    "label": "Site_Name",
+    "fields": [
+      "Status",
+      "City"
+    ],
+    "fieldLabels": {
+      "Status": "Status",
+      "City": "City",
+      "County": "County",
+      "State": "State",
+      "Listing_Date": "Listed",
+      "Construction_Completion_Date": "Cleanup construction done",
+      "Site_EPA_ID": "EPA site ID",
+      "Site_Name": "Name"
+    },
+    "colorBy": {
+      "field": "Status",
+      "colors": {
+        "NPL Site": "#d69e2e",
+        "Proposed NPL Site": "#f6e05e"
+      },
+      "labels": {
+        "NPL Site": "On the Superfund list",
+        "Proposed NPL Site": "Proposed for the list"
+      }
+    }
+  },
+  "freshness": {
+    "cadence": "monthly"
   },
   "licence": {
     "name": "U.S. EPA data: public domain",
     "url": "https://www.epa.gov/web-policies-and-procedures/epa-disclaimers"
   },
   "attribution": {
-    "text": "U.S. Environmental Protection Agency — Facility Registry Service (EnviroMapper)",
-    "url": "https://www.epa.gov/frs"
+    "text": "U.S. Environmental Protection Agency — Superfund National Priorities List",
+    "url": "https://www.epa.gov/superfund/superfund-national-priorities-list-npl"
   },
   "status": "community",
-  "reviewed": "2026-10-22"
+  "reviewed": "2026-12-24"
 }

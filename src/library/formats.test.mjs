@@ -475,3 +475,48 @@ test('an area with several recent records draws once and lists them all', async 
   assert.equal(properties.declarations, 'Flood (EM-2-GA); Hurricane (DR-1-GA)');
   assert.equal('fipsCountyCode' in properties, false);
 });
+
+test('coded values are spelled out and one place is drawn once', async () => {
+  const place = { name: 'A', lat: 1, lon: 2, status: 'Open', extra: 'x' };
+  const rows = [
+    { ...place, program: 2, slots: 16 },
+    { ...place, program: 1, slots: 45 },
+    { ...place, program: 1, slots: 9, status: 'Closed' },
+    { ...place, name: 'B', program: 2, slots: -9 },
+  ];
+  const { features } = await loadLibraryDataset(
+    {
+      source: {
+        format: 'json',
+        url: 'https://example.gov/centers.json',
+        only: { field: 'status', values: ['Open'] },
+        keep: ['name', 'program', 'slots'],
+        codes: {
+          program: { 1: 'Preschool', 2: 'Infants' },
+          slots: { '-9': 'not reported' },
+        },
+        gather: {
+          as: 'programs',
+          fields: ['program', 'slots'],
+          first: { field: 'program', values: ['Preschool', 'Infants'] },
+        },
+        maxBytes: 4096,
+        maxFeatures: 10,
+      },
+      display: { label: 'name', fields: ['programs'] },
+    },
+    async () => JSON.stringify(rows),
+  );
+  assert.deepEqual(
+    features.map(({ properties }) => [
+      properties.name,
+      properties.program,
+      properties.programs,
+      properties.extra,
+    ]),
+    [
+      ['A', 'Preschool', 'Infants (16); Preschool (45)', undefined],
+      ['B', 'Infants', 'Infants (not reported)', undefined],
+    ],
+  );
+});

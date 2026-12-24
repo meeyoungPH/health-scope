@@ -73,6 +73,35 @@ const LAYERS = {
     name: 'US storm damage reports, past week (NOAA)',
     words: 'storm damage, storm reports, damage, injuries, deaths',
   },
+  'lib-ohs-head-start-centers': {
+    name: 'Preschools: US Head Start centers (HHS)',
+    words:
+      'preschools, preschool, pre-k, head start, early head start, child care, childcare, day care, daycare, infants, toddlers, young children',
+  },
+  'lib-nces-public-schools': {
+    name: 'US public schools (NCES)',
+    words:
+      'schools, school, public schools, elementary school, middle school, high school, kindergarten, students, children, K-12, education',
+  },
+  'lib-nces-private-schools': {
+    name: 'US private schools (NCES)',
+    words: 'private schools, religious schools, independent schools',
+  },
+  'lib-nces-colleges': {
+    name: 'US universities, colleges and trade schools (NCES)',
+    words:
+      'universities, university, colleges, college, campus, higher education, trade schools, postsecondary',
+  },
+  'lib-usda-farms-county': {
+    name: 'Farms and livestock by US county (USDA 2022)',
+    words:
+      'farms, farm, farming, agriculture, livestock, cattle, cows, dairy, hogs, pigs, chickens, turkeys, poultry farms',
+  },
+  'lib-epa-superfund-sites': {
+    name: 'US Superfund hazardous waste sites (EPA)',
+    words:
+      'superfund, superfund sites, superfund site, hazardous waste, toxic waste, contaminated sites, contamination, chemicals, national priorities list, NPL, cleanup sites',
+  },
   earthquakes: {
     name: 'Earthquakes, last 24 hours',
     words: 'quakes, seismic, disaster',
@@ -168,11 +197,12 @@ const LAYERS = {
   'lib-epa-water-systems': {
     name: 'US drinking water systems (EPA)',
     words:
-      'drinking water, water system, water supply, water utility, tap water, public water, boil water',
+      'drinking water, water system, water supply, water utility, tap water, public water, boil water, water treatment plants, water treatment',
   },
   'lib-epa-wastewater-plants': {
     name: 'US wastewater treatment plants (EPA)',
-    words: 'wastewater, sewage, sewer, sanitation, water treatment',
+    words:
+      'wastewater, sewage, sewer, sanitation, sewage treatment, water treatment plants, water treatment',
   },
   'lib-faa-airports-heliports': {
     name: 'US airports and medical heliports (FAA)',

@@ -1,0 +1,128 @@
+{
+  "id": "ohs-head-start-centers",
+  "kind": "dataset",
+  "family": "infrastructure",
+  "title": "Head Start preschools and infant care (HHS)",
+  "provider": "HHS Head Start",
+  "description": "About 15,000 federally funded centers for young children in low-income families, as centers report them. Other preschools and day cares are not here: there is no complete national list.",
+  "icon": "☺",
+  "maintainer": "github:parkmee",
+  "coverage": {
+    "countries": [
+      "US"
+    ],
+    "bbox": [
+      -180,
+      13,
+      -64,
+      72
+    ]
+  },
+  "source": {
+    "format": "json",
+    "url": "https://s3foa.s3.us-east-1.amazonaws.com/HS_Service_Locations.json",
+    "columns": {
+      "lat": "latitude",
+      "lon": "longitude"
+    },
+    "only": {
+      "field": "status",
+      "values": [
+        "Open",
+        "Not Reported"
+      ]
+    },
+    "keep": [
+      "service_location_name",
+      "program_type",
+      "funded_slots",
+      "service_location_phone_number",
+      "address_line_one",
+      "city",
+      "state",
+      "status"
+    ],
+    "codes": {
+      "program_type": {
+        "1": "Head Start preschool",
+        "2": "Early Head Start",
+        "3": "Migrant Head Start",
+        "4": "Migrant Early Head Start",
+        "5": "Tribal Head Start",
+        "6": "Tribal Early Head Start"
+      }
+    },
+    "gather": {
+      "as": "programs",
+      "fields": [
+        "program_type",
+        "funded_slots"
+      ],
+      "first": {
+        "field": "program_type",
+        "values": [
+          "Head Start preschool",
+          "Early Head Start",
+          "Migrant Head Start",
+          "Migrant Early Head Start",
+          "Tribal Head Start",
+          "Tribal Early Head Start"
+        ]
+      }
+    },
+    "fetch": "proxied",
+    "cacheSeconds": 86400,
+    "maxBytes": 33554432,
+    "maxFeatures": 20000
+  },
+  "display": {
+    "color": "#ffc23d",
+    "label": "service_location_name",
+    "fields": [
+      "programs",
+      "service_location_phone_number"
+    ],
+    "fieldLabels": {
+      "programs": "Funded places",
+      "service_location_phone_number": "Phone",
+      "address_line_one": "Address",
+      "city": "City",
+      "state": "State",
+      "status": "Status",
+      "program_type": "Main program",
+      "service_location_name": "Name"
+    },
+    "colorBy": {
+      "field": "program_type",
+      "colors": {
+        "Head Start preschool": "#ffc23d",
+        "Early Head Start": "#5fd3a5",
+        "Migrant Head Start": "#ffc23d",
+        "Migrant Early Head Start": "#5fd3a5",
+        "Tribal Head Start": "#ffc23d",
+        "Tribal Early Head Start": "#5fd3a5"
+      },
+      "labels": {
+        "Head Start preschool": "Head Start (ages 3 to 5)",
+        "Early Head Start": "Early Head Start (birth to 2)",
+        "Migrant Head Start": "Head Start (ages 3 to 5)",
+        "Migrant Early Head Start": "Early Head Start (birth to 2)",
+        "Tribal Head Start": "Head Start (ages 3 to 5)",
+        "Tribal Early Head Start": "Early Head Start (birth to 2)"
+      }
+    }
+  },
+  "freshness": {
+    "cadence": "daily"
+  },
+  "licence": {
+    "name": "HHS Office of Head Start: U.S. government public data",
+    "url": "https://www.headstart.gov/about-us/article/head-start-service-location-datasets"
+  },
+  "attribution": {
+    "text": "HHS Office of Head Start, Head Start service locations",
+    "url": "https://www.headstart.gov/about-us/article/head-start-service-location-datasets"
+  },
+  "status": "community",
+  "reviewed": "2026-12-24"
+}

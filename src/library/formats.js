@@ -522,18 +522,35 @@ export function joinedCandidates(
     : current;
 }
 
-function gatherByArea(features, { as, fields: [what, which], first }, keys) {
-  const areas = new Map();
+const gatherByArea = (features, gather, keys) =>
+  gatherRecords(features, gather, ({ properties }) => properties.area, keys);
+
+/** Records of one place, told apart by name and position, drawn once. */
+const gatherByPlace = (features, gather, label) =>
+  gatherRecords(
+    features.filter(({ geometry }) => geometry),
+    gather,
+    ({ geometry, properties }) =>
+      JSON.stringify([properties[label], geometry.coordinates]),
+  );
+
+function gatherRecords(
+  features,
+  { as, fields: [what, which], first },
+  groupOf,
+  keys = [],
+) {
+  const groups = new Map();
   for (const feature of features) {
-    const { area } = feature.properties;
-    if (!areas.has(area)) areas.set(area, []);
-    areas.get(area).push(feature);
+    const group = groupOf(feature);
+    if (!groups.has(group)) groups.set(group, []);
+    groups.get(group).push(feature);
   }
   const place = ({ properties }) => {
     const index = first.values.indexOf(properties[first.field]);
     return index < 0 ? first.values.length : index;
   };
-  return [...areas.values()].map((group) => {
+  return [...groups.values()].map((group) => {
     const [lead] = [...group].sort((a, b) => place(a) - place(b));
     const all = group.map(
       ({ properties }) => `${properties[what]} (${properties[which]})`,
@@ -542,9 +559,34 @@ function gatherByArea(features, { as, fields: [what, which], first }, keys) {
       ...lead.properties,
       [as]: [...new Set(all)].join('; '),
     };
-    // The area's name and the list say what these did.
+    // The place's name and the list say what these did.
     for (const field of [which, ...keys]) delete properties[field];
     return { ...lead, properties };
+  });
+}
+
+/**
+ * `source.only` keeps the records whose field holds one of the values, and
+ * `source.codes` spells out coded values (-999 → "Withheld for privacy").
+ * `source.keep` drops every field it does not name.
+ */
+function readableRecords(candidates, { only, keep, codes = {} }) {
+  const kept = only
+    ? candidates.filter((candidate) =>
+        only.values.includes(String(candidate?.properties?.[only.field])),
+      )
+    : candidates;
+  if (!keep && !Object.keys(codes).length) return kept;
+  return kept.map((candidate) => {
+    if (!candidate?.properties) return candidate;
+    const source = candidate.properties;
+    const properties = Object.fromEntries(
+      (keep ?? Object.keys(source)).map((field) => [field, source[field]]),
+    );
+    for (const [field, words] of Object.entries(codes))
+      if (Object.hasOwn(words, String(properties[field])))
+        properties[field] = words[String(properties[field])];
+    return { ...candidate, properties };
   });
 }
 
@@ -726,10 +768,14 @@ export async function loadLibraryDataset(
     candidates.push(...parsed.candidates);
   }
   const freshness = entry.freshness;
+  const readable = readableRecords(candidates, source);
+  const records = source.gather
+    ? gatherByPlace(readable, source.gather, display.label)
+    : readable;
   const kept =
     freshness?.latestPer && freshness.field
-      ? latestFeaturePerSite(candidates, freshness.field, freshness.latestPer)
-      : candidates;
+      ? latestFeaturePerSite(records, freshness.field, freshness.latestPer)
+      : records;
   const bounded = boundLibraryFeatures(kept, {
     maxFeatures: source.maxFeatures,
     display,
