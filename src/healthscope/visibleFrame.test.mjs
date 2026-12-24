@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { findAdminCandidates } from '../data/adminBoundaries.js';
 import { frameInOpenMap, mainBox } from './visibleFrame.js';
 
-const open = { width: 1440, height: 900, left: 430, bottom: 800 };
+const open = { width: 1440, height: 900, left: 430, top: 64, bottom: 800 };
 
-test('an area lands right of the dashboard and above the search field', () => {
+test('an area lands right of the dashboard and below the bar of views', () => {
   for (const bbox of [
     [-84.85, 33.5, -84.1, 34.19],
     [-106.6, 25.8, -93.5, 36.5],
@@ -15,7 +15,9 @@ test('an area lands right of the dashboard and above the search field', () => {
     const x = (lon) => ((lon - west) / (east - west)) * open.width;
     const y = (lat) => ((north - lat) / (north - south)) * open.height;
     assert.ok(x(bbox[0]) >= open.left - 1e-6 && x(bbox[2]) <= 1440 + 1e-6);
-    assert.ok(y(bbox[3]) >= -1e-6 && y(bbox[1]) <= open.bottom + 1e-6);
+    assert.ok(
+      y(bbox[3]) >= open.top - 1e-6 && y(bbox[1]) <= open.bottom + 1e-6,
+    );
   }
 });
 

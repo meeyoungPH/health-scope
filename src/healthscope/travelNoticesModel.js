@@ -2,6 +2,8 @@ import { geometryOf, normalizeAdminName } from '../data/adminBoundaries.js';
 import { featureExtent } from '../library/extent.js';
 
 export const TRAVEL_ID = 'cdc-travel-notices';
+/** As a line names its source. */
+export const TRAVEL_SOURCE_NAME = 'CDC';
 export const LEVELS = Object.freeze({
   1: { label: 'Practice Usual Precautions', color: '#228833' },
   2: { label: 'Practice Enhanced Precautions', color: '#CCBB44' },

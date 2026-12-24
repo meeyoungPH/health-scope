@@ -109,6 +109,10 @@ const ADMIN_TYPES = {
 const wrapLongitude = (lon) =>
   lon < -180 ? lon + 360 : lon > 180 ? lon - 360 : lon;
 
+/** The wording that finds a country alone: "Country of Bahamas", without "The". */
+export const countryQuery = (name) =>
+  `Country of ${name.replace(/^the /i, '')}`;
+
 /** A country, state or county as a place that frames and outlines its area. */
 function adminPlace(area) {
   const { lat, lon } = area.label;
@@ -126,7 +130,7 @@ function adminPlace(area) {
     area.kind === 'county'
       ? `${area.name}, ${area.region}`
       : area.kind === 'country'
-        ? `Country of ${area.name}`
+        ? countryQuery(area.name)
         : district
           ? name
           : `${american ? 'State of ' : ''}${name}, ${area.country}`;
@@ -187,6 +191,10 @@ async function bundledMatches(query, signal) {
       .map(adminPlace),
   ];
 }
+
+/** The likeliest bundled place for a wording, or null. Asks no online search. */
+export const bundledPlaceFor = async (query) =>
+  (await bundledMatches(query))[0] ?? null;
 
 /** The wording that finds one of several matches again. */
 function askFor(place, query, count) {

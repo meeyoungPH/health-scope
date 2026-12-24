@@ -8,8 +8,7 @@ const search = createHealthScopePlaceSearch({
     assert.fail('bundled places need no online provider');
   },
 });
-const find = async (query) =>
-  eventScopes((await search.geocode(query)).place);
+const find = async (query) => eventScopes((await search.geocode(query)).place);
 const event = (name, latitude, longitude, extra = {}) => ({
   source: 'GDACS',
   countries: name ? [{ name }] : [],

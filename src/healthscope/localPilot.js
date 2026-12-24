@@ -133,7 +133,7 @@ export function mountLocalPilot(application, started) {
         { immediate: true, flush: 'sync' },
       );
       stopSearchedArea = watch(
-        () => searchedAreaState.area,
+        () => searchedAreaState.area ?? searchedAreaState.countedArea,
         (area) => mapContext.value.setSearchedArea(area),
         { immediate: true },
       );
