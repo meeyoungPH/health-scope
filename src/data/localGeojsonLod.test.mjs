@@ -377,3 +377,38 @@ test('motion-fallback constants are the documented defaults', () => {
   assert.equal(INFRA_LOD_MOTION_EPSILON_RATIO, 0.02);
   assert.equal(INFRA_LOD_MOTION_EPSILON_MIN_M, 250);
 });
+
+test('selectInfraLod with noneWhenCrowded chooses nothing over budget, but still fills a close view', () => {
+  const candidates = Array.from({ length: 500 }, (_, i) => ({
+    id: `p-${i}`,
+    priority: 1,
+    distanceM: i,
+    inView: true,
+  }));
+  const count = (cameraHeightM, list = candidates) =>
+    selectInfraLod(list, { cameraHeightM, noneWhenCrowded: true }).activeIds
+      .length;
+  assert.equal(count(5_000_000), 0);
+  assert.equal(count(500_000), 0);
+  assert.equal(count(5_000_000, candidates.slice(0, 80)), 80);
+  assert.equal(count(50_000), INFRA_LOD_ACTIVE_MAX);
+});
+
+test('selectInfraLod with no incumbent bonus follows the camera', () => {
+  const candidates = Array.from({ length: 840 }, (_, i) => ({
+    id: `p-${i}`,
+    priority: 1,
+    // The camera has moved from the first half to the second.
+    distanceM: i < 420 ? 2_000_000 : 1_000,
+    inView: true,
+  }));
+  const incumbentIds = candidates.slice(0, 420).map(({ id }) => id);
+  const kept = (options) =>
+    selectInfraLod(candidates, {
+      cameraHeightM: 50_000,
+      incumbentIds,
+      ...options,
+    }).activeIds.filter((id) => incumbentIds.includes(id)).length;
+  assert.equal(kept({}), 420);
+  assert.equal(kept({ incumbentBonus: 0 }), 0);
+});

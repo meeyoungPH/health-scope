@@ -151,11 +151,17 @@ function sortableDistance(distanceM) {
  * @param {object} [options]
  * @param {number} [options.cameraHeightM]
  * @param {Iterable<string>|Set<string>} [options.incumbentIds] Ids that currently hold an active stem.
+ * @param {number} [options.incumbentBonus] See `infraRankScore`. The default
+ *   outweighs the whole distance penalty, so equally important stems stay
+ *   where the camera first stood; 0 lets them follow it.
+ * @param {boolean} [options.noneWhenCrowded] Above regional framing, choose
+ *   nothing when more records are in view than the budget holds: a clump
+ *   round the centre reads as if the rest of the map had none.
  * @returns {{activeIds:string[], budget:{activeLimit:number}}}
  */
 export function selectInfraLod(
   candidates,
-  { cameraHeightM, incumbentIds } = {},
+  { cameraHeightM, incumbentIds, incumbentBonus, noneWhenCrowded = false } = {},
 ) {
   const budget = infraLodBudget(cameraHeightM);
   const incumbents =
@@ -177,6 +183,7 @@ export function selectInfraLod(
         candidate.priority,
         candidate.distanceM,
         incumbents.has(candidate.id),
+        { incumbentBonus },
       ),
     };
     const current = byId.get(normalized.id);
@@ -189,6 +196,13 @@ export function selectInfraLod(
       byId.set(normalized.id, normalized);
     }
   }
+
+  if (
+    noneWhenCrowded &&
+    budget.activeLimit < INFRA_LOD_ACTIVE_MAX &&
+    byId.size > budget.activeLimit
+  )
+    return { activeIds: [], budget };
 
   const ranked = [...byId.values()].sort(
     (a, b) =>

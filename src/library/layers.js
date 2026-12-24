@@ -7,12 +7,15 @@
  */
 import {
   createLocalGeoJsonLayer,
+  featureLabelFromProperties,
   fillOf,
   localDatasetError,
   localGeojsonParts,
   rhumbPositions,
   strokeOf,
 } from '../data/localGeojsonCore.js';
+import { isUnderOtherCard } from '../data/pickRegistry.js';
+import { inputFor as defaultInputFor } from '../input/dispatcher.js';
 import {
   canvasOf,
   drawOf,
@@ -289,6 +292,7 @@ export function createLibraryDatasetLayer(
       labels: true,
       areasAlwaysShown: true,
       pointsAlwaysShown: true,
+      plainWhenCrowded: true,
       // The pointer input the layer's clicks come through (tests pass one).
       ...(inputFor ? { inputFor } : {}),
       featureColor: colorBy
@@ -782,6 +786,22 @@ export function createLibraryTileLayer(
   };
 }
 
+/** Where a part stands: its point, a line's start, an outline's centre. */
+function partPosition({ kind, coordinates }) {
+  if (kind === 'point') return { lon: coordinates[0], lat: coordinates[1] };
+  if (kind === 'line')
+    return { lon: coordinates[0][0], lat: coordinates[0][1] };
+  if (kind !== 'polygon') return null;
+  const box = [Infinity, Infinity, -Infinity, -Infinity];
+  for (const [lon, lat] of coordinates[0]) {
+    box[0] = Math.min(box[0], lon);
+    box[1] = Math.min(box[1], lat);
+    box[2] = Math.max(box[2], lon);
+    box[3] = Math.max(box[3], lat);
+  }
+  return { lon: (box[0] + box[2]) / 2, lat: (box[1] + box[3]) / 2 };
+}
+
 /**
  * A view-bounded dataset (`source.view`): a layer too large to load whole,
  * such as every US building footprint. Below `view.maxAltitudeM` it loads
@@ -789,14 +809,17 @@ export function createLibraryTileLayer(
  * the previous set only once the new one is ready; higher up it asks the
  * viewer to zoom in. It draws through the viewer's draw port: polygons
  * fill the ground (and Google 3D tiles) without an outline, lines drape,
- * and points are small dots on the ground.
+ * and points are small dots on the ground. With `services`, a click on one
+ * selects it for the details card; the camera stays, so nothing reloads.
  * @param {object} entry Validated dataset entry with `source.view`.
- * @param {{ source: object, onZoom?: Function|null, onRemove?: Function|null, requestRender?: (reason: string) => void, debounceMs?: number }} options
+ * @param {{ source: object, services?: object|null, inputFor?: Function, onZoom?: Function|null, onRemove?: Function|null, requestRender?: (reason: string) => void, debounceMs?: number }} options
  */
 export function createLibraryViewLayer(
   entry,
   {
     source,
+    services = null,
+    inputFor = defaultInputFor,
     onZoom = null,
     onRemove = null,
     requestRender = () => {},
@@ -835,9 +858,14 @@ export function createLibraryViewLayer(
   /** The sets drawing the current view's features, or null. */
   let drawn = null;
   let builds = 0;
+  // A host that keeps no selection has nothing to click for.
+  const selectable = typeof services?.selectEntityContext === 'function';
   let controller = null;
   let timer = null;
   let removeMoveEnd = null;
+  let removeClick = null;
+  /** What each drawn part carries, by part id. */
+  let carriers = new Map();
   let count = 0;
   let truncated = false;
   let loading = false;
@@ -866,14 +894,60 @@ export function createLibraryViewLayer(
   function clear() {
     disposeSets(drawn);
     drawn = null;
+    carriers = new Map();
+    if (selectable) services.removeEntityContextsForLayer(id);
     loadedKey = null;
     count = 0;
     truncated = false;
     legendCounts = null;
   }
 
-  /** The sets for one view's features, hidden until swapped in. */
-  function build(features) {
+  /**
+   * Make the drawn parts selectable. Ids come from the place and its name,
+   * not from its row in the reply, so a selection outlives a pan.
+   */
+  function registerContexts(parts) {
+    if (!selectable) return;
+    carriers = new Map();
+    const ids = new Set();
+    for (const part of parts) {
+      const at = partPosition(part);
+      if (!at) continue;
+      const properties = part.feature.properties ?? {};
+      const label = featureLabelFromProperties(properties, id);
+      const latitude = Number(at.lat.toFixed(6));
+      const longitude = Number(at.lon.toFixed(6));
+      const key = `${id}:${latitude},${longitude}:${label}`;
+      let contextId = key;
+      for (let n = 2; ids.has(contextId); n++) contextId = `${key}:${n}`;
+      ids.add(contextId);
+      const carrier = { layerId: id, id: part.id };
+      carriers.set(part.id, carrier);
+      services.registerEntityContext(carrier, {
+        id: contextId,
+        layerId: id,
+        layerName: entry.title,
+        source: entry.provider,
+        label,
+        properties,
+        latitude,
+        longitude,
+        targetPosition: fromDegrees(at.lon, at.lat, 0),
+      });
+    }
+    services.removeEntityContextsForLayer(id, { retainIds: ids });
+  }
+
+  function onClick(event) {
+    if (!enabled || !drawn || isUnderOtherCard(event)) return;
+    const hit = event.drawHit;
+    if (!hit?.set.startsWith(`${id}:view:`)) return;
+    const carrier = carriers.get(hit.id);
+    if (carrier) services.selectEntityContext(carrier);
+  }
+
+  /** The sets for one view's parts, hidden until swapped in. */
+  function build(parts) {
     const draw = drawOf(viewer);
     const prefix = `${id}:view:${++builds}`;
     const sets = {};
@@ -884,7 +958,7 @@ export function createLibraryViewLayer(
       const fills = [];
       const lines = [];
       const dots = [];
-      for (const part of localGeojsonParts(features)) {
+      for (const part of parts) {
         const meta = { layerId: id, id: part.id };
         const style = part.feature.properties;
         const own = colorOf(style);
@@ -1037,9 +1111,11 @@ export function createLibraryViewLayer(
         bbox: box,
       });
       if (!enabled || current.signal.aborted) return;
-      const sets = build(result.features);
+      const parts = localGeojsonParts(result.features);
+      const sets = build(parts);
       const previous = drawn;
       drawn = sets;
+      registerContexts(parts);
       for (const set of Object.values(sets)) set.show = true;
       disposeSets(previous);
       count = result.features.length;
@@ -1071,6 +1147,8 @@ export function createLibraryViewLayer(
     loading = false;
     removeMoveEnd?.();
     removeMoveEnd = null;
+    removeClick?.();
+    removeClick = null;
   }
 
   return {
@@ -1092,6 +1170,8 @@ export function createLibraryViewLayer(
       registerDynamicCredit(viewer, libraryCredit(entry));
       removeMoveEnd?.();
       removeMoveEnd = findCamera(viewer)?.on('moveEnd', schedule) ?? null;
+      if (selectable && !removeClick)
+        removeClick = inputFor(viewer).onClick(onClick);
       await refresh();
     },
     async disable() {
