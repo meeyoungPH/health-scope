@@ -15,6 +15,11 @@ const LAYERS = {
     words:
       'emergency, hazard, drought, flood, earthquake, cyclone, hurricane, volcano, wildfire',
   },
+  'lib-fema-disaster-declarations': {
+    name: 'US disaster declarations, past 6 months (FEMA)',
+    words:
+      'disaster declaration, declared disaster, federal disaster, major disaster, emergency declaration, federal aid, public assistance, individual assistance',
+  },
   'lib-cdc-respiratory-ed-visits': {
     name: 'Flu, COVID-19 and RSV emergency visits by US county (CDC)',
     words:
@@ -29,6 +34,16 @@ const LAYERS = {
     name: 'US hospitals (Medicare-certified)',
     words:
       'hospitals, health care, healthcare, medical center, emergency room, emergency department, beds, clinic, CMS, HRSA',
+  },
+  'lib-hrsa-health-centers': {
+    name: 'US community health centers (HRSA)',
+    words:
+      'community health centers, health centers, clinics, free clinic, sliding scale, uninsured, primary care, FQHC',
+  },
+  'lib-census-emergency-context-county': {
+    name: 'People who may need extra help, by US county (Census)',
+    words:
+      'vehicle, no vehicle, no car, limited English, language, uninsured, no internet, older adults, functional needs, access needs, sociodemographics, ACS',
   },
   'lib-fema-open-shelters': {
     name: 'Open emergency shelters (FEMA & Red Cross)',
@@ -53,6 +68,10 @@ const LAYERS = {
     name: 'Medicare patients who need powered devices (HHS emPOWER)',
     words:
       'vulnerable, at risk, power outage, electricity, oxygen, ventilator, medical equipment, elderly',
+  },
+  'lib-noaa-storm-reports': {
+    name: 'US storm damage reports, past week (NOAA)',
+    words: 'storm damage, storm reports, damage, injuries, deaths',
   },
   earthquakes: {
     name: 'Earthquakes, last 24 hours',
@@ -163,6 +182,11 @@ const LAYERS = {
     name: 'US fire stations (USGS)',
     words:
       'fire stations, fire department, firefighters, first responders, emergency',
+  },
+  'lib-usdot-work-zones': {
+    name: 'Road closures and work zones, 21 US states (US DOT)',
+    words:
+      'road closures, closed roads, road closed, road work, construction, detour, highway, lane closures, work zones, WZDx',
   },
   'fra-rail-lines': { name: 'US rail lines (FRA)', words: 'trains, railroad' },
   'fra-rail-yards': { name: 'US rail yards (FRA)', words: 'trains, railroad' },

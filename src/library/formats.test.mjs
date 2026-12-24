@@ -430,3 +430,48 @@ test('a feature named by its class goes by the legend words', () => {
     'Heavy smoke',
   );
 });
+
+test('an area with several recent records draws once and lists them all', async () => {
+  const { source, display, freshness } = libraryEntry(
+    'fema-disaster-declarations',
+  );
+  const row = (declarationType, day, incidentType, number, county = '121') => ({
+    declarationType,
+    declarationDate: `${day}T00:00:00.000Z`,
+    incidentType,
+    femaDeclarationString: number,
+    fipsStateCode: '13',
+    fipsCountyCode: county,
+    lastRefresh: '2026-12-12T12:00:00.000Z',
+  });
+  const { features } = await loadLibraryDataset(
+    { source, display, freshness },
+    async () =>
+      JSON.stringify({
+        DisasterDeclarationsSummaries: [
+          row('EM', '2026-12-01', 'Flood', 'EM-2-GA'),
+          row('DR', '2026-10-01', 'Hurricane', 'DR-1-GA'),
+          row('DR', '2026-01-01', 'Winter Storm', 'DR-0-GA'),
+          row('DR', '2026-10-01', 'Hurricane', 'DR-1-GA', '000'),
+        ],
+      }),
+    {
+      now: Date.UTC(2026, 11, 24),
+      loadShapes: async () =>
+        new Map([
+          [
+            '13121',
+            {
+              area: 'Fulton County, GA',
+              geometry: { type: 'Point', coordinates: [-84, 33] },
+            },
+          ],
+        ]),
+    },
+  );
+  assert.equal(features.length, 1);
+  const { properties } = features[0];
+  assert.equal(properties.__gevColorKey, 'DR');
+  assert.equal(properties.declarations, 'Flood (EM-2-GA); Hurricane (DR-1-GA)');
+  assert.equal('fipsCountyCode' in properties, false);
+});

@@ -4,11 +4,7 @@ import { libraryEntryIdOf } from '../data/libraryLayerIds.js';
 import { LIBRARY_ENTRIES } from '../library/catalog.js';
 import { createOmnibar } from '../ui/omnibarRows.js';
 import { PILOT_LAYER_GROUPS, PILOT_LIBRARY_ENTRIES } from './layerGroups.js';
-import {
-  layerWords,
-  PLAIN_LAYER_IDS,
-  plainLayerName,
-} from './layerNames.js';
+import { layerWords, PLAIN_LAYER_IDS, plainLayerName } from './layerNames.js';
 
 test('every library entry the dashboard lists exists and has one group', () => {
   const known = new Set(LIBRARY_ENTRIES.map(({ id }) => id));
@@ -65,6 +61,11 @@ test('the main search finds health layers by everyday words', () => {
     ['tornado', 'lib-nws-severe-alerts'],
     ['drinking water', 'lib-epa-water-systems'],
     ['evacuation', 'lib-fema-open-shelters'],
+    ['disaster declaration', 'lib-fema-disaster-declarations'],
+    ['road closures', 'lib-usdot-work-zones'],
+    ['clinics', 'lib-hrsa-health-centers'],
+    ['limited English', 'lib-census-emergency-context-county'],
+    ['storm damage', 'lib-noaa-storm-reports'],
   ])
     assert.equal(first(text)?.id, id, text);
   assert.equal(first('US'), undefined);

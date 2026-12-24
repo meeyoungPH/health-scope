@@ -21,12 +21,17 @@ export const PILOT_LIBRARY_ENTRIES = Object.freeze([
   'nws-severe-alerts',
   'noaa-wildfire-smoke',
   'epa-water-systems',
+  'fema-disaster-declarations',
+  'usdot-work-zones',
+  'hrsa-health-centers',
+  'census-emergency-context-county',
+  'noaa-storm-reports',
 ]);
 
 export const PILOT_LAYER_GROUPS = [
   {
     label: 'Outbreaks & disasters',
-    ids: ['WAHIS', 'GDACS'],
+    ids: ['WAHIS', 'GDACS', 'lib-fema-disaster-declarations'],
   },
   {
     label: 'Health care & vulnerable people',
@@ -34,6 +39,8 @@ export const PILOT_LAYER_GROUPS = [
       'lib-cdc-respiratory-ed-visits',
       'lib-cdc-hospital-beds-state',
       'lib-hrsa-cms-hospitals',
+      'lib-hrsa-health-centers',
+      'lib-census-emergency-context-county',
       'lib-cdc-svi-2022-county',
       'lib-fema-open-shelters',
       'lib-hrsa-cms-nursing-homes',
@@ -44,6 +51,7 @@ export const PILOT_LAYER_GROUPS = [
   {
     label: 'Hazards & other events',
     ids: [
+      'lib-noaa-storm-reports',
       'earthquakes',
       'local-firms',
       'fire-perimeters',
@@ -100,6 +108,7 @@ export const PILOT_LAYER_GROUPS = [
       'lib-epa-wastewater-plants',
       'lib-faa-airports-heliports',
       'lib-usgs-fire-ems-stations',
+      'lib-usdot-work-zones',
       'traffic',
       'fra-rail-lines',
       'fra-rail-yards',
@@ -141,6 +150,9 @@ const PRIMARY_LAYER_IDS = new Set([
   'lib-cdc-respiratory-ed-visits',
   'lib-cdc-hospital-beds-state',
   'lib-nws-severe-alerts',
+  'lib-fema-disaster-declarations',
+  'lib-usdot-work-zones',
+  'lib-census-emergency-context-county',
 ]);
 export const isSecondaryLayer = (id) => !PRIMARY_LAYER_IDS.has(id);
 
@@ -158,6 +170,8 @@ const layerTypes = new Map([
   ['local-adsb', 'Flight'],
   ['ais-live-vessels', 'Vessel'],
   ['traffic', 'Road'],
+  ['lib-usdot-work-zones', 'Road'],
+  ['lib-noaa-storm-reports', 'Weather'],
   ['transit', 'Transport'],
   ['rail', 'Rail'],
   ['fra-rail-lines', 'Rail'],
@@ -184,6 +198,7 @@ const CARE = 'M12 5v14M5 12h14';
 const neutralGlyphs = new Map([
   ['lib-fema-open-shelters', 'M4 19 12 5l8 14H4Zm8-6v6'],
   ['lib-hrsa-cms-hospitals', CARE],
+  ['lib-hrsa-health-centers', CARE],
   ['lib-cdc-respiratory-ed-visits', CARE],
   ['lib-cdc-hospital-beds-state', CARE],
   ['lib-hrsa-cms-nursing-homes', CARE],
@@ -202,6 +217,7 @@ const neutralGlyphs = new Map([
   ['news', 'M5 5h14v14H5zM8 9h8m-8 3h8m-8 3h5'],
   ['radio', 'M6 9L17 4m-13 6h16v9H4zm3 3h5m-5 3h5m5-3h.1'],
   ['cdc-travel-notices', 'M6 20V4m0 1h12l-3 4 3 4H6'],
+  ['lib-fema-disaster-declarations', 'M6 20V4m0 1h12l-3 4 3 4H6'],
 ]);
 
 export function layerGlyph(layerId) {

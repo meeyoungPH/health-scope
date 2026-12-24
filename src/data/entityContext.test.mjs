@@ -561,3 +561,19 @@ test('a Data Library card leads with when its record was last updated', () => {
     ],
   );
 });
+
+test('a full timestamp reads as a moment, a midnight one as its day', () => {
+  assert.deepEqual(formatFact('declared', '2026-12-02T00:00:00.000Z'), {
+    value: '2026-12-02',
+    words: { date: Date.UTC(2026, 11, 2) },
+  });
+  assert.equal(
+    formatFact('starts', '2026-05-27T00:00:00-05:00').value,
+    '2026-05-27 05:00 UTC',
+  );
+  assert.equal(
+    formatFact('INCIDENT_DATETIME', Date.UTC(2026, 11, 23, 8, 56)).value,
+    '2026-12-23 08:56 UTC',
+  );
+  assert.equal(formatFact('note', '2026 plan').value, '2026 plan');
+});

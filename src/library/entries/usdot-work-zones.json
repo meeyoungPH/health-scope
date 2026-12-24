@@ -1,0 +1,183 @@
+{
+  "id": "usdot-work-zones",
+  "kind": "dataset",
+  "family": "movement",
+  "title": "Road closures and work zones, 21 states (US DOT)",
+  "provider": "US DOT",
+  "description": "Planned road work under way now, from FL GA IA ID IN KY LA MD ME MN MO MS ND NH NJ OK SD VT WA WI and DE. Other states are blank, not clear. Crashes and flooded roads are not included.",
+  "icon": "⛔",
+  "maintainer": "github:parkmee",
+  "coverage": {
+    "countries": [
+      "US"
+    ],
+    "bbox": [
+      -180,
+      13,
+      -64,
+      72
+    ]
+  },
+  "source": {
+    "format": "wzdx",
+    "url": "https://data.transportation.gov/resource/69qe-yiui.json",
+    "query": {
+      "$select": "feedname,url,active,needapikey",
+      "$limit": "500"
+    },
+    "feeds": [
+      {
+        "name": "odot",
+        "host": "oktraffic.org",
+        "area": "Oklahoma"
+      },
+      {
+        "name": "idot",
+        "host": "iowa-atms.cloud-q-free.com",
+        "area": "Iowa"
+      },
+      {
+        "name": "fldot",
+        "host": "us-datacloud.one.network",
+        "area": "Florida"
+      },
+      {
+        "name": "mndot",
+        "host": "mn.carsprogram.org",
+        "area": "Minnesota"
+      },
+      {
+        "name": "mdot",
+        "host": "filter.ritis.org",
+        "area": "Maryland"
+      },
+      {
+        "name": "modot",
+        "host": "traveler.modot.org",
+        "area": "Missouri"
+      },
+      {
+        "name": "wisdot",
+        "host": "511wi.gov",
+        "area": "Wisconsin"
+      },
+      {
+        "name": "wsdot",
+        "host": "wzdx.wsdot.wa.gov",
+        "area": "Washington"
+      },
+      {
+        "name": "kytc",
+        "host": "storage.googleapis.com",
+        "area": "Kentucky"
+      },
+      {
+        "name": "njdot",
+        "host": "smartworkzones.njit.edu",
+        "area": "New Jersey"
+      },
+      {
+        "name": "dedot",
+        "host": "wzdx.e-dot.com",
+        "area": "Delaware"
+      },
+      {
+        "name": "ladotd",
+        "host": "wzdx.e-dot.com",
+        "area": "Louisiana"
+      },
+      {
+        "name": "iddot",
+        "host": "511.idaho.gov",
+        "area": "Idaho"
+      },
+      {
+        "name": "indot",
+        "host": "in.carsprogram.org",
+        "area": "Indiana"
+      },
+      {
+        "name": "necdot",
+        "host": "api.dx.ne-compass.com",
+        "area": "New Hampshire, Vermont or Maine"
+      },
+      {
+        "name": "msdot",
+        "host": "api.mdottraffic.com",
+        "area": "Mississippi"
+      },
+      {
+        "name": "nddot",
+        "host": "travelfiles.dot.nd.gov",
+        "area": "North Dakota"
+      },
+      {
+        "name": "sddot",
+        "host": "sd.cdn.iteris-atis.com",
+        "area": "South Dakota"
+      },
+      {
+        "name": "gdot",
+        "host": "us-datacloud.one.network",
+        "area": "Georgia"
+      }
+    ],
+    "fetch": "proxied",
+    "cacheSeconds": 600,
+    "maxBytes": 16777216,
+    "maxFeatures": 15000
+  },
+  "display": {
+    "color": "#a0aec0",
+    "label": "road",
+    "fields": [
+      "impact",
+      "description"
+    ],
+    "fieldLabels": {
+      "impact": "Effect on traffic",
+      "description": "Work",
+      "direction": "Direction",
+      "from": "From",
+      "to": "To",
+      "starts": "Started",
+      "ends": "Expected end",
+      "reporter": "Reported by"
+    },
+    "rank": {
+      "field": "impact",
+      "values": [
+        "closed",
+        "reduced",
+        "unstated"
+      ]
+    },
+    "colorBy": {
+      "field": "impact",
+      "colors": {
+        "closed": "#d03b3b",
+        "reduced": "#ffc23d",
+        "unstated": "#8a94a6"
+      },
+      "labels": {
+        "closed": "All lanes closed",
+        "reduced": "Some lanes closed",
+        "unstated": "Effect not stated"
+      }
+    }
+  },
+  "freshness": {
+    "field": "updated",
+    "cadence": "live"
+  },
+  "licence": {
+    "name": "US DOT Work Zone Data Feed Registry: U.S. government work",
+    "url": "https://www.usa.gov/government-works"
+  },
+  "attribution": {
+    "text": "State road agencies, through the US DOT Work Zone Data Feed Registry",
+    "url": "https://data.transportation.gov/d/69qe-yiui"
+  },
+  "status": "community",
+  "reviewed": "2026-12-24"
+}

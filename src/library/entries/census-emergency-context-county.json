@@ -1,0 +1,98 @@
+{
+  "id": "census-emergency-context-county",
+  "kind": "dataset",
+  "family": "demographics",
+  "title": "People who may need extra help, by county (Census)",
+  "provider": "US Census Bureau",
+  "description": "Colour is households with no vehicle. Each county also shows age, disability, language, poverty, insurance and internet. Five-year survey estimates, least certain in small counties.",
+  "icon": "◫",
+  "maintainer": "github:parkmee",
+  "coverage": {
+    "countries": [
+      "US"
+    ],
+    "bbox": [
+      -180,
+      13,
+      -64,
+      72
+    ]
+  },
+  "source": {
+    "format": "json",
+    "url": "https://services.arcgis.com/P3ePLMYs2RVChkJx/arcgis/rest/services/ACS_Context_for_Emergency_Response_View_Boundaries/FeatureServer/1/query",
+    "records": "features",
+    "query": {
+      "where": "1=1",
+      "outFields": "B08201_calc_pctNoVehE,B01001_001E,B01001_calc_pctGE65E,B18101_calc_pctDE,B16004_calc_pctGE18LEAE,B17020_calc_pctPovE,B27010_calc_pctNoInsE,B28002_calc_pctNoIntE,GEOID",
+      "returnGeometry": "false",
+      "resultRecordCount": "4000",
+      "maxRecordCountFactor": "5",
+      "f": "json"
+    },
+    "join": {
+      "shapes": "us-counties",
+      "key": "GEOID"
+    },
+    "fetch": "browser-direct",
+    "cacheSeconds": 86400,
+    "maxBytes": 4194304,
+    "maxFeatures": 3300
+  },
+  "display": {
+    "color": "#8a94a6",
+    "label": "area",
+    "fields": [
+      "B08201_calc_pctNoVehE",
+      "B01001_001E"
+    ],
+    "fieldLabels": {
+      "B08201_calc_pctNoVehE": "Households with no vehicle, %",
+      "B01001_001E": "Population",
+      "B01001_calc_pctGE65E": "Aged 65 or older, %",
+      "B18101_calc_pctDE": "With a disability, %",
+      "B16004_calc_pctGE18LEAE": "Adults with limited English, %",
+      "B17020_calc_pctPovE": "Below the poverty level, %",
+      "B27010_calc_pctNoInsE": "No health insurance, %",
+      "B28002_calc_pctNoIntE": "Households with no internet, %",
+      "GEOID": "County code"
+    },
+    "colorBy": {
+      "field": "B08201_calc_pctNoVehE",
+      "breaks": [
+        0,
+        4,
+        6,
+        8,
+        12
+      ],
+      "colors": {
+        "0": "#edf8fb",
+        "4": "#b3cde3",
+        "6": "#8c96c6",
+        "8": "#8856a7",
+        "12": "#810f7c"
+      },
+      "labels": {
+        "0": "Under 4% have no vehicle",
+        "4": "4–5.9%",
+        "6": "6–7.9%",
+        "8": "8–11.9%",
+        "12": "12% or more"
+      }
+    }
+  },
+  "freshness": {
+    "cadence": "yearly"
+  },
+  "licence": {
+    "name": "US Census Bureau data: U.S. public domain",
+    "url": "https://www.census.gov/data/developers/about/terms-of-service.html"
+  },
+  "attribution": {
+    "text": "US Census Bureau, American Community Survey 5-year estimates, served by Esri",
+    "url": "https://www.census.gov/programs-surveys/acs"
+  },
+  "status": "community",
+  "reviewed": "2026-12-24"
+}

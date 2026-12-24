@@ -1076,3 +1076,10 @@
   width: 1.75rem;
   height: 1.75rem;
 }
+
+/* A card's facts are read in full: a disaster's name or a road's detour is
+   the point of the card. */
+:global(body.healthscope-local .entity-card__fact dd) {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}

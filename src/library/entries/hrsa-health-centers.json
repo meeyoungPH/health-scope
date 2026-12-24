@@ -1,0 +1,88 @@
+{
+  "id": "hrsa-health-centers",
+  "kind": "dataset",
+  "family": "health",
+  "title": "Community health centers (HRSA)",
+  "provider": "HRSA",
+  "description": "Federally funded and look-alike health centers in view below 150 km. They treat people whatever their ability to pay. School sites may serve students only. Call ahead: this does not show if a site is open today.",
+  "icon": "✚",
+  "maintainer": "github:parkmee",
+  "coverage": {
+    "countries": [
+      "US"
+    ],
+    "bbox": [
+      -180,
+      13,
+      -64,
+      72
+    ]
+  },
+  "source": {
+    "format": "arcgis",
+    "url": "https://gisportal.hrsa.gov/server/rest/services/HealthCareFacilities/PrimaryHealthCareFacilities_FS/MapServer/0",
+    "query": {
+      "where": "HCC_STATUS_DESC = 'Active'",
+      "outFields": "SITE_NM,GRANTEE_NM,SITE_ADDRESS,SITE_CITY,SITE_STATE_ABBR,SITE_PHONE_NUM,HCC_LOC_SETTING_DESC,HCC_LOC_DESC,TOT_OPER_HR_PER_WEEK"
+    },
+    "fetch": "browser-direct",
+    "view": {
+      "maxAltitudeM": 150000,
+      "window": "visible",
+      "sample": [
+        -84.5,
+        33.65,
+        -84.3,
+        33.85
+      ]
+    },
+    "cacheSeconds": 86400,
+    "maxBytes": 8388608,
+    "maxFeatures": 4000,
+    "maxPages": 2
+  },
+  "display": {
+    "color": "#5fd3a5",
+    "label": "SITE_NM",
+    "fields": [
+      "HCC_LOC_SETTING_DESC",
+      "SITE_PHONE_NUM"
+    ],
+    "fieldLabels": {
+      "GRANTEE_NM": "Run by",
+      "SITE_ADDRESS": "Address",
+      "SITE_CITY": "City",
+      "SITE_STATE_ABBR": "State",
+      "SITE_PHONE_NUM": "Phone",
+      "HCC_LOC_SETTING_DESC": "Setting",
+      "HCC_LOC_DESC": "Permanent or seasonal",
+      "TOT_OPER_HR_PER_WEEK": "Open hours per week"
+    },
+    "colorBy": {
+      "field": "HCC_LOC_SETTING_DESC",
+      "colors": {
+        "Freestanding": "#5fd3a5",
+        "Co-located with Hospital": "#4fa3ff",
+        "Co-located with School": "#ffc23d"
+      },
+      "labels": {
+        "Freestanding": "Own building",
+        "Co-located with Hospital": "At a hospital",
+        "Co-located with School": "At a school"
+      }
+    }
+  },
+  "freshness": {
+    "cadence": "daily"
+  },
+  "licence": {
+    "name": "HRSA Data Warehouse: U.S. government public data",
+    "url": "https://data.hrsa.gov/about"
+  },
+  "attribution": {
+    "text": "HRSA Data Warehouse, Health Center Service Delivery Sites",
+    "url": "https://data.hrsa.gov/"
+  },
+  "status": "community",
+  "reviewed": "2026-12-24"
+}
