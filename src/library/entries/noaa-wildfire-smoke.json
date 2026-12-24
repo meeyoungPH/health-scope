@@ -8,17 +8,8 @@
   "icon": "≋",
   "maintainer": "github:parkmee",
   "coverage": {
-    "countries": [
-      "US",
-      "CA",
-      "MX"
-    ],
-    "bbox": [
-      -180,
-      5,
-      -50,
-      75
-    ]
+    "countries": ["US", "CA", "MX"],
+    "bbox": [-180, 5, -50, 75]
   },
   "source": {
     "format": "arcgis",
@@ -36,9 +27,7 @@
   "display": {
     "color": "#a0aec0",
     "label": "Density",
-    "fields": [
-      "Satellite"
-    ],
+    "fields": ["Satellite"],
     "fieldLabels": {
       "Density": "Smoke density",
       "Satellite": "Satellite",
@@ -61,7 +50,10 @@
   "freshness": {
     "field": "End_",
     "cadence": "daily",
-    "staleAfterHours": 48
+    "current": {
+      "field": "End_",
+      "withinHours": 36
+    }
   },
   "licence": {
     "name": "NOAA data: U.S. public domain",

@@ -270,6 +270,25 @@ export function latestFeaturePerSite(features, field, siteField) {
   return [...newest.values()].map(({ feature }) => feature);
 }
 
+/**
+ * Leave out what is no longer current (`freshness.current`): records whose
+ * `field` time is more than `withinHours` old, and those whose `until` time
+ * has passed. A record without the time stays, as its age is not known.
+ * @param {object[]} features
+ * @param {{ field?: string, withinHours?: number, until?: string }|null|undefined} current
+ * @param {number} now
+ */
+export function currentFeatures(features, current, now) {
+  if (!current) return features;
+  const { field, withinHours, until } = current;
+  const since = field ? now - withinHours * 3_600_000 : -Infinity;
+  return features.filter(({ properties }) => {
+    const at = field ? libraryFeatureTime(properties, field) : null;
+    const end = until ? libraryFeatureTime(properties, until) : null;
+    return !(at !== null && at < since) && !(end !== null && end < now);
+  });
+}
+
 /** Highest importance a manifest rank can add (below the named/unnamed gap). */
 export const LIBRARY_RANK_MAX = 600;
 
@@ -314,12 +333,13 @@ function rankCandidates(features, rank) {
 /**
  * Bound and present a list of candidate features.
  * @param {unknown[]} candidates
- * @param {{ maxFeatures: number, display?: object, freshness?: object|null }} options
- * @returns {{ features: object[], dropped: number, truncated: boolean }}
+ * @param {{ maxFeatures: number, display?: object, freshness?: object|null, now?: number }} options
+ * @returns {{ features: object[], dropped: number, outdated: number, truncated: boolean }}
+ *   `outdated` counts the records `freshness.current` left out.
  */
 export function boundLibraryFeatures(
   candidates,
-  { maxFeatures, display, freshness = null },
+  { maxFeatures, display, freshness = null, now = Date.now() },
 ) {
   const valid = [];
   let dropped = 0;
@@ -327,9 +347,11 @@ export function boundLibraryFeatures(
     if (validLibraryGeometry(candidate?.geometry)) valid.push(candidate);
     else dropped += 1;
   }
+  const current = currentFeatures(valid, freshness?.current, now);
+  const outdated = valid.length - current.length;
   const ranked = display?.rank
-    ? rankCandidates(valid, display.rank)
-    : valid.map((feature) => ({ feature, value: null }));
+    ? rankCandidates(current, display.rank)
+    : current.map((feature) => ({ feature, value: null }));
   const kept = ranked.slice(0, maxFeatures);
   const scored = kept.filter(({ value }) => value !== null).length;
   const features = kept.map(({ feature, value }, position) => {
@@ -347,7 +369,12 @@ export function boundLibraryFeatures(
           : Math.round(LIBRARY_RANK_MAX * (1 - position / (scored - 1)));
     return { type: 'Feature', geometry: feature.geometry, properties };
   });
-  return { features, dropped, truncated: ranked.length > maxFeatures };
+  return {
+    features,
+    dropped,
+    outdated,
+    truncated: ranked.length > maxFeatures,
+  };
 }
 
 function geojsonCandidates(payload) {
@@ -695,9 +722,9 @@ export function datasetRequestUrl(source) {
  * @param {(url: string, budget: { remainingBytes: number }) => Promise<string>} readPage
  * @param {{ bbox?: number[]|null }} [options] A view-bounded ArcGIS load's
  *   `[west, south, east, north]`. `loadShapes` reads the outlines a
- *   `source.join` names; `now` is the moment `source.withinDays` and work
- *   zone dates are read against.
- * @returns {Promise<{ type: 'FeatureCollection', features: object[], dropped: number, truncated: boolean }>}
+ *   `source.join` names; `now` is the moment `source.withinDays`,
+ *   `freshness.current` and work zone dates are read against.
+ * @returns {Promise<{ type: 'FeatureCollection', features: object[], dropped: number, outdated: number, truncated: boolean }>}
  */
 export async function loadLibraryDataset(
   entry,
@@ -780,11 +807,13 @@ export async function loadLibraryDataset(
     maxFeatures: source.maxFeatures,
     display,
     freshness,
+    now,
   });
   return {
     type: 'FeatureCollection',
     features: bounded.features,
     dropped: bounded.dropped,
+    outdated: bounded.outdated,
     truncated: truncated || bounded.truncated,
   };
 }

@@ -12,10 +12,7 @@
   },
   "source": {
     "format": "geojson",
-    "url": "https://www.gdacs.org/gdacsapi/api/events/geteventlist/SEARCH",
-    "query": {
-      "eventlist": "EQ;TC;FL;VO;DR;WF"
-    },
+    "url": "https://www.gdacs.org/gdacsapi/api/events/geteventlist/EVENTS4APP",
     "fetch": "browser-direct",
     "cacheSeconds": 900,
     "maxBytes": 8388608,
@@ -44,7 +41,11 @@
     }
   },
   "freshness": {
-    "cadence": "live"
+    "cadence": "live",
+    "current": {
+      "field": "todate",
+      "withinHours": 720
+    }
   },
   "licence": {
     "name": "GDACS terms of use (free, attribution required)",

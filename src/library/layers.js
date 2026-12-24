@@ -28,7 +28,11 @@ import {
   registerDynamicCredit,
 } from '../data/dataCredits.js';
 import { loadCountryOutlines, outlineRings } from './outlines.js';
-import { libraryFeatureTime, newestFeatureTime } from './formats.js';
+import {
+  currentFeatures,
+  libraryFeatureTime,
+  newestFeatureTime,
+} from './formats.js';
 import { NO_IMAGERY_HOST, resolveImageryHost } from '../maps/imageryHost.js';
 import { msg, t } from '../i18n/index.js';
 import { libraryLayerId } from './manifest.js';
@@ -226,6 +230,9 @@ export function createLibraryDatasetLayer(
   /** The newest feature time the provider stamped, when the entry names one. */
   let dataAsOf = null;
   let recordTimes = [];
+  let features = [];
+  /** Records left out because they are out of date (`freshness.current`). */
+  let outdated = 0;
   // Live data: features older than the source's cacheSeconds are loaded
   // again, on the next enable and on the manager's refresh tick while the
   // layer is on. Their age counts from when they were requested, and a tick
@@ -241,16 +248,34 @@ export function createLibraryDatasetLayer(
   function take(result, requestedAt) {
     loadedAt = requestedAt;
     truncated = result.truncated;
-    loaded = result.features.length;
-    extent = datasetExtent(entry, result.features);
+    outdated = result.outdated || 0;
+    show(result.features);
+  }
+  function show(next) {
+    features = next;
+    loaded = features.length;
+    extent = datasetExtent(entry, features);
     if (entry.freshness?.field) {
-      dataAsOf = newestFeatureTime(result.features, entry.freshness.field);
-      recordTimes = result.features.map(({ properties }) =>
+      dataAsOf = newestFeatureTime(features, entry.freshness.field);
+      recordTimes = features.map(({ properties }) =>
         libraryFeatureTime(properties, entry.freshness.field),
       );
     }
-    if (colorBy) legendCounts = countColorKeys(result.features);
+    if (colorBy) legendCounts = countColorKeys(features);
     rowListener?.();
+  }
+  /** Take off the map what went out of date since it was loaded. */
+  async function dropOutdated(viewer) {
+    const kept = currentFeatures(
+      features,
+      entry.freshness?.current,
+      Date.now(),
+    );
+    const gone = features.length - kept.length;
+    if (!gone) return;
+    await layer.replaceFeatures(viewer, kept);
+    outdated += gone;
+    show(kept);
   }
   const colorBy = entry.display.colorBy || null;
   const layer = createLocalGeoJsonLayer(
@@ -299,7 +324,8 @@ export function createLibraryDatasetLayer(
     /**
      * The manager's refresh tick: once the data is due, load it again and
      * swap it in where it is drawn, so the old features (and a selected
-     * one) stay while the request runs and stay if it fails. Nothing to
+     * one) stay while the request runs. If it fails they stay too, less any
+     * that have since gone out of date. Nothing to
      * refresh before a first load has succeeded: the tick that follows
      * enable() must not retry a failed load and fail the switch-on.
      */
@@ -317,6 +343,9 @@ export function createLibraryDatasetLayer(
         await layer.replaceFeatures(viewer, result.features);
         if (!on || current.signal.aborted) return;
         take(result, requestedAt);
+      } catch (error) {
+        if (on && !current.signal.aborted) await dropOutdated(viewer);
+        throw error;
       } finally {
         if (refreshController === current) refreshController = null;
       }
@@ -338,7 +367,15 @@ export function createLibraryDatasetLayer(
         // Places, not the pieces their outlines are drawn in: Hawaii is one.
         count: drawn.count > 0 && loaded ? loaded : drawn.count,
         ...(loadedAt
-          ? libraryFreshnessStats(entry, dataAsOf, Date.now(), recordTimes)
+          ? {
+              ...libraryFreshnessStats(
+                entry,
+                dataAsOf,
+                Date.now(),
+                recordTimes,
+              ),
+              ...(outdated ? { outdatedRecords: outdated } : {}),
+            }
           : {}),
       };
       // A capped dataset reads PARTIAL ("incomplete snapshot"), never as

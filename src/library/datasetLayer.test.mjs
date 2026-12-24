@@ -53,7 +53,7 @@ const deferred = () => {
   return { promise, resolve, reject };
 };
 
-function harness(t, loads) {
+function harness(t, loads, manifest = entry) {
   const previousWindow = globalThis.window;
   globalThis.window = { dispatchEvent() {} };
   const viewer = {};
@@ -67,7 +67,7 @@ function harness(t, loads) {
       return typeof answer === 'function' ? answer(signal) : answer;
     },
   };
-  const layer = createLibraryDatasetLayer(entry, {
+  const layer = createLibraryDatasetLayer(manifest, {
     services: {
       ...localGeoJsonServices,
       overlayHost: { setVisible() {}, setEntries() {}, clearSource() {} },
@@ -350,4 +350,34 @@ test('library card lines reach the label copy, the first three only', async () =
     ),
     { title: 'Dam', details: ['River: Nile', 'Height: 111 m'] },
   );
+});
+
+test('a failed refresh still takes off what has gone out of date', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: START * 1_000_000 });
+  const alert = (name, minutes) => {
+    const feature = point(name);
+    feature.properties.ends = Date.now() + minutes * 60_000;
+    return feature;
+  };
+  const env = harness(
+    t,
+    [
+      {
+        features: [alert('a', 1), alert('b', 60)],
+        outdated: 3,
+        truncated: false,
+      },
+      async () => {
+        throw new Error('HTTP 503');
+      },
+    ],
+    { ...entry, freshness: { cadence: 'live', current: { until: 'ends' } } },
+  );
+  await env.layer.enable(env.viewer);
+  assert.equal(env.layer.getStats().count, 2);
+  assert.equal(env.layer.getStats().outdatedRecords, 3);
+  t.mock.timers.tick(120_000);
+  await assert.rejects(env.layer.update(env.viewer), /503/);
+  assert.equal(env.layer.getStats().count, 1);
+  assert.equal(env.layer.getStats().outdatedRecords, 4);
 });

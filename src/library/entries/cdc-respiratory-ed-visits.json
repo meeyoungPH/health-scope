@@ -8,15 +8,8 @@
   "icon": "✚",
   "maintainer": "github:parkmee",
   "coverage": {
-    "countries": [
-      "US"
-    ],
-    "bbox": [
-      -180,
-      13,
-      -64,
-      72
-    ]
+    "countries": ["US"],
+    "bbox": [-180, 13, -64, 72]
   },
   "source": {
     "format": "json",
@@ -39,10 +32,7 @@
   "display": {
     "color": "#8a94a6",
     "label": "area",
-    "fields": [
-      "level",
-      "ed_flu_level"
-    ],
+    "fields": ["level", "ed_flu_level"],
     "fieldLabels": {
       "level": "Highest of the three",
       "ed_flu_level": "Flu activity",
@@ -79,7 +69,11 @@
     "field": "week_end",
     "cadence": "weekly",
     "latestPer": "fips",
-    "staleAfterHours": 384
+    "staleAfterHours": 384,
+    "current": {
+      "field": "week_end",
+      "withinHours": 504
+    }
   },
   "licence": {
     "name": "CDC data: U.S. government public domain",

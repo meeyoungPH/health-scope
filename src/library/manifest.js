@@ -668,7 +668,8 @@ function validBreaks(colorBy) {
  * often the provider publishes, `staleAfterHours` when the row reads STALE,
  * and `latestPer` names the property that identifies a site, to keep each
  * site's newest feature (a feed that serves the last hourly readings of every
- * monitor). Cadence `unknown` is for a provider that does not say how old its
+ * monitor). `current` leaves records out once they are out of date: `field`
+ * with `withinHours` by age, `until` by an end time. Cadence `unknown` is for a provider that does not say how old its
  * data is.
  */
 function checkFreshness(entry, errors) {
@@ -678,7 +679,11 @@ function checkFreshness(entry, errors) {
     return;
   }
   for (const key of Object.keys(freshness))
-    if (!['field', 'cadence', 'staleAfterHours', 'latestPer'].includes(key))
+    if (
+      !['field', 'cadence', 'staleAfterHours', 'latestPer', 'current'].includes(
+        key,
+      )
+    )
       errors.push(`freshness.${key} is not a known field`);
   if (!FRESHNESS_CADENCES.includes(freshness.cadence))
     errors.push(
@@ -712,6 +717,28 @@ function checkFreshness(entry, errors) {
     errors.push(
       'freshness.latestPer is a property name and needs freshness.field',
     );
+  if (freshness.current !== undefined) {
+    const { current } = freshness;
+    const named = (value) =>
+      typeof value === 'string' && FIELD_PATTERN.test(value);
+    const aged = current?.field !== undefined;
+    if (!(
+      kind === 'dataset' &&
+      isObject(current) &&
+      Object.keys(current).every((key) =>
+        ['field', 'withinHours', 'until'].includes(key),
+      ) &&
+      (aged || current.until !== undefined) &&
+      (current.until === undefined || named(current.until)) &&
+      (aged
+        ? named(current.field) &&
+          boundedInteger(current.withinHours, 1, MAX_STALE_AFTER_HOURS)
+        : current.withinHours === undefined)
+    ))
+      errors.push(
+        `freshness.current needs a dataset, and a date field with withinHours (1–${MAX_STALE_AFTER_HOURS}), an until field, or both`,
+      );
+  }
   if (kind === 'pack') errors.push('freshness applies to datasets and tiles');
 }
 

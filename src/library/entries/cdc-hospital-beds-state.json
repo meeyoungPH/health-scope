@@ -8,15 +8,8 @@
   "icon": "▤",
   "maintainer": "github:parkmee",
   "coverage": {
-    "countries": [
-      "US"
-    ],
-    "bbox": [
-      -180,
-      13,
-      -64,
-      72
-    ]
+    "countries": ["US"],
+    "bbox": [-180, 13, -64, 72]
   },
   "source": {
     "format": "json",
@@ -39,10 +32,7 @@
   "display": {
     "color": "#8a94a6",
     "label": "area",
-    "fields": [
-      "beds_pct",
-      "reporting_pct"
-    ],
+    "fields": ["beds_pct", "reporting_pct"],
     "fieldLabels": {
       "beds_pct": "Inpatient beds in use, %",
       "icu_pct": "ICU beds in use, %",
@@ -56,12 +46,7 @@
     },
     "colorBy": {
       "field": "beds_pct",
-      "breaks": [
-        0,
-        70,
-        80,
-        90
-      ],
+      "breaks": [0, 70, 80, 90],
       "colors": {
         "0": "#d4e4bc",
         "70": "#fecc5c",
@@ -80,7 +65,11 @@
     "field": "weekendingdate",
     "cadence": "weekly",
     "latestPer": "jurisdiction",
-    "staleAfterHours": 384
+    "staleAfterHours": 384,
+    "current": {
+      "field": "weekendingdate",
+      "withinHours": 504
+    }
   },
   "licence": {
     "name": "CDC data: U.S. government public domain",

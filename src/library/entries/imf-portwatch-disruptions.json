@@ -4,7 +4,7 @@
   "family": "events",
   "title": "Port disruptions (IMF PortWatch)",
   "provider": "IMF PortWatch",
-  "description": "Areas of natural-hazard events that disrupted ports since 2019, such as cyclones and floods, with the ports affected, from IMF PortWatch and GDACS.",
+  "description": "Areas of natural hazards that began in the past 30 days and disrupted ports, such as cyclones and floods, with the ports affected, from IMF PortWatch and GDACS.",
   "icon": "◌",
   "maintainer": "github:asturksever",
   "coverage": {
@@ -53,5 +53,12 @@
     "url": "https://portwatch.imf.org/"
   },
   "status": "incubating",
-  "reviewed": "2026-10-22"
+  "reviewed": "2026-10-22",
+  "freshness": {
+    "cadence": "unknown",
+    "current": {
+      "field": "fromdate",
+      "withinHours": 720
+    }
+  }
 }

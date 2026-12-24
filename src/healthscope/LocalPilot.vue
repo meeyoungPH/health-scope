@@ -44,6 +44,7 @@ import { useEntityCardStore } from '../ui/stores/entityCard.js';
 import { applicationPinia } from '../ui/vueRuntime.js';
 import {
   filterEvents,
+  gdacsRecentlyUpdated,
   wahisRecentlyUpdated,
   WAHIS_RECENT_DAYS,
   CDC_UNLISTED,
@@ -212,7 +213,8 @@ const events = computed(() =>
   (snapshot.value?.records ?? []).filter(
     (row) =>
       passesEventScoreFilter(row) &&
-      (row.source !== 'WAHIS' || wahisRecentlyUpdated(row)),
+      (row.source !== 'WAHIS' || wahisRecentlyUpdated(row)) &&
+      (row.source !== 'GDACS' || gdacsRecentlyUpdated(row)),
   ),
 );
 const travelRecords = computed(() =>
