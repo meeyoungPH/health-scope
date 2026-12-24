@@ -58,7 +58,7 @@
       "field": "Severity",
       "colors": {
         "Extreme": "#d03b3b",
-        "Severe": "#ec835a"
+        "Severe": "#ffee00"
       },
       "labels": {
         "Extreme": "Extreme",
