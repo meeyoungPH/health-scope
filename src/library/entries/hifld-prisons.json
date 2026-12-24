@@ -71,7 +71,7 @@
     "maxPages": 2
   },
   "display": {
-    "color": "#a0aec0",
+    "color": "#e8edf5",
     "label": "NAME",
     "fields": [
       "TYPE",

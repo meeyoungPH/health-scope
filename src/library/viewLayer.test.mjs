@@ -389,3 +389,70 @@ test('a point draws as a whole dot on uneven ground', async (t) => {
   assert.equal(dot.disableDepthTest, Infinity);
   await layer.disable(viewer);
 });
+
+test('a click selects a place without moving the camera, and the selection outlives a pan', async (t) => {
+  const place = (name, lon) => ({
+    type: 'Feature',
+    geometry: { type: 'Point', coordinates: [lon, 33.75] },
+    properties: { name },
+  });
+  const a = place('Station A', -84.4);
+  const b = place('Station B', -84.41);
+  let features = [a, b];
+  let click = null;
+  const contexts = new Map();
+  const selected = [];
+  const services = {
+    registerEntityContext: (carrier, record) => {
+      carrier.contextId = record.id;
+      contexts.set(record.id, record);
+    },
+    selectEntityContext: (carrier) =>
+      selected.push(contexts.get(carrier.contextId)),
+    removeEntityContextsForLayer: (_, { retainIds } = {}) => {
+      for (const id of contexts.keys())
+        if (!retainIds?.has(id)) contexts.delete(id);
+    },
+  };
+  const layer = createLibraryViewLayer(libraryEntry('usgs-fire-ems-stations'), {
+    source: { loadDataset: async () => ({ features, truncated: false }) },
+    services,
+    inputFor: () => ({
+      onClick: (listener) => {
+        click = listener;
+        return () => (click = null);
+      },
+    }),
+    debounceMs: 0,
+  });
+  const { viewer, camera, draw, moveTo } = fakeViewer(t, {
+    height: 10_000,
+    lon: -84.4,
+    lat: 33.75,
+  });
+  const dots = () =>
+    [...draw.sets.values()].find(
+      (set) => !set.disposed && set.spec.id.endsWith(':dots'),
+    );
+  const clickOn = (index) => {
+    const set = dots();
+    click({ drawHit: { set: set.spec.id, id: [...set.items.keys()][index] } });
+  };
+  await layer.init(viewer);
+  await layer.enable(viewer);
+  clickOn(1);
+  assert.equal(selected[0].properties.name, 'Station B');
+  assert.equal(selected[0].longitude, -84.41);
+  const before = selected[0].id;
+
+  // The next view returns it in another row, and no longer has A.
+  features = [b];
+  moveTo(-84.42, 33.75);
+  camera.emit('moveEnd');
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  assert.deepEqual([...contexts.keys()], [before]);
+  await layer.disable(viewer);
+  assert.equal(contexts.size, 0);
+  assert.equal(click, null);
+  await layer.destroy(viewer);
+});

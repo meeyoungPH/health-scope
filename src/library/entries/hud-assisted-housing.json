@@ -46,7 +46,7 @@
     "maxPages": 2
   },
   "display": {
-    "color": "#a0aec0",
+    "color": "#e8edf5",
     "label": "PROPERTY_NAME_TEXT",
     "fields": [
       "CLIENT_GROUP_TYPE",
