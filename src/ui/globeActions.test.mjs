@@ -39,6 +39,22 @@ test('every button calls its owner', (t) => {
   assert.deepEqual(calls, ['clear', 'share', 'tilt', 'northUp', 'reset']);
 });
 
+test('reset on a flat map returns to the globe, then flies out', (t) => {
+  const { calls, store } = mount(t);
+  store.connect({
+    flat: () => {
+      calls.push('flat');
+      store.publishFlatMap(!store.flatMap);
+    },
+  });
+  store.publishFlatMap(true);
+  $('reset-globe-view').click();
+  assert.deepEqual(calls, ['flat', 'reset']);
+  assert.equal(store.flatMap, false);
+  $('reset-globe-view').click();
+  assert.deepEqual(calls, ['flat', 'reset', 'reset']);
+});
+
 test('the tilt and compass buttons show the published camera', async (t) => {
   const { store } = mount(t);
   const tilt = $('tilt-map-view');
