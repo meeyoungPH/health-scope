@@ -13,11 +13,17 @@ import UiIcon from '../../kit/UiIcon.vue';
 // changes on every frame a rotating camera draws, so only the compass reads
 // it; the bar renders again only when the tilt changes. An owner that offers a
 // flat map shows its button; a flat map is always north up and straight down,
-// so tilt and the compass leave while it shows, and reset returns to the globe.
+// so tilt and the compass leave while it shows, and reset returns to the globe
+// before it flies out to the whole of it.
 const globe = useGlobeActionsStore();
 const { clearBusy, resetBusy, camera, flatMap } = storeToRefs(globe);
 const { act } = globe;
 const tilted = computed(() => Boolean(camera.value?.tilted));
+
+function resetView() {
+  if (flatMap.value) act('flat');
+  act('reset');
+}
 </script>
 
 <template>
@@ -35,7 +41,7 @@ const tilted = computed(() => Boolean(camera.value?.tilted));
     <UiIcon name="view_in_ar" :size="null" />
   </UiButton>
   <GlobeCompass v-if="!flatMap" @click="act('northUp')" />
-  <UiButton id="reset-globe-view" :aria-label="resetBusy ? t('Resetting to full globe view') : t('Reset to full globe view')" :title="t('Reset camera and return to full globe view')" @click="act(flatMap ? 'flat' : 'reset')">
+  <UiButton id="reset-globe-view" :aria-label="resetBusy ? t('Resetting to full globe view') : t('Reset to full globe view')" :title="t('Reset camera and return to full globe view')" @click="resetView">
     <UiIcon name="public" :size="null" />
   </UiButton>
 </nav>

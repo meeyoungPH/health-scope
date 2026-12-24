@@ -830,8 +830,8 @@ test('Reset releases Contact camera ownership through its selection-preserving r
   );
   assert.match(
     globeActions,
-    // On a flat map, reset first returns to the globe.
-    /id="reset-globe-view"[^>]*@click="act\(flatMap \? 'flat' : 'reset'\)"/,
+    // On a flat map, reset first returns to the globe (globeActions.test.mjs).
+    /id="reset-globe-view"[^>]*@click="resetView"/,
   );
   const cockpitView = readRadioSource(
     new URL('./ui/views/CockpitView.vue', import.meta.url),
