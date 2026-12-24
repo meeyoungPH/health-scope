@@ -1,0 +1,91 @@
+{
+  "id": "hud-assisted-housing",
+  "kind": "dataset",
+  "family": "demographics",
+  "title": "Subsidized apartments (HUD)",
+  "provider": "HUD",
+  "description": "Privately owned apartments with HUD rent help, in view below 150 km. Many are for older or disabled residents, who may need help to evacuate. Homes rented with vouchers are not included.",
+  "icon": "▤",
+  "maintainer": "github:parkmee",
+  "coverage": {
+    "countries": [
+      "US"
+    ],
+    "bbox": [
+      -180,
+      13,
+      -64,
+      72
+    ]
+  },
+  "source": {
+    "format": "arcgis",
+    "url": "https://services.arcgis.com/VTyQ9soqVukalItT/arcgis/rest/services/MULTIFAMILY_PROPERTIES_ASSISTED/FeatureServer/0",
+    "query": {
+      "outFields": "PROPERTY_NAME_TEXT,CLIENT_GROUP_TYPE,TOTAL_UNIT_COUNT,TOTAL_ASSISTED_UNIT_COUNT,PROPERTY_ON_SITE_PHONE_NUMBER,ADDRESS_LINE1_TEXT,STD_CITY"
+    },
+    "codes": {
+      "CLIENT_GROUP_TYPE": {
+        "null": "Not listed"
+      }
+    },
+    "fetch": "browser-direct",
+    "view": {
+      "maxAltitudeM": 150000,
+      "window": "visible",
+      "sample": [
+        -84.4,
+        33.7,
+        -84.3,
+        33.8
+      ]
+    },
+    "cacheSeconds": 86400,
+    "maxBytes": 8388608,
+    "maxFeatures": 4000,
+    "maxPages": 2
+  },
+  "display": {
+    "color": "#a0aec0",
+    "label": "PROPERTY_NAME_TEXT",
+    "fields": [
+      "CLIENT_GROUP_TYPE",
+      "TOTAL_UNIT_COUNT"
+    ],
+    "fieldLabels": {
+      "PROPERTY_NAME_TEXT": "Name",
+      "CLIENT_GROUP_TYPE": "Mainly for",
+      "TOTAL_UNIT_COUNT": "Homes",
+      "TOTAL_ASSISTED_UNIT_COUNT": "Homes with rent help",
+      "PROPERTY_ON_SITE_PHONE_NUMBER": "Phone",
+      "ADDRESS_LINE1_TEXT": "Address",
+      "STD_CITY": "City"
+    },
+    "colorBy": {
+      "field": "CLIENT_GROUP_TYPE",
+      "colors": {
+        "Elderly": "#c9a0ff",
+        "Disabled": "#4fa3ff",
+        "Family": "#5fd3a5"
+      },
+      "labels": {
+        "Elderly": "Older adults",
+        "Disabled": "People with disabilities",
+        "Family": "Families"
+      }
+    }
+  },
+  "freshness": {
+    "cadence": "unknown"
+  },
+  "licence": {
+    "name": "HUD data: U.S. government public data",
+    "url": "https://hudgis-hud.opendata.arcgis.com/"
+  },
+  "attribution": {
+    "text": "US Department of Housing and Urban Development, Multifamily Properties - Assisted",
+    "url": "https://hudgis-hud.opendata.arcgis.com/"
+  },
+  "status": "community",
+  "reviewed": "2026-12-24"
+}

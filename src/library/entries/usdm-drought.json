@@ -1,0 +1,78 @@
+{
+  "id": "usdm-drought",
+  "kind": "dataset",
+  "family": "weather",
+  "title": "Drought now (US Drought Monitor)",
+  "provider": "USDA, NOAA & NDMC",
+  "description": "How dry each area is, from abnormally dry to exceptional drought. Updated weekly. Shows broad conditions, so local water supplies can differ.",
+  "icon": "◌",
+  "maintainer": "github:parkmee",
+  "coverage": {
+    "countries": [
+      "US"
+    ],
+    "bbox": [
+      -180,
+      13,
+      -64,
+      72
+    ]
+  },
+  "source": {
+    "format": "arcgis",
+    "url": "https://gis.fema.gov/arcgis/rest/services/Partner/Drought_Current/FeatureServer/0",
+    "query": {
+      "outFields": "dm,update_dat",
+      "maxAllowableOffset": "0.01",
+      "geometryPrecision": "3",
+      "orderByFields": "dm"
+    },
+    "fetch": "browser-direct",
+    "cacheSeconds": 21600,
+    "maxBytes": 8388608,
+    "maxFeatures": 100,
+    "maxPages": 1
+  },
+  "display": {
+    "color": "#ffaa00",
+    "label": "dm",
+    "fields": [
+      "dm"
+    ],
+    "fieldLabels": {
+      "dm": "Drought level",
+      "update_dat": "Updated"
+    },
+    "colorBy": {
+      "field": "dm",
+      "colors": {
+        "0": "#ffff00",
+        "1": "#fcd37f",
+        "2": "#ffaa00",
+        "3": "#e60000",
+        "4": "#730000"
+      },
+      "labels": {
+        "0": "Abnormally dry",
+        "1": "Moderate drought",
+        "2": "Severe drought",
+        "3": "Extreme drought",
+        "4": "Exceptional drought"
+      }
+    }
+  },
+  "freshness": {
+    "field": "update_dat",
+    "cadence": "weekly"
+  },
+  "licence": {
+    "name": "US Drought Monitor: free to use with credit",
+    "url": "https://droughtmonitor.unl.edu/About/Permission.aspx"
+  },
+  "attribution": {
+    "text": "The U.S. Drought Monitor is jointly produced by the National Drought Mitigation Center at the University of Nebraska-Lincoln, USDA and NOAA. Map courtesy of NDMC, served by FEMA.",
+    "url": "https://droughtmonitor.unl.edu/"
+  },
+  "status": "community",
+  "reviewed": "2026-12-24"
+}

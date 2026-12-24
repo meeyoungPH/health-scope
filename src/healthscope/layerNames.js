@@ -102,6 +102,39 @@ const LAYERS = {
     words:
       'superfund, superfund sites, superfund site, hazardous waste, toxic waste, contaminated sites, contamination, chemicals, national priorities list, NPL, cleanup sites',
   },
+  'lib-fema-flood-zones': {
+    name: 'US flood zones, long-term risk (FEMA)',
+    words:
+      'flood zones, flood zone, floodplain, flood risk, flood map, flood insurance, NFHL',
+  },
+  'lib-fema-potential-shelters': {
+    name: 'Places that could open as shelters, US (FEMA)',
+    words:
+      'potential shelters, possible shelters, shelter sites, closed shelters, shelter capacity, warming centers, cooling centers',
+  },
+  'lib-hifld-prisons': {
+    name: 'US jails and prisons, 2020 list (Homeland Security)',
+    words:
+      'jails, jail, prisons, prison, correctional facilities, corrections, detention, inmates, incarcerated',
+  },
+  'lib-hud-public-housing': {
+    name: 'US public housing (HUD)',
+    words: 'public housing, low income housing, housing authority, projects',
+  },
+  'lib-hud-assisted-housing': {
+    name: 'US subsidized apartments (HUD)',
+    words:
+      'subsidized housing, affordable housing, section 8, senior housing, assisted housing, apartments',
+  },
+  'lib-hrsa-primary-care-shortage': {
+    name: 'US areas short of primary care doctors (HRSA)',
+    words:
+      'shortage areas, doctor shortage, health care shortage, primary care shortage, HPSA, underserved, access to care',
+  },
+  'lib-usdm-drought': {
+    name: 'US drought conditions (US Drought Monitor)',
+    words: 'drought, dry, water shortage, water supply shortage',
+  },
   earthquakes: {
     name: 'Earthquakes, last 24 hours',
     words: 'quakes, seismic, disaster',
@@ -153,7 +186,7 @@ const LAYERS = {
   },
   'lib-nws-river-flood-gauges': {
     name: 'US rivers near or above flood stage (NWS)',
-    words: 'floods, rivers, flooding, water level, gauges, high water',
+    words: 'flood, floods, rivers, flooding, water level, gauges, high water',
   },
   'lib-epa-radnet-monitors': {
     name: 'US radiation monitor locations (EPA RadNet)',

@@ -32,6 +32,13 @@ export const PILOT_LIBRARY_ENTRIES = Object.freeze([
   'ohs-head-start-centers',
   'usda-farms-county',
   'epa-superfund-sites',
+  'fema-flood-zones',
+  'fema-potential-shelters',
+  'hifld-prisons',
+  'hud-public-housing',
+  'hud-assisted-housing',
+  'hrsa-primary-care-shortage',
+  'usdm-drought',
 ]);
 
 export const PILOT_LAYER_GROUPS = [
@@ -49,9 +56,14 @@ export const PILOT_LAYER_GROUPS = [
       'lib-census-emergency-context-county',
       'lib-cdc-svi-2022-county',
       'lib-fema-open-shelters',
+      'lib-fema-potential-shelters',
       'lib-hrsa-cms-nursing-homes',
       'lib-fema-dialysis-centers',
       'lib-hhs-empower-county',
+      'lib-hrsa-primary-care-shortage',
+      'lib-hud-public-housing',
+      'lib-hud-assisted-housing',
+      'lib-hifld-prisons',
     ],
   },
   {
@@ -70,6 +82,8 @@ export const PILOT_LAYER_GROUPS = [
   {
     label: 'Hazards & other events',
     ids: [
+      'lib-fema-flood-zones',
+      'lib-usdm-drought',
       'lib-noaa-storm-reports',
       'earthquakes',
       'local-firms',
@@ -181,6 +195,8 @@ const PRIMARY_LAYER_IDS = new Set([
   'lib-epa-wastewater-plants',
   'lib-usda-farms-county',
   'lib-epa-superfund-sites',
+  'lib-fema-flood-zones',
+  'lib-fema-potential-shelters',
 ]);
 export const isSecondaryLayer = (id) => !PRIMARY_LAYER_IDS.has(id);
 
@@ -213,6 +229,8 @@ const layerTypes = new Map([
   ['lib-noaa-wildfire-smoke', 'Wildfire'],
   ['lib-nws-severe-alerts', 'Weather'],
   ['lib-nws-river-flood-gauges', 'Flood'],
+  ['lib-fema-flood-zones', 'Flood'],
+  ['lib-usdm-drought', 'Weather'],
 ]);
 
 export function layerTopics(layerId) {
@@ -224,8 +242,14 @@ export function layerTopics(layerId) {
 
 const CARE = 'M12 5v14M5 12h14';
 const SCHOOL = 'M3 9l9-4 9 4-9 4-9-4Zm4 2v5c3 2 7 2 10 0v-5';
+const HOME = 'M5 20V4h14v16H5Zm4-12h2m2 0h2m-6 4h2m2 0h2m-4 8v-4h2v4';
 const neutralGlyphs = new Map([
   ['lib-fema-open-shelters', 'M4 19 12 5l8 14H4Zm8-6v6'],
+  ['lib-fema-potential-shelters', 'M4 19 12 5l8 14H4Zm8-6v6'],
+  ['lib-hud-public-housing', HOME],
+  ['lib-hud-assisted-housing', HOME],
+  ['lib-hifld-prisons', 'M5 4h14v16H5zM9 4v16m3-16v16m3-16v16'],
+  ['lib-hrsa-primary-care-shortage', CARE],
   ['lib-hrsa-cms-hospitals', CARE],
   ['lib-hrsa-health-centers', CARE],
   ['lib-cdc-respiratory-ed-visits', CARE],

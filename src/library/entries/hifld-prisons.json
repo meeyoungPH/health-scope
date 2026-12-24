@@ -1,0 +1,119 @@
+{
+  "id": "hifld-prisons",
+  "kind": "dataset",
+  "family": "health",
+  "title": "Jails and prisons, 2020 list (Homeland Security)",
+  "provider": "DHS HIFLD",
+  "description": "Jails, prisons and youth detention centers, in view below 150 km. The federal list stopped at 2020, so sites may have closed or opened since and counts are old. Confirm before acting.",
+  "icon": "▦",
+  "maintainer": "github:parkmee",
+  "coverage": {
+    "countries": [
+      "US"
+    ],
+    "bbox": [
+      -180,
+      13,
+      -64,
+      72
+    ]
+  },
+  "source": {
+    "format": "arcgis",
+    "url": "https://services.arcgis.com/XG15cJAlne2vxtgt/arcgis/rest/services/Prison_Points/FeatureServer/0",
+    "query": {
+      "where": "STATUS = 'OPEN'",
+      "outFields": "NAME,TYPE,CAPACITY,POPULATION,SECURELVL,TELEPHONE,ADDRESS,CITY"
+    },
+    "codes": {
+      "CAPACITY": {
+        "-1": "Not reported",
+        "-2": "Not reported",
+        "-3": "Not reported",
+        "-4": "Not reported",
+        "-5": "Not reported",
+        "-999": "Not reported"
+      },
+      "POPULATION": {
+        "-1": "Not reported",
+        "-2": "Not reported",
+        "-3": "Not reported",
+        "-4": "Not reported",
+        "-5": "Not reported",
+        "-999": "Not reported"
+      },
+      "SECURELVL": {
+        "NOT AVAILABLE": "Not listed",
+        "JUVENILE": "Youth",
+        "MINIMUM": "Minimum",
+        "MEDIUM": "Medium",
+        "MAXIMUM": "Maximum",
+        "CLOSE": "High"
+      },
+      "TELEPHONE": {
+        "NOT AVAILABLE": "Not listed"
+      }
+    },
+    "fetch": "browser-direct",
+    "view": {
+      "maxAltitudeM": 150000,
+      "window": "visible",
+      "sample": [
+        -84.4,
+        33.7,
+        -84.3,
+        33.8
+      ]
+    },
+    "cacheSeconds": 86400,
+    "maxBytes": 8388608,
+    "maxFeatures": 4000,
+    "maxPages": 2
+  },
+  "display": {
+    "color": "#a0aec0",
+    "label": "NAME",
+    "fields": [
+      "TYPE",
+      "CAPACITY"
+    ],
+    "fieldLabels": {
+      "NAME": "Name",
+      "TYPE": "Run by",
+      "CAPACITY": "Beds (by 2020)",
+      "POPULATION": "People held (by 2020)",
+      "SECURELVL": "Security",
+      "TELEPHONE": "Phone",
+      "ADDRESS": "Address",
+      "CITY": "City"
+    },
+    "colorBy": {
+      "field": "TYPE",
+      "colors": {
+        "COUNTY": "#ffc23d",
+        "LOCAL": "#ffc23d",
+        "STATE": "#4fa3ff",
+        "FEDERAL": "#d55181"
+      },
+      "labels": {
+        "COUNTY": "County or city",
+        "LOCAL": "County or city",
+        "STATE": "State",
+        "FEDERAL": "Federal"
+      }
+    }
+  },
+  "freshness": {
+    "cadence": "static"
+  },
+  "licence": {
+    "name": "HIFLD Open data: U.S. government public data",
+    "url": "https://hifld-geoplatform.hub.arcgis.com/"
+  },
+  "attribution": {
+    "text": "DHS HIFLD Prison Boundaries, points served by FEMA",
+    "url": "https://services.arcgis.com/XG15cJAlne2vxtgt/arcgis/rest/services/Prison_Points/FeatureServer"
+  },
+  "status": "community",
+  "reviewed": "2026-12-24"
+}

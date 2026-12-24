@@ -1,0 +1,88 @@
+{
+  "id": "hrsa-primary-care-shortage",
+  "kind": "dataset",
+  "family": "health",
+  "title": "Primary care shortage areas (HRSA)",
+  "provider": "HRSA",
+  "description": "Areas or groups the federal government says have too few primary care doctors. A higher score means greater need. Some areas cover only one group, such as people with low incomes.",
+  "icon": "✚",
+  "maintainer": "github:parkmee",
+  "coverage": {
+    "countries": [
+      "US"
+    ],
+    "bbox": [
+      -180,
+      13,
+      -64,
+      72
+    ]
+  },
+  "source": {
+    "format": "arcgis",
+    "url": "https://gisportal.hrsa.gov/server/rest/services/Shortage/HealthProfessionalShortageAreas_FS/MapServer/10",
+    "query": {
+      "where": "HPSA_STATUS_CD = 'D'",
+      "outFields": "HPSA_NM,HPSA_SCORE,HPSA_POPULATION_TYP_DESC,HPSA_FORMAL_RATIO,HPSA_SHORTAGE,PRIMARY_STATE_NM,HPSA_DESIG_LAST_UPD_DT_TXT",
+      "maxAllowableOffset": "0.01",
+      "geometryPrecision": "3",
+      "orderByFields": "OBJECTID"
+    },
+    "fetch": "browser-direct",
+    "cacheSeconds": 86400,
+    "maxBytes": 16777216,
+    "maxFeatures": 4000,
+    "maxPages": 6
+  },
+  "display": {
+    "color": "#8a94a6",
+    "label": "HPSA_NM",
+    "fields": [
+      "HPSA_SCORE",
+      "HPSA_POPULATION_TYP_DESC"
+    ],
+    "fieldLabels": {
+      "HPSA_NM": "Name",
+      "HPSA_SCORE": "Need score, 0 to 25",
+      "HPSA_POPULATION_TYP_DESC": "Who it covers",
+      "HPSA_FORMAL_RATIO": "People per doctor",
+      "HPSA_SHORTAGE": "More doctors needed",
+      "PRIMARY_STATE_NM": "State",
+      "HPSA_DESIG_LAST_UPD_DT_TXT": "Last reviewed"
+    },
+    "colorBy": {
+      "field": "HPSA_SCORE",
+      "breaks": [
+        0,
+        10,
+        14,
+        18
+      ],
+      "colors": {
+        "0": "#feebe2",
+        "10": "#fbb4b9",
+        "14": "#f768a1",
+        "18": "#ae017e"
+      },
+      "labels": {
+        "0": "Lower need (under 10)",
+        "10": "10–13",
+        "14": "14–17",
+        "18": "Highest need (18 or more)"
+      }
+    }
+  },
+  "freshness": {
+    "cadence": "daily"
+  },
+  "licence": {
+    "name": "HRSA Data Warehouse: U.S. government public data",
+    "url": "https://data.hrsa.gov/about"
+  },
+  "attribution": {
+    "text": "HRSA Data Warehouse, Health Professional Shortage Areas",
+    "url": "https://data.hrsa.gov/"
+  },
+  "status": "community",
+  "reviewed": "2026-12-24"
+}

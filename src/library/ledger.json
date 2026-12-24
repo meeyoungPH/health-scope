@@ -120,5 +120,12 @@
   ["nces-private-schools", "3a"],
   ["nces-colleges", "3b"],
   ["ohs-head-start-centers", "3c"],
-  ["usda-farms-county", "3d"]
+  ["usda-farms-county", "3d"],
+  ["fema-flood-zones", "3e"],
+  ["fema-potential-shelters", "3f"],
+  ["hifld-prisons", "3g"],
+  ["hud-public-housing", "3h"],
+  ["hud-assisted-housing", "3i"],
+  ["hrsa-primary-care-shortage", "3j"],
+  ["usdm-drought", "3k"]
 ]

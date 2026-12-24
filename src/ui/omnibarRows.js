@@ -313,6 +313,8 @@ export function createLayerIndex(layers = []) {
               word === needle ||
               (needle.length >= 3 && word.startsWith(needle)),
           )
+          // The word itself before longer ones: "flood", then "flood zones".
+          .sort(([a], [b]) => (b === needle) - (a === needle))
           .flatMap(([, ids]) => ids),
       ),
     ];

@@ -39,7 +39,9 @@ import epcEnglandWales from './entries/epc-england-wales.json' with { type: 'jso
 import faaAirportsHeliports from './entries/faa-airports-heliports.json' with { type: 'json' };
 import femaDialysisCenters from './entries/fema-dialysis-centers.json' with { type: 'json' };
 import femaDisasterDeclarations from './entries/fema-disaster-declarations.json' with { type: 'json' };
+import femaFloodZones from './entries/fema-flood-zones.json' with { type: 'json' };
 import femaOpenShelters from './entries/fema-open-shelters.json' with { type: 'json' };
+import femaPotentialShelters from './entries/fema-potential-shelters.json' with { type: 'json' };
 import femaUsaStructures from './entries/fema-usa-structures.json' with { type: 'json' };
 import gbifOccurrenceDensity from './entries/gbif-occurrence-density.json' with { type: 'json' };
 import gdacsDisasterAlerts from './entries/gdacs-disaster-alerts.json' with { type: 'json' };
@@ -48,9 +50,13 @@ import gsiJapanMap from './entries/gsi-japan-map.json' with { type: 'json' };
 import gsiJapanPhoto from './entries/gsi-japan-photo.json' with { type: 'json' };
 import gvpHoloceneVolcanoes from './entries/gvp-holocene-volcanoes.json' with { type: 'json' };
 import hhsEmpowerCounty from './entries/hhs-empower-county.json' with { type: 'json' };
+import hifldPrisons from './entries/hifld-prisons.json' with { type: 'json' };
 import hrsaCmsHospitals from './entries/hrsa-cms-hospitals.json' with { type: 'json' };
 import hrsaCmsNursingHomes from './entries/hrsa-cms-nursing-homes.json' with { type: 'json' };
 import hrsaHealthCenters from './entries/hrsa-health-centers.json' with { type: 'json' };
+import hrsaPrimaryCareShortage from './entries/hrsa-primary-care-shortage.json' with { type: 'json' };
+import hudAssistedHousing from './entries/hud-assisted-housing.json' with { type: 'json' };
+import hudPublicHousing from './entries/hud-public-housing.json' with { type: 'json' };
 import iaStatewideImagery from './entries/ia-statewide-imagery.json' with { type: 'json' };
 import idStatewideImagery from './entries/id-statewide-imagery.json' with { type: 'json' };
 import ignOrthophotosFrance from './entries/ign-orthophotos-france.json' with { type: 'json' };
@@ -123,6 +129,7 @@ import swisstopoSwissimage from './entries/swisstopo-swissimage.json' with { typ
 import txStatewideImagery from './entries/tx-statewide-imagery.json' with { type: 'json' };
 import unionCountyOh from './entries/union-county-oh.json' with { type: 'json' };
 import usdaFarmsCounty from './entries/usda-farms-county.json' with { type: 'json' };
+import usdmDrought from './entries/usdm-drought.json' with { type: 'json' };
 import usdotWorkZones from './entries/usdot-work-zones.json' with { type: 'json' };
 import usgsFireEmsStations from './entries/usgs-fire-ems-stations.json' with { type: 'json' };
 import usgsHydrography from './entries/usgs-hydrography.json' with { type: 'json' };
@@ -167,7 +174,9 @@ export const LIBRARY_MANIFESTS = Object.freeze([
   faaAirportsHeliports,
   femaDialysisCenters,
   femaDisasterDeclarations,
+  femaFloodZones,
   femaOpenShelters,
+  femaPotentialShelters,
   femaUsaStructures,
   gbifOccurrenceDensity,
   gdacsDisasterAlerts,
@@ -176,9 +185,13 @@ export const LIBRARY_MANIFESTS = Object.freeze([
   gsiJapanPhoto,
   gvpHoloceneVolcanoes,
   hhsEmpowerCounty,
+  hifldPrisons,
   hrsaCmsHospitals,
   hrsaCmsNursingHomes,
   hrsaHealthCenters,
+  hrsaPrimaryCareShortage,
+  hudAssistedHousing,
+  hudPublicHousing,
   iaStatewideImagery,
   idStatewideImagery,
   ignOrthophotosFrance,
@@ -251,6 +264,7 @@ export const LIBRARY_MANIFESTS = Object.freeze([
   txStatewideImagery,
   unionCountyOh,
   usdaFarmsCounty,
+  usdmDrought,
   usdotWorkZones,
   usgsFireEmsStations,
   usgsHydrography,
