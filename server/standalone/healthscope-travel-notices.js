@@ -15,6 +15,8 @@ import { isLocalHealthScopeRequest } from './healthscope-local.js';
 
 export const CDC_NOTICES_URL = 'https://wwwnc.cdc.gov/travel/notices';
 const TTL = 60 * 60_000;
+/** A saved copy older than this is out of date, so a failed refresh shows none. */
+const MAX_STALE = 7 * 24 * 60 * 60_000;
 const LIMIT = 150;
 const CACHE_LIMIT = 5_000_000;
 const CACHE_PATH = fileURLToPath(
@@ -427,7 +429,8 @@ export function createTravelNoticesService({
       if (pending) return pending;
       pending = acquire()
         .catch((error) => {
-          if (!cached) throw error;
+          if (!cached || now() - Date.parse(cached.retrievedAt) > MAX_STALE)
+            throw error;
           return {
             ...cached,
             stale: true,

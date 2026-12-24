@@ -8,15 +8,8 @@
   "icon": "⚑",
   "maintainer": "github:parkmee",
   "coverage": {
-    "countries": [
-      "US"
-    ],
-    "bbox": [
-      -180,
-      13,
-      -64,
-      72
-    ]
+    "countries": ["US"],
+    "bbox": [-180, 13, -64, 72]
   },
   "source": {
     "format": "arcgis",
@@ -34,10 +27,7 @@
   "display": {
     "color": "#a0aec0",
     "label": "INCIDENT_TYPE",
-    "fields": [
-      "LOCATION",
-      "COMMENTS"
-    ],
+    "fields": ["LOCATION", "COMMENTS"],
     "fieldLabels": {
       "INCIDENT_TYPE": "Type",
       "INCIDENT_DATETIME": "Happened",
@@ -72,7 +62,11 @@
   },
   "freshness": {
     "field": "ISSUANCE",
-    "cadence": "live"
+    "cadence": "live",
+    "current": {
+      "field": "INCIDENT_DATETIME",
+      "withinHours": 168
+    }
   },
   "licence": {
     "name": "NOAA data: U.S. public domain",

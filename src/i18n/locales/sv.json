@@ -4453,6 +4453,7 @@
   "checked {ago}": "kontrollerat {ago}",
   "update time unknown": "uppdateringstid okänd",
   "{stale} of {total} not updated in {hours}h": "{stale} av {total} ej uppdaterade på {hours} h",
+  "{count} out of date, not shown": "{count} inaktuella, visas inte",
   "Last updated": "Senast uppdaterad",
   "data {ago}": "uppgifter {ago}",
   "{count}d ago": "för {count} d sedan",

@@ -999,6 +999,12 @@ export class LayerPanel {
           hours: formatNumber(stats.staleAfterHours),
         }),
       );
+    if (stats.outdatedRecords > 0)
+      parts.push(
+        t('{count} out of date, not shown', {
+          count: formatNumber(stats.outdatedRecords),
+        }),
+      );
     const cadence = CADENCE_LABEL_KEYS[stats.cadence];
     if (cadence) parts.push(t(cadence));
     return parts.join(' · ');

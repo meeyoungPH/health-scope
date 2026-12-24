@@ -4347,6 +4347,7 @@
   "checked {ago}": "{ago}に確認",
   "update time unknown": "更新時刻不明",
   "{stale} of {total} not updated in {hours}h": "{total}件中{stale}件が{hours}時間以上更新なし",
+  "{count} out of date, not shown": "古い{count}件は非表示",
   "Last updated": "最終更新",
   "data {ago}": "データ {ago}",
   "{count}d ago": "{count}日前",

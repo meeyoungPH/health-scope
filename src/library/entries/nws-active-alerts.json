@@ -17,7 +17,11 @@
     "fetch": "browser-direct",
     "cacheSeconds": 300,
     "maxBytes": 8388608,
-    "maxFeatures": 2000
+    "maxFeatures": 2000,
+    "only": {
+      "field": "urgency",
+      "values": ["Immediate", "Expected", "Future", "Unknown"]
+    }
   },
   "display": {
     "color": "#a0aec0",
@@ -45,7 +49,10 @@
   },
   "freshness": {
     "field": "sent",
-    "cadence": "live"
+    "cadence": "live",
+    "current": {
+      "until": "ends"
+    }
   },
   "licence": {
     "name": "NWS data: U.S. public domain",

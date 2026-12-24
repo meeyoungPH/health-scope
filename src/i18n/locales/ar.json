@@ -4877,6 +4877,7 @@
   "checked {ago}": "جرى التحقق {ago}",
   "update time unknown": "وقت التحديث غير معروف",
   "{stale} of {total} not updated in {hours}h": "{stale} من {total} لم تُحدَّث خلال {hours} س",
+  "{count} out of date, not shown": "قديمة وغير معروضة: {count}",
   "Last updated": "آخر تحديث",
   "data {ago}": "البيانات {ago}",
   "{count}d ago": "منذ {count} ي",

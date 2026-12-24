@@ -13,7 +13,8 @@ const API_URL =
   'https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/' +
   'WFIGS_Interagency_Perimeters_Current/FeatureServer/0/query?' +
   new URLSearchParams({
-    where: '1=1',
+    // The service keeps a fire up to two weeks after its record last changed.
+    where: "attr_ModifiedOnDateTime_dt >= CURRENT_TIMESTAMP - INTERVAL '7' DAY",
     outFields: [
       'poly_IncidentName',
       'attr_UniqueFireIdentifier',

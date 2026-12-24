@@ -4559,6 +4559,7 @@
   "checked {ago}": "נבדק {ago}",
   "update time unknown": "זמן העדכון אינו ידוע",
   "{stale} of {total} not updated in {hours}h": "{stale} מתוך {total} לא עודכנו ב-{hours} השעות האחרונות",
+  "{count} out of date, not shown": "לא עדכניים, לא מוצגים: {count}",
   "Last updated": "עודכן לאחרונה",
   "data {ago}": "נתונים {ago}",
   "{count}d ago": "לפני {count} ימ׳",
