@@ -3,6 +3,9 @@
  * are; `status` says whether HealthScope can tell if they are working. Listed
  * is never shown as working: without a status source, that is what it says.
  *
+ * `live` rows come from a source that reports status now. A `national` row has
+ * no place, so it is a line without a layer.
+ *
  * `fact` counts a row in the area on screen. `world` rows cover other
  * countries too.
  */
@@ -33,6 +36,13 @@ export const LIFELINES = Object.freeze([
         fact: 'shelters',
       },
       {
+        layer: 'lib-fema-recovery-centers',
+        title: 'Disaster recovery centers in operation',
+        source: 'FEMA',
+        fact: 'recovery',
+        live: true,
+      },
+      {
         layer: 'lib-fema-potential-shelters',
         title: 'Possible shelters, not open now',
         source: 'FEMA',
@@ -40,7 +50,7 @@ export const LIFELINES = Object.freeze([
     ],
     status: {
       known: true,
-      text: 'Status: shelters open now. Nothing on food or drinking water supply',
+      text: 'Status: open shelters, and recovery centers FEMA is running, which may be closed today. Nothing on food or drinking water supply',
     },
   },
   {
@@ -64,16 +74,24 @@ export const LIFELINES = Object.freeze([
         title: 'Dialysis centers',
         source: 'FEMA',
       },
+      { national: 'shortages', title: 'Drugs in shortage', source: 'FDA' },
     ],
     status: {
       known: true,
-      text: 'Status: beds in use for whole states only. No status for single hospitals',
+      text: 'Status: beds in use for whole states only, and drug shortages for the whole country only. No status for single hospitals',
     },
   },
   {
     id: 'energy',
     label: 'Energy',
     rows: [
+      {
+        layer: 'lib-nrc-reactor-status',
+        title: 'Nuclear reactors, power level',
+        source: 'NRC, daily',
+        fact: 'reactors',
+        live: true,
+      },
       {
         layer: 'lib-eia-power-plants',
         title: 'Large power plants',
@@ -89,7 +107,10 @@ export const LIFELINES = Object.freeze([
         abroadOnly: true,
       },
     ],
-    status: { text: `${UNKNOWN}. Power outages are not shown` },
+    status: {
+      known: true,
+      text: 'Status: daily power level of nuclear reactors only. Power outages are not shown',
+    },
   },
   {
     id: 'communications',
@@ -108,6 +129,27 @@ export const LIFELINES = Object.freeze([
     id: 'transportation',
     label: 'Transportation',
     rows: [
+      {
+        layer: 'lib-faa-airport-status',
+        title: 'Airport closures and delays now',
+        source: 'FAA',
+        fact: 'airports-now',
+        live: true,
+      },
+      {
+        layer: 'lib-cbp-border-waits',
+        title: 'Border crossings, open or closed, and waits',
+        source: 'CBP',
+        fact: 'border',
+        live: true,
+      },
+      {
+        layer: 'lib-uscg-bridge-closures',
+        title: 'Bridges closed to boats and ships',
+        source: 'Coast Guard',
+        fact: 'bridges',
+        live: true,
+      },
       {
         layer: 'lib-faa-airports-heliports',
         title: 'Airports and medical heliports',
@@ -133,7 +175,7 @@ export const LIFELINES = Object.freeze([
     ],
     status: {
       known: true,
-      text: 'Status: road work only. No status for airports, rail or closed roads',
+      text: 'Status: airport closures and delays, border waits, bridges closed to boats, and road work. No status for rail or closed roads',
     },
   },
   {
@@ -169,6 +211,13 @@ export const LIFELINES = Object.freeze([
     status: { text: UNKNOWN },
   },
 ]);
+
+/** What can be read for the whole country, when no place is chosen. */
+export const NATIONAL_FACTS = Object.freeze(
+  LIFELINES.flatMap(({ rows }) =>
+    rows.flatMap(({ fact, live }) => (live ? fact : [])),
+  ),
+);
 
 export const LIFELINE_FACTS = Object.freeze(
   LIFELINES.flatMap(({ rows }) => rows.flatMap(({ fact }) => fact ?? [])),

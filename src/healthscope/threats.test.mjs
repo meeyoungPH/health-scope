@@ -196,7 +196,7 @@ test('every lifeline has a status sentence, and its library layers are in the da
   for (const { status, rows } of LIFELINES) {
     assert.match(status.text, /^Status/);
     for (const { layer } of rows)
-      if (layer.startsWith('lib-'))
+      if (layer?.startsWith('lib-'))
         assert.ok(PILOT_LIBRARY_ENTRIES.includes(layer.slice(4)), layer);
   }
   assert.equal(new Set(LIFELINE_FACTS).size, LIFELINE_FACTS.length);

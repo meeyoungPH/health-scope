@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { LIFELINE_FACTS, NATIONAL_FACTS } from './lifelines.js';
 import { PILOT_LIBRARY_ENTRIES } from './layerGroups.js';
 import {
   ageText,
   coveredShare,
   createPlaceFacts,
   factsArea,
+  NATION,
   requestBoxes,
   sourceText,
 } from './placeFacts.js';
@@ -39,7 +41,7 @@ const answer = (features) =>
 /** Sources by a piece of their address; the rest answer with nothing. */
 function sources(answers, requests = []) {
   return async (url) => {
-    requests.push(new URL(url));
+    requests.push(new URL(url, 'http://localhost'));
     const [, body] =
       Object.entries(answers).find(([part]) => url.includes(part)) ?? [];
     if (body === 'down') return new Response('', { status: 503 });
@@ -49,7 +51,7 @@ function sources(answers, requests = []) {
   };
 }
 
-async function read(fetchImpl, area = COUNTY) {
+async function read(fetchImpl, area = COUNTY, ids = null) {
   const shapes = async () =>
     new Map([
       ['12071', { area: 'Lee County, FL', geometry: shape(-82, 26, -81, 27) }],
@@ -58,6 +60,7 @@ async function read(fetchImpl, area = COUNTY) {
   let last;
   await createPlaceFacts({ fetchImpl, shapes, now: () => NOW }).read(area, {
     publish: (next) => (last = next),
+    ids,
   });
   return last;
 }
@@ -317,5 +320,123 @@ test('another country says what no source covers, and offers the one worldwide l
   assert.deepEqual(
     facts.gaps.map(({ group }) => group),
     ['environment', 'people', 'infrastructure', 'resources'],
+  );
+});
+
+// Answers through the server are aged by this computer's own clock.
+const TODAY = Date.now();
+const reported = new Date(TODAY).toISOString().slice(0, 10);
+const status = (features) => JSON.stringify({ features, truncated: false });
+const airport = (lon, properties) =>
+  point(lon, 26.5, {
+    updated: new Date(TODAY - HOUR / 4).toISOString(),
+    reason: '',
+    detail: '',
+    ...properties,
+  });
+
+test('status is said as its source gives it, for a county and for the country', async () => {
+  const requests = [];
+  const feeds = {
+    'faa-airport-status': status([
+      airport(-81.5, {
+        airport: 'PAGE FIELD (FMY)',
+        code: 'FMY',
+        status: 'Closed',
+        reason: '!FMY 12/037 FMY AD AP CLSD EXC HEL 2612251442-2612251700',
+      }),
+      airport(-93, {
+        airport: 'ST PAUL (MSP)',
+        code: 'MSP',
+        status: 'Ground delay',
+        detail: 'Average 2 hours',
+      }),
+    ]),
+    'cbp-border-waits': status([
+      point(-97, 26, {
+        port: 'Brownsville, Texas',
+        status: 'Open, wait under 30 minutes',
+        car_wait: '20 minutes',
+        updated: new Date(TODAY - 2 * HOUR).toISOString(),
+      }),
+      point(-98, 26, { port: 'Roma, Texas', status: 'Closed', car_wait: '' }),
+    ]),
+    'nrc-reactor-status': status([
+      point(-81.4, 26.4, { power: 0, reported }),
+      point(-90, 30, { power: 60, reported }),
+    ]),
+    'uscg-bridge-closures': status([point(-81.6, 26.6)]),
+    'FEMA/DRC': answer([
+      point(-81.5, 26.5, { last_report_date: NOW - HOUR, notes: 'Closed' }),
+    ]),
+  };
+  const fetchImpl = async (url) => {
+    requests.push(url);
+    const [, body] =
+      Object.entries(feeds).find(([part]) => url.includes(part)) ?? [];
+    return new Response(
+      body ?? (url.includes('data.cdc.gov') ? '[]' : answer([])),
+    );
+  };
+  const county = await read(fetchImpl);
+  assert.equal(
+    lineOf(county, 'airports-now').title,
+    'Page Field (FMY): closed, with exceptions',
+  );
+  assert.equal(
+    lineOf(county, 'reactors').title,
+    '1 nuclear reactor, at 0% power',
+  );
+  assert.match(
+    sourceText(lineOf(county, 'reactors'), NOW),
+    /does not mean an emergency\. Report for [A-Z]/,
+  );
+  // "In operation" is not "open today".
+  assert.match(lineOf(county, 'recovery').title, /in operation$/);
+  assert.match(lineOf(county, 'recovery').detail[0], /May be closed today/);
+  // A county away from the border is not told so.
+  assert.equal(
+    county.none.some(({ id }) => id === 'border'),
+    false,
+  );
+  assert.ok(requests.includes('/api/library/data/faa-airport-status'));
+
+  const inside = await read(fetchImpl, COUNTY, LIFELINE_FACTS);
+  assert.ok(inside.none.some(({ id }) => id === 'border'));
+  assert.deepEqual(lineOf(inside, 'bridges').detail, [
+    'The road over it may be open',
+  ]);
+
+  const nation = await read(fetchImpl, NATION, NATIONAL_FACTS);
+  assert.equal(
+    lineOf(nation, 'airports-now').title,
+    '2 airports closed or delayed',
+  );
+  assert.deepEqual(lineOf(nation, 'airports-now').detail, [
+    'Page Field (FMY): closed, with exceptions; St Paul (MSP): ground delay, average 2 hours',
+  ]);
+  assert.equal(
+    lineOf(nation, 'border').title,
+    '2 border crossing ports, 1 closed',
+  );
+  assert.deepEqual(lineOf(nation, 'border').detail, [
+    'Longest car wait 20 minutes, at Brownsville, Texas',
+  ]);
+  assert.equal(
+    lineOf(nation, 'reactors').title,
+    '2 nuclear reactors, 1 at 0% power, 1 at reduced power',
+  );
+});
+
+test('a status feed that does not answer is not read as nothing wrong', async () => {
+  const facts = await read(async (url) =>
+    url.includes('/api/library')
+      ? new Response('', { status: 502 })
+      : new Response(url.includes('data.cdc.gov') ? '[]' : answer([])),
+  );
+  assert.ok(facts.failed.some(({ id }) => id === 'airports-now'));
+  assert.equal(
+    facts.none.some(({ id }) => id === 'airports-now'),
+    false,
   );
 });

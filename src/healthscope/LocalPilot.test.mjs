@@ -244,7 +244,9 @@ test('dashboard sends all filtered rows to the globe and requests only the read-
     requests
       .map(({ url }) => String(url))
       // The first view also reads weather alerts, from their own source.
-      .filter((url) => !url.includes('NWS_Watches_Warnings')),
+      .filter((url) => !url.includes('NWS_Watches_Warnings'))
+      // And the infrastructure sheet, passed on the way, reads what works now.
+      .filter((url) => !/shortages|\/api\/library\/data\/|FEMA\/DRC/.test(url)),
     [
       '/api/healthscope/local-pilot',
       '/api/healthscope/gdacs',

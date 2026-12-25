@@ -5,8 +5,19 @@ import UiIcon from '../ui/kit/UiIcon.vue';
 import { mapLayerPanelOutlet } from '../ui/mapLayerPanelOutlet.js';
 import { useOmnibarStore } from '../ui/stores/omnibar.js';
 import { applicationPinia } from '../ui/vueRuntime.js';
-import { LIFELINE_FACTS, LIFELINES, NO_STATUS_ABROAD } from './lifelines.js';
-import { createPlaceFacts, factsArea } from './placeFacts.js';
+import { loadDrugShortages } from './drugShortages.js';
+import {
+  LIFELINE_FACTS,
+  LIFELINES,
+  NATIONAL_FACTS,
+  NO_STATUS_ABROAD,
+} from './lifelines.js';
+import {
+  createPlaceFacts,
+  factsArea,
+  NATION,
+  sourceText,
+} from './placeFacts.js';
 
 /**
  * Infrastructure around whatever the view shows, by FEMA lifeline. The view's
@@ -21,43 +32,70 @@ const props = defineProps({
   /** A view of other countries lists only what covers them. */
   abroad: Boolean,
   facts: { type: Object, default: () => createPlaceFacts() },
+  /** Reads what is short in the whole country. */
+  shortages: { type: Function, default: loadDrugShortages },
 });
 const emit = defineEmits(['back', 'layers']);
 
 const omnibar = useOmnibarStore(applicationPinia());
 const area = shallowRef(null);
 const answer = shallowRef(null);
+/** Drugs in shortage: `{ count, updatedAt }`, or `{ error: true }`. */
+const drugs = shallowRef(null);
 const reading = ref(false);
 const failedLayer = ref('');
 const turning = ref(new Set());
 let current = null;
 
-async function read() {
+async function read({ quiet = false } = {}) {
   current?.abort();
   const own = (current = new AbortController());
   const { signal } = own;
-  area.value = null;
-  answer.value = null;
-  if (!props.place) return;
-  reading.value = true;
+  if (!quiet) {
+    area.value = null;
+    answer.value = null;
+  }
+  if (props.abroad) return;
+  reading.value = !quiet;
   try {
-    const found = await factsArea(props.place);
+    const found = props.place ? await factsArea(props.place) : NATION;
     if (signal.aborted) return;
     area.value = found;
-    if (found && found.kind !== 'country')
-      await props.facts.read(found, {
-        signal,
-        ids: LIFELINE_FACTS,
-        publish: (next) => (answer.value = next),
-      });
+    if (found?.kind === 'country') return;
+    if (!drugs.value?.count) readDrugs(signal);
+    await props.facts.read(found ?? NATION, {
+      signal,
+      ids: found && found !== NATION ? LIFELINE_FACTS : NATIONAL_FACTS,
+      publish: (next) => {
+        // A refresh replaces the counts together, so none blinks away.
+        if (!quiet || !next.waiting) answer.value = next;
+      },
+    });
   } catch {
     // The rows still turn their layers on; only the counts are missing.
   } finally {
     if (current === own) reading.value = false;
   }
 }
-watch(() => props.place, read, { immediate: true });
-onUnmounted(() => current?.abort());
+async function readDrugs(signal) {
+  try {
+    drugs.value = await props.shortages({ signal });
+  } catch {
+    if (!signal.aborted) drugs.value = { error: true };
+  }
+}
+watch([() => props.place, () => props.abroad], () => read(), {
+  immediate: true,
+});
+// What is working changes while the sheet is open; a source is asked again
+// only once its own answer is due.
+const refresh = setInterval(() => {
+  if (!document.hidden) read({ quiet: true });
+}, 5 * 60_000);
+onUnmounted(() => {
+  clearInterval(refresh);
+  current?.abort();
+});
 
 const foreign = computed(() => props.abroad || area.value?.kind === 'country');
 const onMap = computed(
@@ -94,8 +132,25 @@ function countOf({ fact }) {
   return facts.none.some(({ id }) => id === fact) ? 'None listed here' : '';
 }
 
-const rowText = ({ count, source }) =>
-  [count, source].filter(Boolean).join('. ');
+/** A row's second line. A live one also says what it means and how old it is. */
+function rowText({ fact, count, live, national, source }) {
+  if (national) {
+    if (!drugs.value) return source;
+    return drugs.value.error
+      ? `Could not be read just now. ${source}`
+      : `${drugs.value.count.toLocaleString('en-US')} listed for the whole country, not by place. ${source}, updated ${dayText(drugs.value.updatedAt)}`;
+  }
+  const line = live && answer.value?.lines.find(({ id }) => id === fact);
+  return line
+    ? `${count}. ${sourceText(line, Date.now())}`
+    : [count, source].filter(Boolean).join('. ');
+}
+const dayText = (iso) =>
+  new Date(iso).toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    timeZone: 'UTC',
+  });
 
 async function toggle({ layer }) {
   if (turning.value.has(layer)) return;
@@ -139,8 +194,13 @@ const act = ({ layer }) =>
       >
         <h2 :id="`hs-lifeline-${lifeline.id}`">{{ lifeline.label }}</h2>
         <ul v-if="lifeline.rows.length">
-          <li v-for="row in lifeline.rows" :key="row.layer">
+          <li v-for="row in lifeline.rows" :key="row.layer ?? row.national">
+            <p v-if="row.national" class="hs-line-plain"
+              ><span class="hs-line-title">{{ row.title }}</span
+              ><span class="hs-line-source">{{ rowText(row) }}</span></p
+            >
             <UiButton
+              v-else
               type="button"
               class="hs-line"
               :data-layer="row.layer"
@@ -153,7 +213,10 @@ const act = ({ layer }) =>
               >
               <span class="hs-line-act">{{ act(row) }}</span>
             </UiButton>
-            <p v-if="failedLayer === row.layer" class="hs-gap" role="alert"
+            <p
+              v-if="row.layer && failedLayer === row.layer"
+              class="hs-gap"
+              role="alert"
               >That could not be shown on the map. Try again.</p
             >
           </li>

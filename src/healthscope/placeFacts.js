@@ -9,6 +9,7 @@ import { libraryLayerId } from '../data/libraryLayerIds.js';
 import { libraryEntry } from '../library/catalog.js';
 import { libraryFeatureTime, loadLibraryDataset } from '../library/formats.js';
 import { loadShapes } from '../library/shapes.js';
+import { createLibrarySource } from '../library/source.js';
 import { readResponseTextCapped } from '../sources/httpBody.js';
 import { requestWithDeadline } from '../sources/requestDeadline.js';
 
@@ -129,11 +130,13 @@ export function coveredShare(place, geometry, placePoints = null) {
 
 const inPlace = (area, { geometry }) =>
   geometry?.type === 'Point' &&
-  polygonsContain(
-    area.polygons,
-    geometry.coordinates[1],
-    geometry.coordinates[0],
-  );
+  // The country as a whole is what these sources cover.
+  (area.kind === 'nation' ||
+    polygonsContain(
+      area.polygons,
+      geometry.coordinates[1],
+      geometry.coordinates[0],
+    ));
 
 const CLOCK = { weekday: 'short', hour: 'numeric', minute: '2-digit' };
 const clock = (time) =>
@@ -233,6 +236,114 @@ const counted =
         }
       : null;
   };
+
+/** "ESSEX COUNTY (CDW)" as "Essex County (CDW)": FAA writes capitals only. */
+const airportName = ({ airport, code }) =>
+  `${String(airport)
+    .replace(/\s*\([^)]*\)$/, '')
+    .toLowerCase()
+    .replace(/(^|[\s/-])\p{L}/gu, (letter) => letter.toUpperCase())} (${code})`;
+
+/** FAA closes some airports to all but helicopters, or callers ahead. */
+function airportState({ status, reason, detail }) {
+  if (status === 'Closed')
+    return /\bCLSD EXC\b/i.test(reason) ? 'closed, with exceptions' : 'closed';
+  return [status.toLowerCase(), detail && detail.toLowerCase()]
+    .filter(Boolean)
+    .join(', ');
+}
+
+/** Up to this many are named; more are counted. */
+const NAMED = 3;
+function namedList(texts) {
+  const more = texts.length - NAMED;
+  return more > 0
+    ? `${texts.slice(0, NAMED).join('; ')}; and ${more} more`
+    : texts.join('; ');
+}
+
+function airportStatusFact(features, area, truncated) {
+  const found = features
+    .filter((feature) => inPlace(area, feature))
+    .map(({ properties }) => properties);
+  if (!found.length) return null;
+  const at = Math.max(...found.map(({ updated }) => Date.parse(updated) || 0));
+  const said = found.map((row) => `${airportName(row)}: ${airportState(row)}`);
+  return found.length === 1
+    ? { title: atLeast(said[0], truncated), detail: [], at: at || null }
+    : {
+        title: atLeast(`${found.length} airports closed or delayed`, truncated),
+        detail: [namedList(said)],
+        at: at || null,
+      };
+}
+
+function borderFact(features, area, truncated) {
+  const found = features
+    .filter((feature) => inPlace(area, feature))
+    .map(({ properties }) => properties);
+  if (!found.length) return null;
+  const closed = found.filter(({ status }) => status === 'Closed').length;
+  const waits = found
+    .map(({ port, car_wait }) => ({ port, minutes: parseInt(car_wait, 10) }))
+    .filter(({ minutes }) => minutes >= 0)
+    .sort((a, b) => b.minutes - a.minutes);
+  const [longest] = waits;
+  const times = found
+    .map(({ updated }) => Date.parse(updated))
+    .filter(Number.isFinite);
+  return {
+    title: atLeast(
+      [
+        plural(found.length, 'border crossing port'),
+        closed ? `${closed} closed` : found.length > 1 ? 'none closed' : 'open',
+      ].join(', '),
+      truncated,
+    ),
+    detail: [
+      longest
+        ? `Longest car wait ${plural(longest.minutes, 'minute')}${found.length > 1 ? `, at ${longest.port}` : ''}`
+        : 'No current wait time',
+    ],
+    // The oldest reading, so the line never looks newer than it is.
+    at: times.length ? Math.min(...times) : null,
+  };
+}
+
+function reactorsFact(features, area, truncated) {
+  const found = features
+    .filter((feature) => inPlace(area, feature))
+    .map(({ properties }) => properties);
+  if (!found.length) return null;
+  const off = found.filter(({ power }) => power === 0).length;
+  const low = found.filter(({ power }) => power > 0 && power < 90).length;
+  return {
+    title: atLeast(
+      [
+        plural(found.length, 'nuclear reactor'),
+        off && `${found.length > 1 ? `${off} ` : ''}at 0% power`,
+        low && `${found.length > 1 ? `${low} ` : ''}at reduced power`,
+        !off && !low && 'at or near full power',
+      ]
+        .filter(Boolean)
+        .join(', '),
+      truncated,
+    ),
+    detail: [
+      off || low ? 'Low power alone does not mean an emergency' : '',
+      `Report for ${day(Date.parse(found[0].reported))}`,
+    ],
+  };
+}
+
+/** `counted`, with one sentence that keeps the count from saying too much. */
+const countedWith = (note, ...names) => {
+  const count = counted(...names);
+  return (...answer) => {
+    const line = count(...answer);
+    return line && { ...line, detail: [note] };
+  };
+};
 
 const percent = (value) => {
   const number = value === null || value === '' ? NaN : Number(value);
@@ -379,6 +490,17 @@ function airportsFact(features, area, truncated) {
       }
     : null;
 }
+
+/** The areas a line is read for unless it says otherwise. */
+const US_AREAS = ['county', 'state'];
+/** Status feeds are short enough to read for the whole country. */
+const STATUS_AREAS = [...US_AREAS, 'nation'];
+/** The United States as a whole, for the status of its infrastructure. */
+export const NATION = Object.freeze({
+  kind: 'nation',
+  code: 'US',
+  name: 'United States',
+});
 
 /**
  * The lines, in reading order. `kinds` are the areas a source has figures
@@ -551,6 +673,63 @@ const FACTS = [
     undated: true,
     read: waterFact,
   },
+  // Whether it is working now. `quiet` lines are left out of a place that has
+  // no such thing, where "none listed" would say nothing.
+  {
+    id: 'airports-now',
+    group: 'infrastructure',
+    entry: 'faa-airport-status',
+    source: 'FAA',
+    kinds: STATUS_AREAS,
+    none: 'airport closures, ground stops or delay programs now',
+    read: airportStatusFact,
+  },
+  {
+    id: 'border',
+    group: 'infrastructure',
+    entry: 'cbp-border-waits',
+    source: 'CBP',
+    kinds: STATUS_AREAS,
+    none: 'border crossings with wait times',
+    quiet: true,
+    read: borderFact,
+  },
+  {
+    id: 'reactors',
+    group: 'infrastructure',
+    entry: 'nrc-reactor-status',
+    source: 'NRC',
+    kinds: STATUS_AREAS,
+    none: 'nuclear reactors',
+    quiet: true,
+    read: reactorsFact,
+  },
+  {
+    id: 'recovery',
+    group: 'resources',
+    entry: 'fema-recovery-centers',
+    source: 'FEMA',
+    kinds: STATUS_AREAS,
+    none: 'disaster recovery centers in operation',
+    read: countedWith(
+      'May be closed today: see its hours and FEMA’s note',
+      'disaster recovery center in operation',
+      'disaster recovery centers in operation',
+      'last_report_date',
+    ),
+  },
+  {
+    id: 'bridges',
+    entry: 'uscg-bridge-closures',
+    source: 'Coast Guard',
+    kinds: STATUS_AREAS,
+    none: 'bridges closed to boats and ships',
+    read: countedWith(
+      'The road over it may be open',
+      'bridge closed to boats and ships',
+      'bridges closed to boats and ships',
+    ),
+  },
   // Only in the infrastructure sheet, beside the lifeline each belongs to.
   {
     id: 'fire',
@@ -587,9 +766,6 @@ export const FACT_GROUPS = Object.freeze([
   { id: 'infrastructure', label: 'Infrastructure' },
   { id: 'resources', label: 'Resources' },
 ]);
-
-/** The areas a line is read for unless it says otherwise. */
-const US_AREAS = ['county', 'state'];
 
 /** A worldwide list too long to read for one country, offered as a layer. */
 const ABROAD_LINE = {
@@ -643,8 +819,20 @@ async function loadRecords(fact, area, { signal, now, fetchImpl, shapes }) {
     ...entry,
     source: { ...entry.source, query: { ...entry.source.query, ...query } },
   };
+  // A feed the browser cannot read itself comes whole, through the server.
+  if (entry.source.fetch === 'proxied')
+    return requestWithDeadline(
+      (deadline) =>
+        createLibrarySource({ entries: [entry], fetchImpl, now }).loadDataset(
+          entry,
+          { signal: deadline },
+        ),
+      { signal, timeoutMs: TIMEOUT_MS },
+    );
   const boxes =
-    entry.source.format === 'arcgis' ? requestBoxes(area.polygons) : [null];
+    entry.source.format === 'arcgis' && area.polygons
+      ? requestBoxes(area.polygons)
+      : [null];
   const parts = await Promise.all(
     boxes.map((bbox) =>
       requestWithDeadline(
@@ -752,7 +940,11 @@ export function createPlaceFacts({
         // A capped answer without a match does not show there is none.
         none: settled.flatMap((fact) => {
           const { line, error, truncated } = answers.get(fact.id);
-          return !line && !error && !truncated && fact.none
+          return !line &&
+            !error &&
+            !truncated &&
+            fact.none &&
+            (ids || !fact.quiet)
             ? [about(fact, fact.none)]
             : [];
         }),

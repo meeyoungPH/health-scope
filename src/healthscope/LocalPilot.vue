@@ -1005,7 +1005,7 @@ const infrastructureKeeps = computed(() => {
     return homePlace.value
       ? `${homePlace.value.label}. Its current events stay on the map.`
       : 'Search a place to see what is listed there.';
-  return `The threats in ${viewLabel.value} stay on the map. Open one, or search a place, to count what is listed there.`;
+  return 'The listed threats stay on the map. Open one, or search a place, to count what is there.';
 });
 
 /** The records a view puts on the map; Events keeps to its own filters. */
