@@ -253,7 +253,7 @@ const LAYERS = {
       'border, border crossings, border wait times, ports of entry, Canada, Mexico, customs',
   },
   'lib-nrc-reactor-status': {
-    name: 'US nuclear reactors: power level today (NRC)',
+    name: 'US nuclear reactors: latest daily power level (NRC)',
     words:
       'nuclear, nuclear power, reactors, nuclear plants, energy, electricity, radiation',
   },

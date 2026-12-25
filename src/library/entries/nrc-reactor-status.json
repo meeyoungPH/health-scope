@@ -2,7 +2,7 @@
   "id": "nrc-reactor-status",
   "kind": "dataset",
   "family": "infrastructure",
-  "title": "Nuclear reactors: power level today (NRC)",
+  "title": "Nuclear reactors: latest daily power level (NRC)",
   "provider": "US NRC",
   "description": "How much power each US commercial reactor was making in the latest daily report. A reactor at 0% is often down for refueling or repairs; low power by itself does not mean an emergency.",
   "icon": "⚛",
