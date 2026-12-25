@@ -78,6 +78,11 @@ test('the main search finds health layers by everyday words', () => {
     ['subsidized housing', 'lib-hud-assisted-housing'],
     ['doctor shortage', 'lib-hrsa-primary-care-shortage'],
     ['superfund sites', 'lib-epa-superfund-sites'],
+    ['airport delays', 'lib-faa-airport-status'],
+    ['border crossings', 'lib-cbp-border-waits'],
+    ['nuclear plants', 'lib-nrc-reactor-status'],
+    ['drawbridge', 'lib-uscg-bridge-closures'],
+    ['recovery centers', 'lib-fema-recovery-centers'],
   ])
     assert.equal(first(text)?.id, id, text);
   assert.equal(first('US'), undefined);

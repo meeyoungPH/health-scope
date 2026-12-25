@@ -398,9 +398,12 @@ test('a row counts the out-of-date records it leaves out', () => {
 test('event and reading entries leave out-of-date records out', () => {
   const byId = new Map(LIBRARY_ENTRIES.map((entry) => [entry.id, entry]));
   for (const id of [
+    'cbp-border-waits',
     'cdc-hospital-beds-state',
     'cdc-respiratory-ed-visits',
     'epa-airnow-aqi',
+    'faa-airport-status',
+    'fema-recovery-centers',
     'gdacs-disaster-alerts',
     'imf-portwatch-disruptions',
     'nasa-eonet-events',
@@ -409,6 +412,8 @@ test('event and reading entries leave out-of-date records out', () => {
     'nws-active-alerts',
     'nws-river-flood-gauges',
     'nws-severe-alerts',
+    'nrc-reactor-status',
+    'uscg-bridge-closures',
     'usdm-drought',
     'usdot-work-zones',
     'wfigs-incident-locations',

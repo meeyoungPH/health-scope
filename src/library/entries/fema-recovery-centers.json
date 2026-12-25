@@ -1,0 +1,79 @@
+{
+  "id": "fema-recovery-centers",
+  "kind": "dataset",
+  "family": "health",
+  "title": "Disaster recovery centers in operation (FEMA)",
+  "provider": "FEMA",
+  "description": "Places where people affected by a declared disaster can get help in person. FEMA lists each as open for its disaster, but that does not mean open today: holiday and short closures are often only in FEMA's note. Empty when none are listed.",
+  "icon": "⌂",
+  "maintainer": "github:parkmee",
+  "coverage": {
+    "countries": ["US"],
+    "bbox": [-180, 13, -64, 72]
+  },
+  "source": {
+    "format": "arcgis",
+    "url": "https://gis.fema.gov/arcgis/rest/services/FEMA/DRC/MapServer/0",
+    "query": {
+      "where": "status = 'Open'",
+      "outFields": "drc_name,street_1,city,county_parish,state,zip,hours,notes,status,primary_disaster,planned_close_date,temp_close_start_dt,temp_close_end_dt,last_report_date,monday_open_tm,monday_close_tm,tuesday_open_tm,tuesday_close_tm,wednesday_open_tm,wednesday_close_tm,thursday_open_tm,thursday_close_tm,friday_open_tm,friday_close_tm,saturday_open_tm,saturday_close_tm,sunday_open_tm,sunday_close_tm"
+    },
+    "fetch": "browser-direct",
+    "cacheSeconds": 3600,
+    "maxFeatures": 2000,
+    "maxPages": 1
+  },
+  "display": {
+    "color": "#3ddc97",
+    "label": "drc_name",
+    "fields": ["notes", "city"],
+    "fieldLabels": {
+      "drc_name": "Center",
+      "street_1": "Address",
+      "city": "City",
+      "county_parish": "County",
+      "state": "State",
+      "zip": "ZIP code",
+      "hours": "Hours",
+      "notes": "FEMA's note",
+      "primary_disaster": "Disaster number",
+      "status": "Status",
+      "planned_close_date": "Planned closing date",
+      "temp_close_start_dt": "Short closure starts",
+      "temp_close_end_dt": "Short closure ends",
+      "last_report_date": "FEMA update",
+      "monday_open_tm": "Monday opens",
+      "monday_close_tm": "Monday closes",
+      "tuesday_open_tm": "Tuesday opens",
+      "tuesday_close_tm": "Tuesday closes",
+      "wednesday_open_tm": "Wednesday opens",
+      "wednesday_close_tm": "Wednesday closes",
+      "thursday_open_tm": "Thursday opens",
+      "thursday_close_tm": "Thursday closes",
+      "friday_open_tm": "Friday opens",
+      "friday_close_tm": "Friday closes",
+      "saturday_open_tm": "Saturday opens",
+      "saturday_close_tm": "Saturday closes",
+      "sunday_open_tm": "Sunday opens",
+      "sunday_close_tm": "Sunday closes"
+    }
+  },
+  "freshness": {
+    "cadence": "hourly",
+    "field": "last_report_date",
+    "current": {
+      "field": "last_report_date",
+      "withinHours": 336
+    }
+  },
+  "licence": {
+    "name": "FEMA data: U.S. government public data",
+    "url": "https://www.fema.gov/about/openfema/terms-conditions"
+  },
+  "attribution": {
+    "text": "FEMA Disaster Recovery Centers",
+    "url": "https://gis.fema.gov/"
+  },
+  "status": "community",
+  "reviewed": "2026-12-24"
+}
