@@ -1,10 +1,15 @@
 /**
  * The box to fly to so an area lands in the open part of the map: right of
- * the dashboard and above the search field, not behind them.
+ * the dashboard and below the bar of views, not behind them.
  */
 
 /** Wider or taller than this, the globe's curve matters more than the panel. */
 const MAX_SPAN_DEG = 25;
+
+/** As in local-pilot.css: the phone layout, and the sheet's size there. */
+const PHONE_WIDTH = 720;
+const SHEET_SHARE = 0.56;
+const sheetWidth = (width) => 12 + Math.min(416, Math.max(336, width * 0.33));
 
 /** Where the map is uncovered, in pixels, or null when nothing covers it. */
 function openMap() {
@@ -14,13 +19,23 @@ function openMap() {
     ?.querySelector('.healthscope')
     ?.getBoundingClientRect();
   if (!(width > 0 && height > 0) || !panel) return null;
+  // The place's sheet is not open yet when its search sets off.
+  const starting = document.body?.classList.contains('hs-start');
   // On a phone the dashboard is a sheet at the bottom, not a side panel.
+  if (width <= PHONE_WIDTH)
+    return {
+      width,
+      height,
+      left: 0,
+      top: 0,
+      bottom: starting ? height * (1 - SHEET_SHARE) : panel.top,
+    };
+  const bar = document.querySelector('.hs-bar')?.getBoundingClientRect();
+  const top = Math.max(0, bar?.bottom ?? 0);
+  if (starting)
+    return { width, height, left: sheetWidth(width), top, bottom: height };
   if (panel.right > width * 0.6) return null;
-  const search = document
-    .getElementById('gev-omnibar')
-    ?.getBoundingClientRect();
-  const bottom = search?.top > height / 2 ? search.top : height;
-  return { width, height, left: Math.max(0, panel.right), bottom };
+  return { width, height, left: Math.max(0, panel.right), top, bottom: height };
 }
 
 /** Land farther than this from the rest of a country is not framed with it. */
@@ -69,23 +84,24 @@ export function mainBox(polygons) {
 
 /**
  * @param {number[]} bbox `[west, south, east, north]` in degrees
- * @param {{width: number, height: number, left: number, bottom: number}|null} [open]
+ * @param {{width: number, height: number, left: number, top?: number, bottom: number}|null} [open]
  * @returns {number[]} the box, widened to the whole screen around it
  */
 export function frameInOpenMap(bbox, open = openMap()) {
   const [west, south, east, north] = bbox;
   if (!open || east - west > MAX_SPAN_DEG || north - south > MAX_SPAN_DEG)
     return bbox;
+  const { top = 0 } = open;
   const lat = (south + north) / 2;
   const shrink = Math.max(0.05, Math.cos((lat * Math.PI) / 180));
   // Degrees of latitude a pixel covers once the area fits the open part.
   const scale = Math.max(
     ((east - west) * shrink) / (open.width - open.left),
-    (north - south) / open.bottom,
+    (north - south) / (open.bottom - top),
   );
   const across = scale / shrink;
   const x = (open.left + open.width) / 2;
-  const y = open.bottom / 2;
+  const y = (top + open.bottom) / 2;
   const lon = (west + east) / 2;
   return [
     lon - x * across,

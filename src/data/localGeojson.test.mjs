@@ -11,6 +11,8 @@ import {
   localDatasetError,
   localInfrastructureOverlayCopy,
   selectLocalInfrastructureOverlayCohort,
+  labelledParts,
+  localGeojsonParts,
 } from './localGeojsonCore.js';
 import { localGeoJsonServices } from '../app/localGeojsonServices.js';
 import { layerFeedState } from './manager.js';
@@ -1483,16 +1485,16 @@ async function createMultiFeatureLodHarness({
       geometry: points
         ? { type: 'Point', coordinates: [lon, lat] }
         : {
-        type: 'Polygon',
-        coordinates: [
-          [
-            [lon, lat],
-            [lon + 0.004, lat],
-            [lon + 0.004, lat + 0.004],
-            [lon, lat],
-          ],
-        ],
-      },
+            type: 'Polygon',
+            coordinates: [
+              [
+                [lon, lat],
+                [lon + 0.004, lat],
+                [lon + 0.004, lat + 0.004],
+                [lon, lat],
+              ],
+            ],
+          },
     });
   });
   globalThis.fetch = async () => ({
@@ -1864,5 +1866,34 @@ test('globe-LOD re-selects during continuous motion, without ever seeing a moveE
     env.layer.getLodDiagnostics(),
     parked,
     'a parked camera never re-selects',
+  );
+});
+
+test('an area in several pieces is labelled once, on its largest piece', () => {
+  const square = (west, size) => [
+    [
+      [west, 0],
+      [west + size, 0],
+      [west + size, size],
+      [west, 0],
+    ],
+  ];
+  const pieces = (type, coordinates) => ({
+    type: 'Feature',
+    properties: {},
+    geometry: { type, coordinates },
+  });
+  const parts = localGeojsonParts([
+    pieces('MultiPolygon', [square(0, 1), square(5, 3), square(9, 0.5)]),
+    pieces('Polygon', square(20, 1)),
+    pieces('MultiPoint', [
+      [1, 1],
+      [2, 2],
+    ]),
+  ]);
+  const labelled = labelledParts(parts);
+  assert.deepEqual(
+    parts.map((part) => labelled.has(part)),
+    [false, true, false, true, true, true],
   );
 });

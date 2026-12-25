@@ -79,6 +79,7 @@ const tidy = (markup) => markup.replace(/\s+/g, ' ');
 const NATIVE_SELECTS = {
   'src/healthscope/FraRailDetails.vue': 1,
   'src/healthscope/LocalPilot.vue': 7,
+  'src/healthscope/PlaceAnswer.vue': 1,
 };
 
 const NATIVE_RANGES = {

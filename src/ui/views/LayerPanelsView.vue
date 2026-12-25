@@ -89,7 +89,7 @@ onBeforeUnmount(() => stopOpenClass?.());
     <Teleport :to="mapLayerPanelOutlet.content ?? 'body'" :disabled="!mapLayerPanelOutlet.content">
       <LayerFinder part="bar" />
       <div id="data-toggles" class="data-toggle-list ui-scroll"></div>
-      <LayerSectionIndex />
+      <LayerSectionIndex v-if="!mapLayerPanelOutlet.grouping" />
     </Teleport>
     <!-- Data Library: Browse and its dialog (src/ui/libraryBrowser.js). -->
     <DataLibraryBrowse />

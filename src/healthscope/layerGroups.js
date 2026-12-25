@@ -3,6 +3,8 @@ import { eventGlyph, eventTopic, EVENT_TOPICS } from './topics.js';
 /** Data Library entries the dashboard lists without a trip to Browse. */
 export const PILOT_LIBRARY_ENTRIES = Object.freeze([
   'wfigs-incident-locations',
+  'eia-power-plants',
+  'wri-global-power-plants',
   'nws-heatrisk-today',
   'epa-airnow-aqi',
   'nws-river-flood-gauges',
@@ -143,6 +145,8 @@ export const PILOT_LAYER_GROUPS = [
   {
     label: 'Infrastructure',
     ids: [
+      'lib-eia-power-plants',
+      'lib-wri-global-power-plants',
       'lib-epa-water-systems',
       'lib-epa-wastewater-plants',
       'lib-faa-airport-status',
@@ -286,6 +290,8 @@ const neutralGlyphs = new Map([
   ['lib-nces-colleges', SCHOOL],
   ['lib-usda-farms-county', 'M4 20V10l8-6 8 6v10H4Zm5 0v-6h6v6'],
   ['lib-epa-superfund-sites', 'M12 4 3 20h18L12 4Zm0 6v5m0 2.5v.1'],
+  ['lib-eia-power-plants', 'M13 3 5 14h6l-1 7 8-11h-6l1-7Z'],
+  ['lib-wri-global-power-plants', 'M13 3 5 14h6l-1 7 8-11h-6l1-7Z'],
   ['lib-faa-airports-heliports', 'M12 3v18M3 13l9-5 9 5M8 20l4-3 4 3'],
   ['lib-usgs-fire-ems-stations', 'M12 4v16M5 8l14 8M19 8 5 16'],
   ['cctv', 'M4 7h12v10H4zM16 11l4-3v8l-4-3'],

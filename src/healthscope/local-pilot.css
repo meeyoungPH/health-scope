@@ -81,7 +81,7 @@
 }
 
 .hs-map-guide {
-  grid-area: 2 / 1 / 3 / -1;
+  grid-column: 1 / -1;
   min-width: 0;
   font-size: 0.75rem;
 }
@@ -97,15 +97,6 @@
   scrollbar-color: #647486 var(--hs-surface);
 }
 
-.hs-matching-context {
-  grid-area: 2 / 2 / 3 / 3;
-  justify-self: end;
-  align-self: start;
-  padding-block: 0.3rem;
-  font-variant-numeric: tabular-nums;
-  pointer-events: none;
-}
-
 .hs-searched-area {
   display: grid;
   flex: none;
@@ -114,11 +105,189 @@
   border-bottom: 1px solid var(--hs-border);
 }
 
-.hs-searched-place {
+.healthscope .hs-back {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 0.375rem;
+  min-height: 2.25rem;
+  padding: 0 0.5rem 0 0.25rem;
+  border: 0;
+  border-radius: 0.25rem;
+  background: transparent;
+  color: var(--hs-accent);
+  font-weight: 600;
+  text-align: start;
+}
+
+/* The four views, over every sheet. The shell's search field sits at its end. */
+.hs-bar {
+  --hs-accent: #66ccee;
+  --hs-ink: #f2f5f7;
+  --hs-border: #354252;
+  position: fixed;
+  z-index: 156;
+  inset: 0 0 auto;
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.75rem;
+  align-items: center;
+  gap: 1.25rem;
+  height: var(--hs-bar-height);
+  padding-inline: var(--hs-edge);
+  background: #15212d;
+  color: var(--hs-ink);
+  font: 0.9375rem / 1.3 var(--font-sans);
+}
+
+.hs-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.hs-views-nav {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.hs-views-nav button {
+  min-height: 2.75rem;
+  padding: 0 0.875rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--hs-ink);
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.hs-views-nav button:hover {
+  background: #2a3b4c;
+}
+
+.hs-views-nav button[aria-current='page'] {
+  background: var(--hs-accent);
+  color: #0c131b;
+}
+
+.hs-views-nav button:focus-visible {
+  outline: 2px solid var(--hs-ink);
+  outline-offset: -4px;
+}
+
+.hs-views-nav button[aria-current='page']:focus-visible {
+  outline-color: #0c131b;
+}
+
+:global(
+  body:is(.ui-clean-view, .recording-mode, .scene-playback-mode, .cockpit-mode)
+    .hs-bar
+) {
+  display: none;
+}
+
+/* The opening question, over the globe, with the shell's search field between
+   the question and the way past it. */
+:global(body.hs-start .healthscope) {
+  --hs-start-top: 18dvh;
+  inset-block: var(--hs-start-top) auto;
+  inset-inline: 0;
+  width: auto;
+  max-height: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+  text-align: center;
+  pointer-events: none;
+}
+
+.hs-start-question::before {
+  content: '';
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(
+    #0c131beb 0,
+    #0c131bcc 45dvh,
+    #0c131b33 80dvh,
+    transparent
+  );
+}
+
+.hs-start-question h1 {
+  height: 3.5rem;
+  font-size: 2.75rem;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.hs-start-question p {
+  margin-block-start: 5.5rem;
+}
+
+.healthscope .hs-start-question .hs-link {
+  min-height: 2.75rem;
+  padding-inline: 0.75rem;
+  font-size: 0.9375rem;
+  color: var(--hs-ink);
+  pointer-events: auto;
+}
+
+:global(body.healthscope-local.hs-start #gev-omnibar) {
+  --hs-search-field-height: 3.75rem;
+  --hs-search-width: min(38rem, calc(100vw - var(--hs-edge) * 2));
+  z-index: 155;
+  inset-block: calc(18dvh + 4.5rem) auto;
+  inset-inline: calc((100% - var(--hs-search-width)) / 2) auto;
+  flex-direction: column;
+}
+
+/* One question at a time: nothing is suggested before it is answered. */
+:global(
+  body.healthscope-local.hs-start
+    #gev-omnibar:has(#gev-omnibar-input:placeholder-shown)
+    .omnibar-results:not(.has-feedback)
+) {
+  display: none;
+}
+
+:global(body.healthscope-local.hs-start #gev-omnibar .omnibar-field) {
+  border-color: #647486;
+  background: #15212d;
+}
+
+:global(body.healthscope-local.hs-start #gev-omnibar-input) {
+  font-size: 1.125rem;
+}
+
+:global(
+  body.healthscope-local.hs-start #gev-omnibar.has-results .omnibar-field
+) {
+  border-radius: 10px 10px 0 0;
+}
+
+:global(body.healthscope-local.hs-start #gev-omnibar .omnibar-results) {
+  max-height: 45dvh;
+  border-width: 0 1px 1px;
+  border-radius: 0 0 10px 10px;
+}
+
+:global(
+  body.healthscope-local.hs-start :is(#top-center-actions, .hs-map-tools)
+) {
+  display: none;
+}
+
+.hs-no-details {
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
 }
 
 .hs-scopes {
@@ -171,7 +340,8 @@
     env(safe-area-inset-left),
     env(safe-area-inset-right)
   );
-  --hs-top: max(0.75rem, env(safe-area-inset-top));
+  --hs-bar-height: calc(4rem + env(safe-area-inset-top));
+  --hs-top: calc(var(--hs-bar-height) + 0.75rem);
   --hs-panel-width: clamp(21rem, 33vw, 26rem);
   --hs-credit-edge: max(0.5rem, env(safe-area-inset-bottom));
   --hs-credit-clearance: calc(
@@ -179,10 +349,7 @@
   );
   --hs-search-field-height: 2.75rem;
   --hs-map-button: #15212de6;
-  --hs-search-clearance: calc(
-    var(--hs-credit-clearance) +
-      var(--hs-search-height, var(--hs-search-field-height)) + 0.75rem
-  );
+  --hs-search-clearance: var(--hs-credit-clearance);
 }
 
 /* Keep the shell mounted for its map and controllers. */
@@ -217,20 +384,13 @@
 
 :global(body.healthscope-local #gev-omnibar) {
   --omnibar-field-height: var(--hs-search-field-height);
-  --hs-search-width: min(
-    26rem,
-    calc(100vw - var(--hs-panel-width) - var(--hs-edge) * 2 - 0.75rem)
-  );
-  inset-block: auto var(--hs-credit-clearance);
-  inset-inline: max(
-      calc((100% - var(--hs-search-width)) / 2),
-      calc(var(--hs-edge) + var(--hs-panel-width) + 0.75rem)
-    )
-    auto;
+  --hs-search-width: min(22rem, 26vw);
+  z-index: 157;
+  inset-block: calc((4rem - var(--hs-search-field-height)) / 2) auto;
+  inset-inline: auto var(--hs-edge);
   width: var(--hs-search-width);
   transform: none;
-  /* The field stays fixed while suggestions grow upward. */
-  flex-direction: column-reverse;
+  flex-direction: column;
 }
 
 :global(
@@ -246,20 +406,13 @@
 }
 
 :global(body.healthscope-local #gev-omnibar.has-results .omnibar-field) {
-  border-radius: 0 0 10px 10px;
+  border-radius: 10px 10px 0 0;
 }
 
 :global(body.healthscope-local #gev-omnibar .omnibar-results) {
-  max-height: min(
-    22.5rem,
-    45dvh,
-    calc(
-      100dvh - var(--hs-credit-clearance) - var(--hs-search-field-height) -
-        var(--hs-top) - 6rem
-    )
-  );
-  border-width: 1px 1px 0;
-  border-radius: 10px 10px 0 0;
+  max-height: min(22.5rem, 60dvh);
+  border-width: 0 1px 1px;
+  border-radius: 0 0 10px 10px;
   overscroll-behavior: contain;
 }
 
@@ -510,7 +663,7 @@
 }
 
 .hs-desktop .hs-map-layers {
-  padding-block: 0.75rem;
+  padding-block: 0 0.75rem;
   border-bottom: 0;
 }
 
@@ -529,6 +682,15 @@
 
 .hs-map-layer-heading {
   justify-content: space-between;
+}
+
+/* Search and filter stay in reach while the list scrolls. */
+.hs-desktop .hs-map-layer-heading {
+  position: sticky;
+  z-index: 2;
+  inset-block-start: 0;
+  padding-block: 0.375rem;
+  background: var(--hs-surface);
 }
 
 .hs-map-layer-toggle {
@@ -566,6 +728,20 @@
   color: var(--hs-accent);
 }
 
+/* The field around it draws the border. */
+.healthscope
+  .hs-map-layer-content
+  :deep(.layer-finder__field input[type='search']) {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.hs-map-layer-heading h2 {
+  font-size: 1rem;
+}
+
 .hs-map-layer-actions :deep(.layer-finder__menu) {
   max-height: min(16rem, 30dvh);
   inset-inline: auto 0;
@@ -584,24 +760,87 @@
 }
 
 .hs-map-layer-content :deep(#data-toggles) {
-  max-height: min(32rem, calc(100dvh - 20.5rem));
-  padding-inline: 0 1rem;
-  scrollbar-color: #647486 var(--hs-surface);
-  overscroll-behavior: auto;
-}
-
-.hs-map-layer-content :deep(.layer-section-index) {
-  inset-block: 0.375rem;
-  inset-inline-end: 0;
+  /* The panel scrolls as one; a second scroller inside it hides rows. */
+  max-height: none;
+  padding-inline: 0;
+  overflow: visible;
 }
 
 .hs-map-layer-content :deep(.data-layer-group-heading) {
-  margin-inline: 0.25rem;
+  margin: 0;
+  padding: 0.375rem 0.25rem;
   border-top: 0;
-  color: var(--hs-muted);
-  font-size: 0.75rem;
+  color: var(--hs-ink);
+  font-size: 0.875rem;
   letter-spacing: normal;
   text-transform: none;
+}
+
+/* Group rows are divided by a line; the layers inside one are not. */
+.hs-map-layer-content :deep(.data-layer-group-heading:has(button)) {
+  padding: 0;
+}
+
+.hs-map-layer-content
+  :deep(.data-layer-group-heading:has(button):not(:first-child)) {
+  border-top: 1px solid var(--hs-border);
+}
+
+.hs-map-layer-content :deep(.data-layer-group-toggle) {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  width: 100%;
+  min-height: 2.5rem;
+  padding: 0.25rem;
+  border: 0;
+  background: transparent;
+  font-weight: 600;
+  text-align: start;
+}
+
+.hs-map-layer-content :deep(.data-layer-group-toggle)::before {
+  content: '';
+  flex: none;
+  width: 0.4rem;
+  height: 0.4rem;
+  margin-inline: 0.125rem;
+  border: solid var(--hs-muted);
+  border-width: 0 1.5px 1.5px 0;
+  rotate: -45deg;
+}
+
+.hs-map-layer-content
+  :deep(.data-layer-group-toggle[aria-expanded='true'])::before {
+  rotate: 45deg;
+}
+
+.hs-map-layer-content :deep(.data-layer-group-name) {
+  flex: 1;
+  min-width: 0;
+}
+
+.hs-map-layer-content :deep(.data-layer-group-count) {
+  flex: none;
+  color: var(--hs-muted);
+  font-size: 0.75rem;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.hs-map-layer-content :deep(.data-layer-group-count--on) {
+  color: var(--hs-accent);
+  font-weight: 600;
+}
+
+.hs-map-layer-content :deep(.data-layer-group-more) {
+  align-self: start;
+  min-height: 2.25rem;
+  margin-block-end: 0.375rem;
+  padding: 0 0.25rem 0 2.25rem;
+  border: 0;
+  background: transparent;
+  color: var(--hs-accent);
 }
 
 .hs-map-layer-content :deep(.data-toggle-row) {
@@ -705,15 +944,6 @@
       .data-count-empty
   ) {
   display: none;
-}
-
-.hs-map-layers .hs-more-layers {
-  min-height: 2.25rem;
-  padding: 0 0.25rem;
-  border: 0;
-  border-radius: 0.25rem;
-  background: transparent;
-  color: var(--hs-accent);
 }
 
 .hs-map-layers :deep(:is(button, a):focus-visible) {
@@ -1029,10 +1259,59 @@
     inset-block-end: var(--hs-search-clearance);
     inset-inline: var(--hs-edge, 0.75rem);
     width: auto;
+    /* Leaves the map's own buttons, 13.25rem tall, uncovered where it can. */
     max-height: min(
       61dvh,
-      calc(100dvh - var(--hs-search-clearance) - var(--hs-top) - 3.5rem)
+      calc(100dvh - var(--hs-search-clearance) - var(--hs-top) - 3.5rem),
+      max(
+        20rem,
+        calc(100dvh - var(--hs-search-clearance) - var(--hs-top) - 13.25rem)
+      )
     );
+  }
+
+  /* The views move to the foot, under the thumb; search takes the top. */
+  :global(body.healthscope-local) {
+    --hs-nav-height: calc(3.5rem + env(safe-area-inset-bottom));
+    --hs-top: calc(
+      max(0.75rem, env(safe-area-inset-top)) + var(--hs-search-field-height) +
+        0.5rem
+    );
+    --hs-credit-edge: calc(var(--hs-nav-height) + 0.375rem);
+  }
+
+  .hs-bar {
+    inset: auto 0 0;
+    height: var(--hs-nav-height);
+    padding: 0 0.25rem env(safe-area-inset-bottom);
+    border-block-start: 1px solid var(--hs-border);
+    font-size: 0.8125rem;
+  }
+
+  .hs-brand {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .hs-views-nav {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    flex: 1;
+    gap: 0.125rem;
+  }
+
+  .hs-views-nav button {
+    padding: 0 0.125rem;
+    line-height: 1.15;
+    white-space: normal;
+  }
+
+  /* A sheet leaves the map in view above it. */
+  .healthscope:not(.hs-is-explore) {
+    max-height: calc(56dvh - var(--hs-credit-clearance));
   }
 
   :global(body.healthscope-local #gev-omnibar),
@@ -1040,19 +1319,29 @@
     body.healthscope-local.mobile-shell:is(.has-locale-picker *, #locale-picker)
       #gev-omnibar
   ) {
+    inset-block: max(0.75rem, env(safe-area-inset-top)) auto;
     inset-inline: var(--hs-edge);
     width: auto;
   }
 
-  :global(body.healthscope-local #gev-omnibar .omnibar-results) {
-    max-height: min(
-      15rem,
-      28dvh,
-      calc(
-        100dvh - var(--hs-credit-clearance) - var(--hs-search-field-height) -
-          var(--hs-top) - 10rem
+  /* The question first, its field under it, both above the keyboard. */
+  :global(body.hs-start .healthscope) {
+    --hs-start-top: 9dvh;
+  }
+
+  :global(
+    body.healthscope-local.hs-start:is(
+        .hs-start,
+        .has-locale-picker *,
+        #locale-picker
       )
-    );
+      #gev-omnibar
+  ) {
+    inset-block: calc(9dvh + 4.5rem) auto;
+  }
+
+  :global(body.healthscope-local #gev-omnibar .omnibar-results) {
+    max-height: min(18rem, 40dvh);
   }
 
   :global(body.healthscope-local #gev-omnibar-input) {
@@ -1080,18 +1369,17 @@
   .hs-records {
     max-height: 12rem;
   }
-
-  .hs-map-layer-content :deep(#data-toggles) {
-    max-height: 29dvh;
-    padding-inline-end: 0;
-  }
 }
 
 @media (pointer: coarse) {
   .hs-heading > .hs-action,
   .hs-map-files :deep(#geo-import-button),
   .hs-map-layer-toggle,
-  .hs-map-layer-content :deep(.data-toggle-btn),
+  .hs-map-layer-content
+    :deep(
+      :is(.data-toggle-btn, .data-layer-group-toggle, .data-layer-group-more)
+    ),
+  .healthscope .hs-scopes button,
   .hs-map-layer-actions :deep(.layer-finder__menu button) {
     min-height: 2.75rem;
   }
@@ -1114,4 +1402,14 @@
 :global(body.healthscope-local .entity-card__fact dd) {
   overflow-wrap: anywhere;
   white-space: normal;
+}
+
+@media (max-width: 1080px) and (min-width: 721px) {
+  .hs-brand > span {
+    display: none;
+  }
+
+  .hs-views-nav button {
+    padding-inline: 0.625rem;
+  }
 }

@@ -1,6 +1,7 @@
 <script setup>
 import UiButton from '../ui/kit/UiButton.vue';
 import UiCheckbox from '../ui/kit/UiCheckbox.vue';
+import UiIcon from '../ui/kit/UiIcon.vue';
 import {
   computed,
   nextTick,
@@ -10,6 +11,9 @@ import {
   shallowRef,
   watch,
 } from 'vue';
+import InfrastructureSheet from './InfrastructureSheet.vue';
+import PlaceAnswer from './PlaceAnswer.vue';
+import ThreatList from './ThreatList.vue';
 import FraRailDetails from './FraRailDetails.vue';
 import TravelNotices from './TravelNotices.vue';
 import LinkedFeatures from './LinkedFeatures.vue';
@@ -36,11 +40,38 @@ import { travelNoticesState } from './travelNoticesState.js';
 import { fraRailState } from './fraRailState.js';
 import { linkedFeaturesState } from './linkedFeaturesState.js';
 import { searchedAreaState, showSearchedArea } from './searchedAreaState.js';
+import { createConditions, isAbout } from './conditions.js';
+import { createPlaceFacts } from './placeFacts.js';
+import { bundledPlaceFor } from './placeSearch.js';
+import {
+  ALERTS_LAYER,
+  ALERTS_POLL_MS,
+  loadSevereAlerts,
+} from './severeAlerts.js';
+import {
+  abroadSections,
+  isAbroad,
+  loadCountryPack,
+  plainDiseaseName,
+  threatAreas,
+  threatSections,
+  threatsFrom,
+} from './threats.js';
+import {
+  browserStorage,
+  keepPlace,
+  keepView,
+  lastPlace,
+  lastView,
+  VIEWS,
+} from './views.js';
 import { eventScopes } from './eventScope.js';
 import { stateBoundariesState } from './stateBoundariesState.js';
 import { geoFileImportOutlet } from '../ui/geoFileImportOutlet.js';
 import { mapLayerPanelOutlet } from '../ui/mapLayerPanelOutlet.js';
 import { useEntityCardStore } from '../ui/stores/entityCard.js';
+import { useGlobeActionsStore } from '../ui/stores/globeActions.js';
+import { useOmnibarStore } from '../ui/stores/omnibar.js';
 import { applicationPinia } from '../ui/vueRuntime.js';
 import {
   filterEvents,
@@ -98,6 +129,42 @@ const tabs = [
   { id: 'details', label: 'Details' },
 ];
 const activeTab = ref('events');
+const storage = browserStorage();
+/** Which of the four views is open. */
+const view = ref(lastView(storage));
+/** The threat whose surroundings are shown over a view, or null. */
+const threat = shallowRef(null);
+const threatAreaChoices = shallowRef([]);
+const threatAreaId = ref('');
+const threatAreasLoading = ref(false);
+const threatAreasFailed = ref(false);
+/** The infrastructure layers, opened over a view, a place or a threat. */
+const infrastructure = ref(false);
+/** The layers, events and details behind every sheet. */
+const exploring = ref(false);
+/** The place One place is about; other views do not move it. */
+const homePlace = shallowRef(searchedAreaState.place);
+if (homePlace.value) view.value = 'place';
+const placeFacts = createPlaceFacts();
+const sheet = computed(() => {
+  if (exploring.value) return 'explore';
+  if (infrastructure.value) return 'infrastructure';
+  if (threat.value) return 'threat';
+  if (view.value !== 'place') return 'list';
+  return homePlace.value ? 'place' : 'start';
+});
+const starting = computed(() => sheet.value === 'start');
+const viewLabel = computed(
+  () => VIEWS.find(({ id }) => id === view.value).label,
+);
+/** What a sheet opened over the view goes back to. */
+const underLabel = computed(() => {
+  if (threat.value) return threat.value.title;
+  if (view.value !== 'place') return viewLabel.value;
+  return homePlace.value
+    ? homePlace.value.name || homePlace.value.label
+    : 'Choose a place';
+});
 const detailKind = ref(null);
 const detailOutlet = ref(null);
 const views = ref(null);
@@ -144,6 +211,179 @@ const hasDetails = computed(
     (detailKind.value === 'travel' && travelNoticesState.selection),
 );
 
+/** Open the tabs behind a sheet. */
+function explore(tab) {
+  open.value = true;
+  exploring.value = true;
+  if (tab) showTab(tab);
+}
+
+const SHEET_TITLES = {
+  list: '#hs-threats-title',
+  place: '#hs-answer-title',
+  threat: '#hs-answer-title',
+  infrastructure: '#hs-infrastructure-title',
+};
+
+/** Reading starts at a sheet's title once it is there. */
+async function focusSheet() {
+  await nextTick();
+  if (sheet.value === 'start')
+    // The search field is the shell's own.
+    document.getElementById('gev-omnibar-input')?.focus();
+  else
+    dashboard.value
+      ?.querySelector(SHEET_TITLES[sheet.value])
+      ?.focus({ preventScroll: true });
+}
+
+function leaveExploring() {
+  exploring.value = false;
+  // Records chosen on the map or for a threat filter that visit only.
+  clusterKeys.value = null;
+  focusSheet();
+}
+
+const globeActions = useGlobeActionsStore(applicationPinia());
+/** A place this dashboard put on the map itself, so no search chose it. */
+let placed = null;
+
+/** Outline a place and go there; none shows the whole world again. */
+function putOnMap(place, { fly = true } = {}) {
+  if (searchedAreaState.place !== place) {
+    placed = { place };
+    showSearchedArea(place);
+  }
+  if (!fly) return;
+  if (!place) {
+    globeActions.act('reset');
+    return;
+  }
+  const { southwest, northeast } = place.viewport ?? {};
+  if (!southwest) return;
+  props.mapContext?.focus?.({
+    west: southwest.lng,
+    south: southwest.lat,
+    // A box across the 180th meridian ends past it.
+    east: northeast.lng < southwest.lng ? northeast.lng + 360 : northeast.lng,
+    north: northeast.lat,
+  });
+}
+
+function showView(id) {
+  const moved = view.value !== id || threat.value;
+  view.value = id;
+  keepView(storage, id);
+  threat.value = null;
+  infrastructure.value = false;
+  exploring.value = false;
+  clusterKeys.value = null;
+  if (moved) putOnMap(id === 'place' ? homePlace.value : null);
+  focusSheet();
+}
+
+let opening = 0;
+/** Look at a threat with the area around it. */
+async function openThreat(next) {
+  const own = ++opening;
+  threat.value = next;
+  infrastructure.value = false;
+  exploring.value = false;
+  threatAreaChoices.value = [];
+  threatAreaId.value = '';
+  threatAreasLoading.value = true;
+  threatAreasFailed.value = false;
+  focusSheet();
+  try {
+    const found = await threatAreas(next, await countryPack());
+    if (own !== opening || threat.value !== next) return;
+    threatAreaChoices.value = found;
+    if (found.length) await showThreatArea(found[0].id, own);
+  } catch {
+    if (own === opening) threatAreasFailed.value = true;
+  } finally {
+    if (own === opening) threatAreasLoading.value = false;
+  }
+}
+
+async function showThreatArea(id, own = ++opening) {
+  const choice = threatAreaChoices.value.find((item) => item.id === id);
+  const place = choice && (await bundledPlaceFor(choice.query));
+  if (own !== opening || !threat.value || !place) return;
+  putOnMap(place);
+  threatAreaId.value = id;
+}
+
+function closeThreat() {
+  opening++;
+  threat.value = null;
+  infrastructure.value = false;
+  putOnMap(view.value === 'place' ? homePlace.value : null);
+  focusSheet();
+}
+
+/** The source records behind a threat: one in full, or several as a list. */
+async function showThreatRecords() {
+  const { records } = threat.value;
+  scopeId.value = '';
+  if (records.length === 1) {
+    select(records[0].key);
+    return;
+  }
+  clusterKeys.value = new Set(records.map(({ key }) => key));
+  explore('events');
+  await nextTick();
+  tabsElement.value?.querySelector('#hs-tab-events')?.focus();
+}
+
+function showInfrastructure() {
+  infrastructure.value = true;
+  focusSheet();
+}
+
+function leaveInfrastructure() {
+  infrastructure.value = false;
+  focusSheet();
+}
+
+async function showLayers() {
+  explore('layers');
+  mapLayersOpen.value = true;
+  await nextTick();
+  tabsElement.value?.querySelector('#hs-tab-layers')?.focus();
+}
+
+async function showEventLines({ scope }) {
+  scopeId.value = scope;
+  explore('events');
+  await nextTick();
+  tabsElement.value?.querySelector('#hs-tab-events')?.focus();
+}
+
+watch(
+  () => searchedAreaState.place,
+  (place) => {
+    const own = placed?.place === place;
+    placed = null;
+    if (own) return;
+    // A search answers with its place, whatever view it was made in.
+    opening++;
+    threat.value = null;
+    infrastructure.value = false;
+    exploring.value = false;
+    homePlace.value = place;
+    view.value = 'place';
+    keepView(storage, 'place');
+    keepPlace(storage, place);
+    focusSheet();
+  },
+);
+// The search field and the map's own buttons are placed by the shell's page.
+watch(starting, (start) => document.body.classList.toggle('hs-start', start), {
+  immediate: true,
+  flush: 'sync',
+});
+
 function updateDesktop(event) {
   desktop.value = event.matches;
 }
@@ -168,7 +408,7 @@ function navigateTabs(event) {
 }
 
 function openDetails(kind) {
-  open.value = true;
+  explore();
   detailKind.value = kind;
   showTab('details');
 }
@@ -308,8 +548,17 @@ mapLayerPanelOutlet.grouping = {
   wordsFor: layerWords,
   keyFor: layerKeyFor,
   isSecondary: isSecondaryLayer,
+  groupText: {
+    count: ({ on, total }) =>
+      on ? `${on} of ${total} on` : `${total} layer${total === 1 ? '' : 's'}`,
+    more: ({ more, showMore }) =>
+      showMore ? 'Show fewer' : `Show ${more} more`,
+  },
+  // The layers the search offers before anything is typed.
+  popular: ['lib-nws-severe-alerts', 'lib-hrsa-cms-hospitals'],
   glyphComponent: TopicGlyph,
 };
+mapLayerPanelOutlet.searchHint = 'City, county, state or country';
 const historicalCount = computed(
   () =>
     events.value.filter(
@@ -393,6 +642,391 @@ const widerScope = computed(() => {
   const index = scopeChoices.value.findIndex(({ id }) => id === scopeId.value);
   return scopeChoices.value.slice(index + 1).find(({ count }) => count) ?? null;
 });
+// What the event list holds for the searched place itself, whatever the
+// reader has filtered since.
+const placeEventLines = computed(() => {
+  const [here] = scopes.value;
+  if (!here) return [];
+  const own = new Set(threat.value?.records.map(({ key }) => key));
+  const found = currentRows.value.filter(
+    (row) => !own.has(row.key) && here.has(row),
+  );
+  const notices = found.filter(({ source }) => source === TRAVEL_SOURCE);
+  const highest = Math.max(...notices.map(({ notice }) => notice.level));
+  const count = (id) => found.filter(({ source }) => source === id).length;
+  const outbreaks = count('WAHIS');
+  const alerts = count('GDACS');
+  return [
+    notices.length && {
+      id: TRAVEL_SOURCE,
+      title:
+        notices.length === 1
+          ? `CDC travel notice: ${notices[0].type || notices[0].title}`
+          : `${notices.length} CDC travel notices`,
+      detail: [
+        `${notices.length === 1 ? '' : 'Highest is '}Level ${highest}, ${LEVELS[highest].label.toLowerCase()}`,
+      ],
+      source: 'CDC',
+    },
+    outbreaks && {
+      id: 'WAHIS',
+      title: `${outbreaks} animal disease event${outbreaks === 1 ? '' : 's'}`,
+      detail: [`Reported in the past ${WAHIS_RECENT_DAYS} days`],
+      source: 'WAHIS',
+    },
+    alerts && {
+      id: 'GDACS',
+      title: `${alerts} disaster alert${alerts === 1 ? '' : 's'}`,
+      detail: [],
+      source: 'GDACS',
+      at: sourceUpdatedAt(snapshot.value, 'GDACS'),
+    },
+  ]
+    .filter(Boolean)
+    .map((line) => ({ ...line, scope: here.id }));
+});
+const placeEventsNone = computed(() => {
+  if (!snapshot.value || !scopes.value.length) return [];
+  const listed = new Set(placeEventLines.value.map(({ id }) => id));
+  const other = threat.value ? 'other ' : '';
+  return [
+    !listed.has('WAHIS') &&
+      layers.value.includes('WAHIS') &&
+      `${other}animal disease events (WAHIS)`,
+    !listed.has('GDACS') &&
+      layers.value.includes('GDACS') &&
+      `${other}disaster alerts (GDACS)`,
+  ].filter(Boolean);
+});
+// What a view is about, whatever the filters in Events say.
+const currentRows = computed(() =>
+  filterEvents([...events.value, ...travelRecords.value], {
+    layers: eventSources.value,
+  }),
+);
+const countries = shallowRef(null);
+let countriesPending = null;
+function countryPack() {
+  countriesPending ||= loadCountryPack().then(
+    (pack) => (countries.value = pack),
+    () => {
+      countriesPending = null;
+      return null;
+    },
+  );
+  return countriesPending;
+}
+
+const alerts = shallowRef([]);
+const alertsStatus = ref('loading');
+async function readAlerts() {
+  if (alertsStatus.value === 'error') alertsStatus.value = 'loading';
+  try {
+    alerts.value = await loadSevereAlerts({ signal: abort.signal });
+    alertsStatus.value = 'ready';
+  } catch {
+    if (abort.signal.aborted) return;
+    // An alert from an earlier reading may have ended, so none is shown.
+    alerts.value = [];
+    alertsStatus.value = 'error';
+  }
+}
+
+const conditions = createConditions({ storage });
+const conditionNames = ref(conditions.names);
+const newCondition = ref('');
+const followed = computed(() =>
+  currentRows.value.filter((row) =>
+    conditionNames.value.some((name) => isAbout(row, name)),
+  ),
+);
+const knownConditions = computed(() =>
+  [
+    ...new Set(
+      currentRows.value.map(
+        ({ title, type }) => type ?? plainDiseaseName(title),
+      ),
+    ),
+  ].sort(compareLabels),
+);
+function addCondition() {
+  if (!conditions.add(newCondition.value, currentRows.value)) return;
+  conditionNames.value = conditions.names;
+  newCondition.value = '';
+}
+function removeCondition(name) {
+  conditions.remove(name);
+  conditionNames.value = conditions.names;
+}
+
+const rowsAbroad = computed(() =>
+  countries.value
+    ? currentRows.value.filter((row) => isAbroad(row, countries.value))
+    : [],
+);
+const listThreats = computed(() => {
+  if (view.value === 'threats')
+    return threatsFrom(currentRows.value, { alerts: alerts.value });
+  if (view.value === 'abroad')
+    return threatsFrom(rowsAbroad.value, { byCountry: true });
+  if (view.value === 'conditions')
+    return threatsFrom(followed.value, { byCountry: true });
+  return [];
+});
+const visitDay = (time) =>
+  new Date(time).toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+  });
+const listSections = computed(() => {
+  if (view.value === 'threats')
+    return threatSections(listThreats.value).map((section) =>
+      section.id === 'lower' ? { ...section, first: 0 } : section,
+    );
+  if (view.value === 'abroad') return abroadSections(listThreats.value);
+  const newest = [...listThreats.value].sort((a, b) => b.time - a.time);
+  if (!conditions.lastVisit)
+    return newest.length
+      ? [
+          {
+            id: 'current',
+            label: 'Reported now, newest first',
+            threats: newest,
+          },
+        ]
+      : [];
+  const isNew = ({ records }) => records.some(conditions.isNew);
+  return [
+    {
+      id: 'new',
+      label: `New or updated since your last visit, ${visitDay(conditions.lastVisit)}`,
+      threats: newest.filter(isNew),
+    },
+    {
+      id: 'earlier',
+      label: 'Seen before',
+      threats: newest.filter((item) => !isNew(item)),
+    },
+  ].filter(({ threats }) => threats.length);
+});
+const LISTS = {
+  threats: {
+    intro:
+      'Each source uses its own levels. HealthScope does not rank one source against another.',
+    gaps: [
+      'Highest levels here: CDC travel notice Level 3 or 4, GDACS Red, and National Weather Service Extreme.',
+      'Not shown: whether CDC is responding to any of these. HealthScope holds public data only.',
+    ],
+    empty: 'No current threats in the connected sources.',
+  },
+  conditions: {
+    intro: 'Only what you choose. This browser remembers it.',
+    gaps: [
+      'From animal disease reports, disaster alerts and CDC travel notices. Counts of human cases are not in HealthScope.',
+    ],
+    empty: '',
+  },
+  abroad: {
+    intro:
+      'Threats in other countries, starting with CDC notices for US travelers.',
+    gaps: [
+      'Not known: how many US citizens or US facilities are near a threat. No connected source says.',
+    ],
+    empty: 'No current threats outside the US in the connected sources.',
+  },
+};
+const listText = computed(() => LISTS[view.value] ?? LISTS.threats);
+const travelFailed = computed(
+  () =>
+    travelNoticesState.enabled &&
+    !travelNoticesState.loading &&
+    !travelNoticesState.snapshot,
+);
+const listFailed = computed(() =>
+  [
+    loadStatus.value === 'error' &&
+      'animal disease outbreaks and disaster alerts',
+    travelFailed.value && 'CDC travel notices',
+    view.value === 'threats' &&
+      alertsStatus.value === 'error' &&
+      'severe weather alerts',
+  ].filter(Boolean),
+);
+const listLoading = computed(
+  () =>
+    loadStatus.value === 'loading' ||
+    travelNoticesState.loading ||
+    (view.value === 'threats' && alertsStatus.value === 'loading') ||
+    (view.value === 'abroad' && !countries.value),
+);
+const listGaps = computed(() => {
+  const off = [
+    ...SOURCE_LAYERS.filter(({ id }) => !layers.value.includes(id)).map(
+      ({ id }) => id,
+    ),
+    ...(props.mapContext && !travelNoticesState.enabled
+      ? [TRAVEL_SOURCE_LABEL]
+      : []),
+  ];
+  const quiet =
+    view.value === 'conditions' && !listLoading.value
+      ? conditionNames.value.filter(
+          (name) => !followed.value.some((row) => isAbout(row, name)),
+        )
+      : [];
+  return [
+    ...(quiet.length ? [`Nothing current for: ${quiet.join(', ')}.`] : []),
+    ...(off.length ? [`Turned off in map layers: ${off.join(', ')}.`] : []),
+    ...listText.value.gaps,
+  ];
+});
+
+async function retryLists() {
+  if (loadStatus.value === 'error') load();
+  if (alertsStatus.value === 'error') readAlerts();
+  if (travelFailed.value) {
+    // The layer asks again when it is turned back on.
+    await omnibar.controls?.setLayer(TRAVEL_ID, false);
+    await omnibar.controls?.setLayer(TRAVEL_ID, true);
+  }
+}
+
+// Seen means on screen, with every source read.
+watch(
+  [followed, () => sheet.value === 'list' && view.value === 'conditions'],
+  ([records, showing]) => {
+    if (showing && !listLoading.value) conditions.see(records);
+  },
+);
+watch(listLoading, (loading) => {
+  if (!loading && sheet.value === 'list' && view.value === 'conditions')
+    conditions.see(followed.value);
+});
+
+const omnibar = useOmnibarStore(applicationPinia());
+let alertsTimer;
+let alertsLayerTimer;
+/** Whether this dashboard, not the reader, turned the alerts layer on. */
+let alertsShown = false;
+async function showLayer(id, on) {
+  try {
+    return (await omnibar.controls?.setLayer(id, on)) !== false;
+  } catch {
+    // The list still says what the source holds, or that it failed.
+    return false;
+  }
+}
+/** Turn the alerts on once the Data Library, which opens later, lists them. */
+function drawAlerts(tries = 120) {
+  const listed = omnibar.controls
+    ?.layers()
+    .some(({ id }) => id === ALERTS_LAYER);
+  if (listed) {
+    alertsShown = true;
+    showLayer(ALERTS_LAYER, true);
+  } else if (tries)
+    alertsLayerTimer = setTimeout(() => drawAlerts(tries - 1), 500);
+}
+watch(
+  [view, () => props.mapContext],
+  async ([current, map]) => {
+    clearInterval(alertsTimer);
+    clearTimeout(alertsLayerTimer);
+    if (current === 'abroad' || current === 'conditions') countryPack();
+    if (current === 'threats') {
+      readAlerts();
+      alertsTimer = setInterval(() => {
+        if (!document.hidden) readAlerts();
+      }, ALERTS_POLL_MS);
+    }
+    if (!map) return;
+    const isOn = mapLayerPanelOutlet.layerKeys.some(
+      ({ id }) => id === ALERTS_LAYER,
+    );
+    clearTimeout(alertsLayerTimer);
+    if (current === 'threats' && !isOn) {
+      drawAlerts();
+    } else if (current !== 'threats' && alertsShown) {
+      alertsShown = false;
+      if (isOn) await showLayer(ALERTS_LAYER, false);
+    }
+  },
+  { immediate: true },
+);
+// CDC's notices load with their layer, which every view draws from.
+watch(
+  () => props.mapContext,
+  (map) => {
+    if (!map) return;
+    showLayer(TRAVEL_ID, true);
+    if (homePlace.value && sheet.value === 'place') putOnMap(homePlace.value);
+  },
+  { immediate: true },
+);
+
+// The last place, found again among the bundled outlines.
+async function restorePlace() {
+  const query = !homePlace.value && lastPlace(storage);
+  if (!query) return;
+  const place = await bundledPlaceFor(query).catch(() => null);
+  if (!place || homePlace.value) return;
+  homePlace.value = place;
+  if (view.value === 'place' && !threat.value) putOnMap(place);
+}
+
+// Layers a view draws from by itself are not ones the reader added.
+const layersOn = computed(
+  () =>
+    mapLayerPanelOutlet.layerKeys.filter(
+      ({ id }) =>
+        id !== TRAVEL_ID && !(id === ALERTS_LAYER && view.value === 'threats'),
+    ).length,
+);
+
+const threatUrl = computed(() => {
+  if (threat.value?.alerts) return 'https://www.weather.gov/alerts';
+  const [record, ...others] = threat.value?.records ?? [];
+  return others.length
+    ? ''
+    : (officialUrl(
+        record?.notice?.sourceUrl ??
+          record?.observations?.at(-1)?.sourceLink ??
+          record?.sourceLink,
+      ) ?? '');
+});
+const infrastructureKeeps = computed(() => {
+  if (threat.value) {
+    const area = threatAreaChoices.value.find(
+      ({ id }) => id === threatAreaId.value,
+    );
+    return `${area ? `${area.label}. ` : ''}${threat.value.title} stays on the map.`;
+  }
+  if (view.value === 'place')
+    return homePlace.value
+      ? `${homePlace.value.label}. Its current events stay on the map.`
+      : 'Search a place to see what is listed there.';
+  return 'The listed threats stay on the map. Open one, or search a place, to count what is there.';
+});
+
+/** The records a view puts on the map; Events keeps to its own filters. */
+const shownRows = computed(() => {
+  if (exploring.value) return rows.value;
+  if (threat.value) {
+    const own = new Set(threat.value.records);
+    const near = threatAreaId.value
+      ? inScope(currentRows.value, scopes.value[0]?.id)
+      : [];
+    return currentRows.value.filter(
+      (row) => own.has(row) || (scopes.value.length && near.includes(row)),
+    );
+  }
+  if (view.value === 'conditions') return followed.value;
+  if (view.value === 'abroad') return rowsAbroad.value;
+  if (view.value === 'place' && scopes.value.length)
+    return inScope(currentRows.value, scopes.value[0].id);
+  return currentRows.value;
+});
+
 const unknownCount = computed(
   () =>
     inScope(
@@ -406,7 +1040,7 @@ const selected = computed(() =>
   rows.value.find(({ key, notice }) => key === selectedKey.value && !notice),
 );
 const mapRows = computed((previous) => {
-  const next = rows.value.filter(({ notice }) => !notice);
+  const next = shownRows.value.filter(({ notice }) => !notice);
   if (
     previous?.length === next.length &&
     next.every((row, index) => row === previous[index])
@@ -415,7 +1049,7 @@ const mapRows = computed((previous) => {
   return next;
 });
 const travelRows = computed(() =>
-  rows.value.flatMap(({ notice }) => (notice ? [notice] : [])),
+  shownRows.value.flatMap(({ notice }) => (notice ? [notice] : [])),
 );
 const travelDestination = computed(() =>
   geography.value === UNKNOWN_LOCATION ? '' : geography.value,
@@ -447,7 +1081,7 @@ const selectedTravelId = computed(() =>
     : null,
 );
 const visibleByKey = computed(
-  () => new Map(rows.value.map((row) => [row.key, row])),
+  () => new Map(shownRows.value.map((row) => [row.key, row])),
 );
 const sourceInfo = computed(
   () => snapshot.value?.sources[selected.value?.source] ?? {},
@@ -638,7 +1272,7 @@ const canClear = computed(
 
 const filteredCount = computed(
   () =>
-    `${rows.value.length} matching ${rows.value.length === 1 ? 'source record' : 'source records'}`,
+    `${rows.value.length} ${rows.value.length === 1 ? 'event record' : 'event records'}`,
 );
 
 // The control that was pressed goes away with its filter.
@@ -698,7 +1332,7 @@ async function fetchSnapshot() {
   });
   if (!response.ok)
     throw new Error(
-      'Check that the local pilot is enabled and its verified data is available.',
+      'Select Retry. If that does not help, restart HealthScope.',
     );
   return normalizePilot(await response.json());
 }
@@ -805,6 +1439,15 @@ async function onMapInteraction(event) {
   }
   clusterCounts.value = [...counts.values()];
   if (!choices.length) return;
+  if (choices.length === 1 && sheet.value === 'list') {
+    const found = listThreats.value.find(({ records }) =>
+      records.some(({ key }) => key === choices[0].key),
+    );
+    if (found) {
+      await openThreat(found);
+      return;
+    }
+  }
   if (choices.length === 1) {
     await select(choices[0].key, choices[0]);
     return;
@@ -943,48 +1586,146 @@ watch(
 onMounted(() => {
   desktopMedia.addEventListener('change', updateDesktop);
   load();
+  restorePlace();
 });
 onUnmounted(() => {
   desktopMedia.removeEventListener('change', updateDesktop);
+  document.body.classList.remove('hs-start');
   abort.abort();
   clearInterval(gdacsTimer);
   clearInterval(wahisTimer);
+  clearInterval(alertsTimer);
+  clearTimeout(alertsLayerTimer);
   mapLayerPanelOutlet.grouping = null;
   mapLayerPanelOutlet.eventSources = null;
   mapLayerPanelOutlet.layerKeys = [];
-  mapLayerPanelOutlet.showMore = false;
+  mapLayerPanelOutlet.groups = null;
+  mapLayerPanelOutlet.groupChoices = {};
+  mapLayerPanelOutlet.searchHint = null;
   travelNoticesState.eventView = null;
 });
 </script>
 
 <template>
+  <header class="hs-bar">
+    <p id="healthscope-title" class="hs-brand"
+      ><img
+        class="hs-brand-mark"
+        src="/logo.svg"
+        alt=""
+        width="28"
+        height="28"
+      /><span>HealthScope</span></p
+    >
+    <nav class="hs-views-nav" aria-label="Views">
+      <UiButton
+        v-for="item in VIEWS"
+        :key="item.id"
+        type="button"
+        :data-view="item.id"
+        :aria-current="view === item.id ? 'page' : undefined"
+        @click="showView(item.id)"
+        >{{ item.label }}</UiButton
+      >
+    </nav>
+  </header>
   <aside
     ref="dashboard"
     class="healthscope"
+    :class="`hs-is-${sheet}`"
     aria-labelledby="healthscope-title"
     data-layer-finder-boundary
   >
-    <header class="hs-header">
+    <div v-if="starting" class="hs-start-question">
+      <h1>Which place?</h1>
+      <p
+        ><UiButton type="button" class="hs-link" @click="showInfrastructure"
+          >Or look around the whole map</UiButton
+        ></p
+      >
+    </div>
+    <ThreatList
+      v-if="view !== 'place'"
+      v-show="sheet === 'list'"
+      :title="viewLabel"
+      :intro="listText.intro"
+      :sections="listSections"
+      :empty="listText.empty"
+      :loading="listLoading"
+      :failed="listFailed"
+      :gaps="listGaps"
+      :layers-on="layersOn"
+      @open="openThreat"
+      @layers="showInfrastructure"
+      @retry="retryLists"
+    >
+      <div v-if="view === 'conditions'" class="hs-conditions">
+        <ul aria-label="Conditions you follow">
+          <li v-for="name in conditionNames" :key="name">
+            <UiButton
+              type="button"
+              :aria-label="`Stop following ${name}`"
+              @click="removeCondition(name)"
+              >{{ name }}<UiIcon name="close" :size="16"
+            /></UiButton>
+          </li>
+        </ul>
+        <form @submit.prevent="addCondition">
+          <input
+            v-model="newCondition"
+            type="text"
+            list="hs-known-conditions"
+            aria-label="Disease or hazard to follow"
+            placeholder="Disease or hazard"
+            autocomplete="off"
+          />
+          <datalist id="hs-known-conditions">
+            <option
+              v-for="name in knownConditions"
+              :key="name"
+              :value="name"
+            ></option>
+          </datalist>
+          <UiButton type="submit">Follow</UiButton>
+        </form>
+      </div>
+    </ThreatList>
+    <PlaceAnswer
+      v-if="searchedAreaState.place || threat"
+      v-show="sheet === 'place' || sheet === 'threat'"
+      :event-lines="placeEventLines"
+      :events-none="placeEventsNone"
+      :events-loading="loadStatus === 'loading'"
+      :events-failed="loadStatus === 'error'"
+      :threat="threat"
+      :areas="threatAreaChoices"
+      :area-id="threatAreaId"
+      :areas-loading="threatAreasLoading"
+      :areas-failed="threatAreasFailed"
+      :back-label="viewLabel"
+      :source-url="threatUrl"
+      :layers-on="layersOn"
+      :facts="placeFacts"
+      @back="closeThreat"
+      @area="showThreatArea($event)"
+      @records="showThreatRecords"
+      @events="showEventLines"
+      @layers="showInfrastructure"
+    />
+    <InfrastructureSheet
+      v-if="infrastructure"
+      v-show="sheet === 'infrastructure'"
+      :back-label="underLabel"
+      :place="searchedAreaState.place"
+      :keeps="infrastructureKeeps"
+      :abroad="view === 'abroad' && !threat"
+      :facts="placeFacts"
+      @back="leaveInfrastructure"
+      @layers="showLayers"
+    />
+    <header v-show="exploring" class="hs-header">
       <div class="hs-heading">
-        <div>
-          <h1 id="healthscope-title"
-            ><img
-              class="hs-brand-mark"
-              src="/logo.svg"
-              alt=""
-              width="28"
-              height="28"
-            />HealthScope</h1
-          >
-          <p class="hs-muted"
-            >Local read-only pilot<span v-if="snapshot">
-              · WAHIS data
-              {{
-                snapshot.sources.WAHIS?.exportDate || snapshot.snapshotDate
-              }}</span
-            ></p
-          >
-        </div>
+        <h1>Map layers and events</h1>
         <div :ref="setGeoImportOutlet" class="hs-map-files"></div>
         <UiButton
           ref="dashboardToggle"
@@ -1000,7 +1741,7 @@ onUnmounted(() => {
     </header>
 
     <div
-      v-show="open"
+      v-show="open && exploring"
       id="healthscope-dashboard"
       class="hs-body"
       :class="{ 'hs-desktop': desktop }"
@@ -1030,33 +1771,16 @@ onUnmounted(() => {
           <summary>Map key</summary>
           <MapKey :use="mapKeyUse" />
         </details>
-        <p
-          v-if="activeTab !== 'events' && loadStatus === 'ready'"
-          class="hs-matching-context hs-muted"
-          >{{ filteredCount }}</p
-        >
       </div>
 
-      <div
-        v-if="searchedAreaState.area || scopes.length"
-        class="hs-searched-area"
-      >
-        <div class="hs-searched-place">
-          <span role="status"
-            ><span class="hs-muted">{{
-              searchedAreaState.area ? 'Outlined area' : 'Searched place'
-            }}</span>
-            <strong>{{ searchedAreaState.label }}</strong></span
-          >
-          <UiButton
-            type="button"
-            class="hs-link"
-            @click="showSearchedArea(null)"
-            >Clear<span class="hs-sr"> searched place</span></UiButton
-          >
-        </div>
+      <div class="hs-searched-area">
+        <UiButton type="button" class="hs-back" @click="leaveExploring"
+          ><UiIcon name="chevron_left" :size="18" />{{
+            infrastructure ? 'Infrastructure' : underLabel
+          }}</UiButton
+        >
         <div
-          v-if="scopeChoices.length"
+          v-if="scopeChoices.length && (!desktop || activeTab === 'events')"
           class="hs-scopes"
           role="group"
           aria-label="Show events in"
@@ -1117,23 +1841,6 @@ onUnmounted(() => {
             :ref="setMapLayerContent"
             class="hs-map-layer-content"
           ></div>
-          <UiButton
-            v-if="mapLayerPanelOutlet.moreCount"
-            v-show="desktop || mapLayersOpen"
-            type="button"
-            class="hs-more-layers"
-            aria-controls="data-toggles"
-            :aria-expanded="mapLayerPanelOutlet.showMore"
-            @click="
-              mapLayerPanelOutlet.showMore = !mapLayerPanelOutlet.showMore
-            "
-          >
-            {{
-              mapLayerPanelOutlet.showMore
-                ? 'Fewer layers'
-                : `More layers (${mapLayerPanelOutlet.moreCount})`
-            }}
-          </UiButton>
           <Teleport
             :to="detailOutlet || 'body'"
             :disabled="!desktop || !detailOutlet"
@@ -1167,11 +1874,11 @@ onUnmounted(() => {
           :aria-labelledby="desktop ? 'hs-tab-events' : null"
         >
           <p v-if="loadStatus === 'loading'" class="hs-section" role="status"
-            >Loading source layers…</p
+            >Loading events…</p
           >
           <div v-else-if="loadStatus === 'error'" class="hs-section">
             <p role="alert"
-              >The source layers could not load. {{ loadError }}</p
+              >Events could not load. Map layers still work. {{ loadError }}</p
             >
             <UiButton type="button" class="hs-action" @click="load"
               >Retry</UiButton
@@ -1332,24 +2039,25 @@ onUnmounted(() => {
                     >The globe is unavailable. The event list is still
                     available.</p
                   >
-                  <p v-else-if="mapSummary" class="hs-muted">
+                  <p v-else-if="mapSummary && unmappedCount" class="hs-muted">
                     {{ mappedCount }} on map · {{ unmappedCount }} list only
                   </p>
                   <p v-if="wahisRows.length" class="hs-muted">
-                    WAHIS shows events with a report in the last
-                    {{ WAHIS_RECENT_DAYS }} days.
-                  </p>
-                  <p v-if="uncertainWahisCount" class="hs-muted">
-                    {{ uncertainWahisCount }} WAHIS
-                    {{
-                      uncertainWahisCount === 1 ? 'event has' : 'events have'
-                    }}
-                    uncertain or missing outbreak evidence. Dotted markers show
-                    outbreaks with no reported end date.
+                    Animal disease events have a WAHIS report from the last
+                    {{ WAHIS_RECENT_DAYS }} days.<template
+                      v-if="uncertainWahisCount"
+                    >
+                      For {{ uncertainWahisCount }} of {{ wahisRows.length }},
+                      evidence of an active outbreak is uncertain or missing.
+                      Dotted markers have no reported end date.</template
+                    >
                   </p>
                   <p
                     v-if="
-                      mapSummary && wahisRows.length && !activeWahisPointCount
+                      mapSummary &&
+                      wahisRows.length &&
+                      !activeWahisPointCount &&
+                      uncertainWahisCount < wahisRows.length
                     "
                     class="hs-muted"
                     >No locations in these results have source evidence of
@@ -2156,12 +2864,21 @@ onUnmounted(() => {
           id="hs-panel-details"
           role="tabpanel"
           aria-labelledby="hs-tab-details"
-          :tabindex="hasDetails ? null : 0"
         >
           <div ref="detailOutlet" class="hs-detail-outlet"></div>
-          <p v-if="!hasDetails" class="hs-section hs-muted">
-            Choose a feature on the map or an event from the Events tab.
-          </p>
+          <div v-if="!hasDetails" class="hs-section hs-no-details">
+            <p>Nothing is selected yet.</p>
+            <p class="hs-muted"
+              >Select a symbol on the map, or choose an event from the list, to
+              see its facts and source here.</p
+            >
+            <UiButton
+              type="button"
+              class="hs-action"
+              @click="showTab('events', true)"
+              >See events</UiButton
+            >
+          </div>
         </section>
       </div>
     </div>
@@ -2169,3 +2886,4 @@ onUnmounted(() => {
 </template>
 
 <style scoped src="./local-pilot.css"></style>
+<style src="./sheet.css"></style>

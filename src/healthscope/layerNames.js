@@ -283,6 +283,14 @@ const LAYERS = {
     name: 'Military sites',
     words: 'military bases, installations',
   },
+  'lib-eia-power-plants': {
+    name: 'Large power plants, US',
+    words: 'electricity, energy, generation, 100 MW',
+  },
+  'lib-wri-global-power-plants': {
+    name: 'Large power plants, worldwide (2021 list)',
+    words: 'electricity, energy, generation, global',
+  },
   'local-datacenters': { name: 'Data centers', words: 'servers, internet' },
   'telegeography-submarine-cables': {
     name: 'Undersea internet cables',

@@ -6,7 +6,7 @@ import {
 import { loadBundledJson } from '../data/bundledJson.js';
 import { matchCountry } from './countryContext.js';
 import { TRAVEL_SOURCE, validPoint, wahisMappedOutbreaks } from './model.js';
-import { findDestination } from './travelNoticesModel.js';
+import { destinationCountry } from './travelNoticesModel.js';
 
 /** A city or address has no outline, so events this close to it count as there. */
 export const NEAR_KM = 50;
@@ -117,7 +117,7 @@ function countryTest(feature, geometry) {
     if (record.source === TRAVEL_SOURCE)
       return record.countryLabels.some((label) =>
         [label, ...label.split(',')].some((name) =>
-          findDestination(name.trim(), only),
+          destinationCountry(name.trim(), only),
         ),
       );
     const named = record.countries?.length

@@ -10,6 +10,7 @@ import { greatCircleKm } from '../../../geoDistance.js';
 import { PHOTON_SETTING } from '../../../search/photonSetting.js';
 import { citiesAround, countryName, findPlace, nearestCity, placesNear } from '../../../data/wikidataCities.js';
 import { CITY_POIS } from '../../../cityPois.js';
+import { mapLayerPanelOutlet } from '../../mapLayerPanelOutlet.js';
 import { useDisplayStore } from '../../stores/display.js';
 import { useEntityCardStore } from '../../stores/entityCard.js';
 import { useGlobeActionsStore } from '../../stores/globeActions.js';
@@ -1067,7 +1068,7 @@ watch(
         :aria-invalid="showFeedback ? 'true' : undefined"
         :aria-describedby="showFeedback ? 'omnibar-error' : undefined"
         :aria-label="t('Search places, layers and things on the map, or ask HealthScope')"
-        :placeholder="t('Search places, layers, flights… or ask HealthScope  ·  > for commands')"
+        :placeholder="mapLayerPanelOutlet.searchHint ?? t('Search places, layers, flights… or ask HealthScope  ·  > for commands')"
         :value="query"
         @input="onInput"
         @compositionend="onInput"
