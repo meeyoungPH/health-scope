@@ -50,6 +50,11 @@ const LAYERS = {
     words:
       'shelters, emergency shelters, evacuation, evacuees, displaced, housing, mass care',
   },
+  'lib-fema-recovery-centers': {
+    name: 'Disaster recovery centers in operation (FEMA)',
+    words:
+      'recovery centers, disaster recovery center, DRC, disaster assistance, FEMA help, survivors',
+  },
   'lib-hrsa-cms-nursing-homes': {
     name: 'US nursing homes (Medicare & Medicaid)',
     words:
@@ -236,6 +241,26 @@ const LAYERS = {
     name: 'US wastewater treatment plants (EPA)',
     words:
       'wastewater, sewage, sewer, sanitation, sewage treatment, water treatment plants, water treatment',
+  },
+  'lib-faa-airport-status': {
+    name: 'US airport closures and delays now (FAA)',
+    words:
+      'airport delays, airport closures, flight delays, ground stop, ground delay, air travel, travel, transportation status',
+  },
+  'lib-cbp-border-waits': {
+    name: 'Border crossings: open or closed, and waits (CBP)',
+    words:
+      'border, border crossings, border wait times, ports of entry, Canada, Mexico, customs',
+  },
+  'lib-nrc-reactor-status': {
+    name: 'US nuclear reactors: power level today (NRC)',
+    words:
+      'nuclear, nuclear power, reactors, nuclear plants, energy, electricity, radiation',
+  },
+  'lib-uscg-bridge-closures': {
+    name: 'Bridges closed to boats and ships (Coast Guard)',
+    words:
+      'bridge closures, drawbridge, waterways, maritime, shipping, navigation, vessels',
   },
   'lib-faa-airports-heliports': {
     name: 'US airports and medical heliports (FAA)',

@@ -29,7 +29,18 @@ export const DATASET_FORMATS = Object.freeze([
   'arcgis',
   'geoparquet',
   'wzdx',
+  'status',
 ]);
+
+/** The feeds format `status` reads (status.js has each one's reader). */
+export const STATUS_READERS = Object.freeze([
+  'faa-airports',
+  'cbp-border',
+  'nrc-reactors',
+  'uscg-bridges',
+]);
+/** Those whose feed has no positions, so `source.places` gives them. */
+export const PLACED_READERS = Object.freeze(['faa-airports', 'nrc-reactors']);
 
 /** Bundled outline sets `source.join` can give a source without geometry. */
 export const JOIN_SHAPES = Object.freeze(['us-counties', 'us-states']);
@@ -217,6 +228,8 @@ const SOURCE_KEYS = new Set([
   'codes',
   'gather',
   'feeds',
+  'reader',
+  'places',
   'partitions',
   'view',
   'cacheSeconds',
@@ -574,6 +587,24 @@ function checkSource(entry, errors) {
         'source.feeds needs a name, host and area for each feed, and fetch proxied',
       );
   }
+  if (
+    (source.format === 'status') !== (source.reader !== undefined) ||
+    (source.reader === undefined && source.places !== undefined)
+  )
+    errors.push('source.reader (and source.places) go with format status');
+  else if (source.reader !== undefined) {
+    const placed = PLACED_READERS.includes(source.reader);
+    const valid =
+      source.fetch === 'proxied' &&
+      STATUS_READERS.includes(source.reader) &&
+      (placed
+        ? Boolean(libraryUpstreamUrl(source.places))
+        : source.places === undefined);
+    if (!valid)
+      errors.push(
+        `source.reader must be one of ${STATUS_READERS.join(', ')}, with fetch proxied; ${PLACED_READERS.join(' and ')} need source.places, an https ArcGIS layer`,
+      );
+  }
   if (source.join !== undefined) {
     const { join } = source;
     const keys = Array.isArray(join?.key) ? join.key : [join?.key];
@@ -767,7 +798,7 @@ function checkDisplay(entry, errors) {
     display.fieldLabels !== undefined &&
     !(
       isObject(display.fieldLabels) &&
-      Object.keys(display.fieldLabels).length <= 24 &&
+      Object.keys(display.fieldLabels).length <= 32 &&
       Object.entries(display.fieldLabels).every(
         ([field, label]) => FIELD_PATTERN.test(field) && isText(label, 48),
       )

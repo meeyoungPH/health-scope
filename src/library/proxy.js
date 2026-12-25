@@ -210,12 +210,13 @@ export function createLibraryHandler({
   /** The upstream request for `url`, on the manifest's hosts only. */
   async function upstream(entry, url, { timeoutMs, signal, headers = {} }) {
     // Defense in depth: every derived request stays on a host the manifest
-    // names: its source's, or one of its feeds'.
+    // names: its source's, one of its feeds', or its positions'.
     const target = libraryUpstreamUrl(url);
     const declared = libraryUpstreamUrl(entry.source.url);
     const hosts = [
       declared?.host,
       ...(entry.source.feeds ?? []).map(({ host }) => host),
+      libraryUpstreamUrl(entry.source.places)?.host,
     ];
     if (!target || !declared || !hosts.includes(target.host))
       throw Object.assign(new Error('off_manifest_host'), { status: 502 });

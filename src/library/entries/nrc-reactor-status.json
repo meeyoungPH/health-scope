@@ -1,0 +1,84 @@
+{
+  "id": "nrc-reactor-status",
+  "kind": "dataset",
+  "family": "infrastructure",
+  "title": "Nuclear reactors: power level today (NRC)",
+  "provider": "US NRC",
+  "description": "How much power each US commercial reactor was making in the latest daily report. A reactor at 0% is often down for refueling or repairs; low power by itself does not mean an emergency.",
+  "icon": "⚛",
+  "maintainer": "github:parkmee",
+  "coverage": {
+    "countries": [
+      "US"
+    ],
+    "bbox": [
+      -180,
+      13,
+      -64,
+      72
+    ]
+  },
+  "source": {
+    "format": "status",
+    "reader": "nrc-reactors",
+    "url": "https://www.nrc.gov/documents-reports/document-collections/events-reports-associated-with/power-reactor-status-reports/PowerReactorStatusForLast365Days.txt",
+    "places": "https://gis.fema.gov/arcgis/rest/services/Partner/Nuclear_Plant_Power_Reactor_Status/MapServer/0",
+    "fetch": "proxied",
+    "cacheSeconds": 3600,
+    "maxBytes": 8388608,
+    "maxFeatures": 500
+  },
+  "display": {
+    "color": "#3ddc97",
+    "label": "reactor",
+    "fields": [
+      "power",
+      "county"
+    ],
+    "fieldLabels": {
+      "reactor": "Reactor",
+      "plant": "Plant",
+      "power": "Power (% of full)",
+      "reported": "Report date",
+      "county": "County",
+      "state": "State"
+    },
+    "colorBy": {
+      "field": "power",
+      "breaks": [
+        0,
+        1,
+        90
+      ],
+      "colors": {
+        "0": "#ff5d5d",
+        "1": "#ffd43b",
+        "90": "#3ddc97"
+      },
+      "labels": {
+        "0": "Not producing power (0%)",
+        "1": "Reduced power (1 to 89%)",
+        "90": "At or near full power"
+      }
+    }
+  },
+  "freshness": {
+    "cadence": "daily",
+    "field": "reported",
+    "staleAfterHours": 72,
+    "current": {
+      "field": "reported",
+      "withinHours": 120
+    }
+  },
+  "licence": {
+    "name": "NRC Power Reactor Status Report: U.S. government work",
+    "url": "https://www.usa.gov/government-works"
+  },
+  "attribution": {
+    "text": "US Nuclear Regulatory Commission; reactor positions FEMA",
+    "url": "https://www.nrc.gov/reading-rm/doc-collections/event-status/reactor-status/"
+  },
+  "status": "community",
+  "reviewed": "2026-12-24"
+}
