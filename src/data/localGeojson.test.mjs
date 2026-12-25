@@ -1705,6 +1705,41 @@ test('plainWhenCrowded drops every stem while a zoomed-out view holds more than 
   }
 });
 
+test('pointsFlatWhenFar puts points on their own place in a global view, and gives stems back closer in', async (t) => {
+  const clock = installFakeClock(t);
+  for (const [cameraHeightM, points, stems] of [
+    [9_000_000, true, 0],
+    [1_000_000, true, 20],
+    [9_000_000, false, 20],
+  ]) {
+    const env = await createMultiFeatureLodHarness({
+      featureCount: 20,
+      cameraHeightM,
+      points,
+      options: {
+        pointsAlwaysShown: true,
+        plainWhenCrowded: true,
+        pointsFlatWhenFar: true,
+      },
+    });
+    try {
+      clock.advance(500);
+      env.preRender.raise();
+      assert.equal(env.shownCount(), stems);
+      const dots = [...env.fake.set('dots').items.values()];
+      assert.equal(dots.filter((dot) => dot.show).length, 20);
+      if (!stems)
+        assert.ok(
+          dots.every((dot) => dot.pixelSize === 8),
+          'few points draw dots that stand out',
+        );
+    } finally {
+      env.layer.destroy(env.viewer);
+      env.cleanup();
+    }
+  }
+});
+
 test('globe-LOD selection is stable between camera moves (no per-frame churn)', async (t) => {
   const env = await createMultiFeatureLodHarness({
     featureCount: 150,

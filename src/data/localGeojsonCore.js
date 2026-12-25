@@ -25,6 +25,8 @@ import { inputFor as defaultInputFor } from '../input/dispatcher.js';
 import { isUnderOtherCard } from './pickRegistry.js';
 import {
   INFRA_LOD_ACTIVE_MAX,
+  INFRA_LOD_ACTIVE_MID,
+  INFRA_LOD_GLOBAL_HEIGHT_M,
   selectInfraLod,
   applyInfraEvictionGrace,
   shouldRecomputeInfraLod,
@@ -524,7 +526,9 @@ function wideFov(pose) {
  *   map of areas with some left out reads as "nothing here"), whether its
  *   points past that budget keep a small dot (`pointsAlwaysShown`), whether a
  *   zoomed-out view with more features than the budget goes without stems and
- *   labels (`plainWhenCrowded`), and optional adapters.
+ *   labels (`plainWhenCrowded`), whether points stand on the ground without a
+ *   stem while the view is global (`pointsFlatWhenFar`: from up there a stem
+ *   leans hundreds of km off its place), and optional adapters.
  * @param {object} services Caller-owned operations; see docs/INFRASTRUCTURE-LAYERS.md.
  *   An optional `getSelectedEntityContext()` lets `replaceFeatures` keep the
  *   selection on a feature the new set still has.
@@ -549,6 +553,7 @@ export function createLocalGeoJsonLayer(
     areasAlwaysShown = false,
     pointsAlwaysShown = false,
     plainWhenCrowded = false,
+    pointsFlatWhenFar = false,
     inputFor = defaultInputFor,
     projectToWindow = (viewer, position) =>
       findQuery(viewer)?.project(position) ?? null,
@@ -1231,6 +1236,8 @@ export function createLocalGeoJsonLayer(
             // budgeted records do.
             // The horizon test is the same cheap one used below.
             if (refreshStemGeometry && _stemRecords.length > 0) {
+              const flatPoints =
+                pointsFlatWhenFar && pose.height >= INFRA_LOD_GLOBAL_HEIGHT_M;
               const candidates = new Array(_stemRecords.length);
               for (let i = 0; i < _stemRecords.length; i++) {
                 const record = _stemRecords[i];
@@ -1238,7 +1245,9 @@ export function createLocalGeoJsonLayer(
                   id: record.id,
                   priority: record.priority,
                   distanceM: distance(cameraPos, record.base),
-                  inView: inView(record.base),
+                  inView:
+                    !(flatPoints && record.part.kind === 'point') &&
+                    inView(record.base),
                 };
               }
               const selection = selectInfraLod(candidates, {
@@ -1267,8 +1276,13 @@ export function createLocalGeoJsonLayer(
               _lastLodProbeMs = now;
             }
 
+            // A layer with few points can afford dots that stand out.
             const smallDotPx =
-              _lastLodBudgetLimit === INFRA_LOD_ACTIVE_MAX ? 7 : 5;
+              pointsFlatWhenFar && _stemRecords.length <= INFRA_LOD_ACTIVE_MID
+                ? 8
+                : _lastLodBudgetLimit === INFRA_LOD_ACTIVE_MAX
+                  ? 7
+                  : 5;
             for (let i = 0; i < _stemRecords.length; i++) {
               const record = _stemRecords[i];
               const isActive = !_lodComputed || _activeLodIds.has(record.id);
