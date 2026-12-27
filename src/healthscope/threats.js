@@ -373,6 +373,29 @@ export async function threatAreas(threat, pack, shapes = loadShapes) {
   ];
 }
 
+/**
+ * Which of a threat's areas one symbol on the map is in, or null: the disease
+ * may be in several countries, and the one chosen is the one to open.
+ */
+export async function areaOfPoint(
+  areas,
+  record,
+  { lon, lat },
+  pack,
+  shapes = loadShapes,
+) {
+  const sourcePoints = (record.sourcePoints ?? []).filter(
+    ({ longitude, latitude }) =>
+      Number(longitude) === lon && Number(latitude) === lat,
+  );
+  const [own] = await threatAreas(
+    { records: [{ ...record, sourcePoints }] },
+    pack,
+    shapes,
+  );
+  return areas.find(({ id }) => id === own?.id) ?? null;
+}
+
 /** A threat's second row: where, what qualifies it, its source and date. */
 export const threatText = ({ where, detail, source, when }) =>
   [where, ...detail, [source, when].filter(Boolean).join(', ')]

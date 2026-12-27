@@ -9,6 +9,7 @@ import {
   isAbroad,
   loadCountryPack,
   plainDiseaseName,
+  areaOfPoint,
   threatAreas,
   threatSections,
   threatsFrom,
@@ -126,6 +127,19 @@ test('a threat is looked at in the counties and countries its source gives', asy
   assert.deepEqual(
     (await threatAreas(flu, pack)).map(({ label }) => label),
     ['Fulton County, GA', 'France'],
+  );
+  // Opened from a symbol, it starts with the area that symbol is in.
+  const areas = await threatAreas(flu, pack);
+  const from = async (country, lon, lat) => {
+    const record = flu.records.find(({ countryLabels }) =>
+      countryLabels.includes(country),
+    );
+    return (await areaOfPoint(areas, record, { lon, lat }, pack))?.label;
+  };
+  assert.equal(await from('France', 2, 47), 'France');
+  assert.equal(
+    await from('United States of America', -84.39, 33.75),
+    'Fulton County, GA',
   );
   const [storm] = threatsFrom([], {
     alerts: [alert('Hurricane Warning', 'Extreme', [-82, 26.4, -81.6, 26.75])],

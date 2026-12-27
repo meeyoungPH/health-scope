@@ -12,7 +12,7 @@ const SHEET_SHARE = 0.56;
 const sheetWidth = (width) => 12 + Math.min(416, Math.max(336, width * 0.33));
 
 /** Where the map is uncovered, in pixels, or null when nothing covers it. */
-function openMap() {
+export function openMap() {
   const width = globalThis.innerWidth;
   const height = globalThis.innerHeight;
   const panel = globalThis.document

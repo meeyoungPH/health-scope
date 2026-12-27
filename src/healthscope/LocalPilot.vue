@@ -53,6 +53,7 @@ import {
   isAbroad,
   loadCountryPack,
   plainDiseaseName,
+  areaOfPoint,
   threatAreas,
   threatSections,
   threatsFrom,
@@ -284,7 +285,7 @@ function showView(id) {
 
 let opening = 0;
 /** Look at a threat with the area around it. */
-async function openThreat(next) {
+async function openThreat(next, marker = null) {
   const own = ++opening;
   threat.value = next;
   infrastructure.value = false;
@@ -298,7 +299,18 @@ async function openThreat(next) {
     const found = await threatAreas(next, await countryPack());
     if (own !== opening || threat.value !== next) return;
     threatAreaChoices.value = found;
-    if (found.length) await showThreatArea(found[0].id, own);
+    if (!found.length) return;
+    // From a symbol: the area that symbol is in, and the map turns to it.
+    const chosen =
+      marker &&
+      (await areaOfPoint(
+        found,
+        visibleByKey.value.get(marker.key),
+        marker.pos,
+        await countryPack(),
+      ));
+    if (own !== opening || threat.value !== next) return;
+    await showThreatArea((chosen ?? found[0]).id, own, { fly: !marker });
   } catch {
     if (own === opening) threatAreasFailed.value = true;
   } finally {
@@ -306,11 +318,11 @@ async function openThreat(next) {
   }
 }
 
-async function showThreatArea(id, own = ++opening) {
+async function showThreatArea(id, own = ++opening, { fly = true } = {}) {
   const choice = threatAreaChoices.value.find((item) => item.id === id);
   const place = choice && (await bundledPlaceFor(choice.query));
   if (own !== opening || !threat.value || !place) return;
-  putOnMap(place);
+  putOnMap(place, { fly });
   threatAreaId.value = id;
 }
 
@@ -1444,7 +1456,7 @@ async function onMapInteraction(event) {
       records.some(({ key }) => key === choices[0].key),
     );
     if (found) {
-      await openThreat(found);
+      await openThreat(found, choices[0]);
       return;
     }
   }
@@ -1461,6 +1473,12 @@ function showClusterEvents() {
   clusterKeys.value = new Set(markerChoices.value.map(({ key }) => key));
   markerChoices.value = [];
   showTab('events', true);
+}
+
+/** One record from a marker that holds several, at its own place. */
+async function chooseMarker(marker) {
+  await select(marker.key, marker);
+  props.mapContext?.center?.(marker.pos);
 }
 
 function closeMarkerChooser() {
@@ -2374,7 +2392,7 @@ onUnmounted(() => {
                     v-for="marker in markerChoices"
                     :key="markerChoiceId(marker)"
                   >
-                    <UiButton type="button" @click="select(marker.key, marker)">
+                    <UiButton type="button" @click="chooseMarker(marker)">
                       <TopicGlyph
                         :topic="eventGlyph(visibleByKey.get(marker.key))"
                       />
