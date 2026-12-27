@@ -14,6 +14,7 @@ import {
   inverseFramePoint,
   inverseFrameVector,
   lerp,
+  magnitude,
   negativePiToPi,
   norm180,
   normalize,
@@ -33,10 +34,12 @@ import {
   findGlobe,
   findQuery,
 } from '../render/rendererOf.js';
+import { heightsOf } from '../queries/heights.js';
 import { openMap } from './visibleFrame.js';
 
 const STRAIGHT_DOWN = -Math.PI / 2;
 const FLIGHT_S = 0.8;
+const EARTH_RADIUS_M = 6_378_137;
 /** How far from the edge of the open map the place must land, in pixels. */
 const EDGE_PX = 40;
 /** Farther round the globe than this from the middle, a place is seen edge-on. */
@@ -78,9 +81,9 @@ function keepHeading(target, axis, heading, view) {
 /**
  * The view that shows `target` where the open part of the map has its middle.
  *
- * On a view of the whole globe that point can lie at the globe's edge or off
- * it. Then the place lands nearer the middle of the screen, still in the open;
- * only when the dashboard covers that too, as on a phone, is the view closer.
+ * With the whole globe in view the place comes to the middle of the globe
+ * instead, or as near it as the dashboard leaves open. Only when the globe is
+ * too small to reach the open part, as on a phone, is the view closer.
  * @param {import('../render/contract/camera').CameraPose} pose
  * @param {{x: number, y: number, z: number}} target
  * @param {{width: number, height: number, left: number, top?: number, bottom: number}} open
@@ -119,6 +122,11 @@ export function centeredView(pose, target, open, middle) {
     ({ x, y }) =>
       x >= left + EDGE_PX && y >= top + EDGE_PX && y <= bottom - EDGE_PX,
   );
+  // The whole globe is in view when its edge is inside the screen's.
+  const edge = Math.asin(
+    Math.min(1, EARTH_RADIUS_M / magnitude(pose.position)),
+  );
+  if (edge < Math.atan(tan * Math.min(1, pose.aspectRatio))) spots.reverse();
   for (const share of CLOSER) {
     const eye = add(center, scale(away, share));
     const limit = leanAt(center, eye) + MAX_LEAN;
@@ -149,7 +157,7 @@ export function centerOn(
   viewer,
   place,
   {
-    open = openMap(),
+    open = openMap({ filling: true }),
     reducedMotion = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')
       ?.matches === true,
   } = {},
@@ -198,8 +206,7 @@ export function centerOn(
       query?.pickGlobe(query.pickRay(width / 2, height / 2)),
     );
     const ground =
-      ask(() => query?.sampleHeightNow(point)) ??
-      (middle ? toLonLatH(middle).height : 0);
+      heightsOf(viewer).now(point) ?? (middle ? toLonLatH(middle).height : 0);
     const target = positionToEcef({ ...point, height: ground });
     const view = centeredView(pose, target, area, middle ?? undefined);
     destination = view?.destination ?? {

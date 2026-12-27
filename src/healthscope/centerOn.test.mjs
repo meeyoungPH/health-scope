@@ -79,7 +79,7 @@ test('a place lands in the middle of the open map at the same zoom', () => {
   }
 });
 
-test('a view of the whole globe keeps the place clear of its edge', () => {
+test('a view of the whole globe brings the place to the middle of the globe', () => {
   const target = fromDegrees(102, 15);
   for (const open of [desktop, phone]) {
     const pose = poseOver(-95, 40, 20_000_000, open);
@@ -95,6 +95,7 @@ test('a view of the whole globe keeps the place clear of its edge', () => {
     // Seen from above, not along the ground.
     const toEye = normalize(sub(view.destination, target));
     assert.ok(dot(toEye, normalize(target)) > Math.cos(toRadians(41)));
+    if (open === desktop) near(at.x, 720, 0.5, 'middle of the globe');
     if (open === desktop)
       near(
         distance(view.destination, target),

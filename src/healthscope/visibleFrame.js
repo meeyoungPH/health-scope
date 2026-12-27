@@ -11,8 +11,12 @@ const PHONE_WIDTH = 720;
 const SHEET_SHARE = 0.56;
 const sheetWidth = (width) => 12 + Math.min(416, Math.max(336, width * 0.33));
 
-/** Where the map is uncovered, in pixels, or null when nothing covers it. */
-export function openMap() {
+/**
+ * Where the map is uncovered, in pixels, or null when nothing covers it.
+ * @param {{ filling?: boolean }} [options] `filling`: what the sheet shows is
+ *   still loading, so on a phone it is taken at its full height.
+ */
+export function openMap({ filling = false } = {}) {
   const width = globalThis.innerWidth;
   const height = globalThis.innerHeight;
   const panel = globalThis.document
@@ -28,7 +32,9 @@ export function openMap() {
       height,
       left: 0,
       top: 0,
-      bottom: starting ? height * (1 - SHEET_SHARE) : panel.top,
+      bottom: starting
+        ? height * (1 - SHEET_SHARE)
+        : Math.min(panel.top, filling ? height * (1 - SHEET_SHARE) : Infinity),
     };
   const bar = document.querySelector('.hs-bar')?.getBoundingClientRect();
   const top = Math.max(0, bar?.bottom ?? 0);
