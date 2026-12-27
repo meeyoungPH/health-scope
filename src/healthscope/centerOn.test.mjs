@@ -111,7 +111,7 @@ test('no ground in the middle of the screen gives no view', () => {
   assert.equal(centeredView(pose, fromDegrees(1, 1), desktop), null);
 });
 
-function mapWith({ flat = false, pose }) {
+function mapWith({ flat = false, pose, ground = null }) {
   const viewer = {};
   const flights = [];
   const canvas = { clientWidth: 1440, clientHeight: 900 };
@@ -126,7 +126,7 @@ function mapWith({ flat = false, pose }) {
     query: {
       pickRay: () => ({ origin: pose.position, direction: pose.direction }),
       pickGlobe: rayEllipsoid,
-      sampleHeightNow: () => null,
+      sampleHeightNow: () => ground,
       // A flat map ten pixels to a degree.
       pickEllipsoid: (x, y) =>
         fromDegrees(pose.lon + (x - 720) / 10, pose.lat - (y - 450) / 10),
@@ -156,6 +156,15 @@ test('reduced motion moves at once, and a bad place not at all', (t) => {
   centerOn(viewer, { lon: 30, lat: 5 }, { open: null, reducedMotion: true });
   assert.equal(flights[0].options.durationS, 0);
   assert.ok(magnitude(flights[0].destination) > 6_378_137);
+});
+
+test('a coarse globe far off does not change the zoom', (t) => {
+  const pose = poseOver(-101, 21, 23_000_000, desktop);
+  const { viewer, flights, unbind } = mapWith({ pose, ground: -900_000 });
+  t.after(unbind);
+  centerOn(viewer, { lon: -156, lat: 71 }, { open: desktop });
+  const { height } = toLonLatH(flights[0].destination);
+  near(height, pose.height, 30_000, 'height');
 });
 
 test('a click turns the map to the symbol, or to the ground clicked on', () => {

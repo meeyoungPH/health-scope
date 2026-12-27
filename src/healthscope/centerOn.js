@@ -40,6 +40,11 @@ import { openMap } from './visibleFrame.js';
 const STRAIGHT_DOWN = -Math.PI / 2;
 const FLIGHT_S = 0.8;
 const EARTH_RADIUS_M = 6_378_137;
+/**
+ * Heights the Earth's ground has, in metres. From far off the globe is drawn
+ * in facets, whose middles can lie hundreds of kilometres under its surface.
+ */
+const isGround = (height) => height > -500 && height < 9000;
 /** How far from the edge of the open map the place must land, in pixels. */
 const EDGE_PX = 40;
 /** Farther round the globe than this from the middle, a place is seen edge-on. */
@@ -202,11 +207,16 @@ export function centerOn(
       height: pose.height,
     };
   } else {
-    const middle = ask(() =>
+    const drawn = ask(() =>
       query?.pickGlobe(query.pickRay(width / 2, height / 2)),
     );
-    const ground =
-      heightsOf(viewer).now(point) ?? (middle ? toLonLatH(middle).height : 0);
+    const middle = drawn && isGround(toLonLatH(drawn)?.height) ? drawn : null;
+    const sampled = heightsOf(viewer).now(point);
+    const ground = isGround(sampled)
+      ? sampled
+      : middle
+        ? toLonLatH(middle).height
+        : 0;
     const target = positionToEcef({ ...point, height: ground });
     const view = centeredView(pose, target, area, middle ?? undefined);
     destination = view?.destination ?? {
