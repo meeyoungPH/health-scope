@@ -1,6 +1,6 @@
 import '../testSupport/registerDom.mjs';
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import test, { beforeEach } from 'node:test';
 import { createPinia } from 'pinia';
 import { createApp, nextTick } from 'vue';
 import { LayerPresentation } from '../app/layerPresentation.js';
@@ -12,7 +12,6 @@ import LayerPanelsView from '../ui/views/LayerPanelsView.vue';
 import { fraRailState } from './fraRailState.js';
 import { linkedFeaturesState } from './linkedFeaturesState.js';
 import LocalPilot from './LocalPilot.vue';
-import { eventTopic } from './topics.js';
 import { mountLocalPilot } from './localPilot.js';
 import { mapLocations } from './countryContext.js';
 import { mapLayerPanelOutlet } from '../ui/mapLayerPanelOutlet.js';
@@ -70,6 +69,47 @@ const eventRow = (key) => $('[data-event-key="' + key + '"]');
 const settle = async () => {
   await new Promise(setImmediate);
   await nextTick();
+};
+
+// Each test starts in a browser that has not been here before.
+beforeEach(() => {
+  globalThis.localStorage?.clear();
+  showSearchedArea(null);
+});
+
+// Its label is followed by the number of layers that are on, and an icon.
+const layersButton = () =>
+  [...document.querySelectorAll('.hs-sheet button')].find(
+    (item) =>
+      item.textContent.trim().startsWith('Infrastructure and map layers') &&
+      item.closest('.hs-sheet').style.display !== 'none',
+  );
+
+/** Open the layers, events and details behind the first view. */
+async function lookAround() {
+  layersButton().click();
+  await settle();
+  button('All map layers').click();
+  await settle();
+}
+
+const shown = (selector) =>
+  Boolean($(selector)) && $(selector).style.display !== 'none';
+const openView = async (id) => {
+  $(`[data-view="${id}"]`).click();
+  await settle();
+};
+const text = (selector) => $(selector).textContent.replace(/\s+/g, ' ');
+/** The steps over the answer that is open. */
+const trail = () =>
+  [...document.querySelectorAll('.hs-answer .hs-trail button')].map((item) =>
+    item.textContent.trim(),
+  );
+const until = async (ready) => {
+  for (let turn = 0; turn < 60 && !ready(); turn++)
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  assert.ok(ready());
+  await settle();
 };
 
 async function change(index, value) {
@@ -211,7 +251,8 @@ test('search result blur leaves the dashboard in place through a pointer click',
   destroy();
   assert.equal(frame, null);
   assert.equal(clearance(), '');
-  assert.equal(disconnect.mock.callCount(), 1);
+  // The dashboard's own, and the one that keeps the search field in place.
+  assert.equal(disconnect.mock.callCount(), 2);
 });
 
 test('dashboard sends all filtered rows to the globe and requests only the read-only snapshot and live GDACS events', async (t) => {
@@ -228,19 +269,28 @@ test('dashboard sends all filtered rows to the globe and requests only the read-
     },
   });
   await settle();
+  await lookAround();
   assert.deepEqual(
-    requests.map(({ url }) => url),
+    requests
+      .map(({ url }) => String(url))
+      // The first view also reads weather alerts, from their own source.
+      .filter((url) => !url.includes('NWS_Watches_Warnings'))
+      // And the infrastructure sheet, passed on the way, reads what works now.
+      .filter((url) => !/shortages|\/api\/library\/data\/|FEMA\/DRC/.test(url)),
     [
       '/api/healthscope/local-pilot',
       '/api/healthscope/gdacs',
       '/api/healthscope/wahis-status',
     ],
   );
-  assert.equal(requests[0].options.headers['X-HealthScope-Local-Pilot'], '1');
+  const snapshot = requests.find(
+    ({ url }) => url === '/api/healthscope/local-pilot',
+  );
+  assert.equal(snapshot.options.headers['X-HealthScope-Local-Pilot'], '1');
   assert.deepEqual(render.at(-1), [wahis.key, stable.key, gdacs.key]);
   assert.equal($('.hs-account'), null);
   assert.equal(eventRow(historical.key), null);
-  assert.match($('.hs-results').textContent, /3 matching source records/);
+  assert.match($('.hs-results').textContent, /3 event records/);
 
   source('GDACS').toggle();
   await settle();
@@ -359,7 +409,7 @@ test('GDACS cutoff agrees across the layer count, Events list, and records sent 
     [wahis.key, gdacs.key, retained.key],
   );
   assert.equal(source('GDACS').count, 2);
-  assert.match($('.hs-results').textContent, /3 matching source records/);
+  assert.match($('.hs-results').textContent, /3 event records/);
   assert.equal(eventRow(hidden.key), null);
   assert.match(eventRow(gdacs.key).textContent, /Score unknown/);
   assert.match(eventRow(retained.key).textContent, /Score 1\.01/);
@@ -400,17 +450,13 @@ test('desktop navigation keeps the map key before results and returns to event f
   assert.equal(document.activeElement, layers);
   assert.equal(layers.getAttribute('aria-selected'), 'true');
   assert.equal($('#hs-panel-events').style.display, 'none');
-  assert.equal(
-    $('.hs-matching-context').textContent,
-    '3 matching source records',
-  );
 
   layers.dispatchEvent(
     new KeyboardEvent('keydown', { key: 'End', bubbles: true }),
   );
   await nextTick();
   assert.equal(document.activeElement, details);
-  assert.match($('#hs-panel-details').textContent, /Choose a feature/);
+  assert.match($('#hs-panel-details').textContent, /Nothing is selected yet/);
   details.dispatchEvent(
     new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }),
   );
@@ -428,6 +474,7 @@ test('clearing event filters preserves source choices, and source totals follow 
     },
   });
   await settle();
+  await lookAround();
   const sourceTotals = () =>
     mapLayerPanelOutlet.eventSources.map(({ count }) => count);
   assert.match(
@@ -452,7 +499,7 @@ test('clearing event filters preserves source choices, and source totals follow 
   search.dispatchEvent(new Event('input', { bubbles: true }));
   await settle();
   assert.deepEqual(rendered.at(-1), []);
-  assert.match($('.hs-results').textContent, /0 matching source records/);
+  assert.match($('.hs-results').textContent, /0 event records/);
   assert.deepEqual(sourceTotals(), [3, 1]);
 
   const toggle = $('[aria-controls="hs-event-filters"]');
@@ -561,7 +608,7 @@ test('unknown location is selectable and detail access leaves workflow forms abs
   assert.equal(document.activeElement, eventRow(gdacs.key));
 });
 
-test('hover and overlapping source marker selection share the event list and details', async (t) => {
+test('a symbol opens its threat, and one that stands for several lists them', async (t) => {
   const choose = {
     ...gdacs,
     key: 'GDACS:EQ:21',
@@ -601,18 +648,31 @@ test('hover and overlapping source marker selection share the event list and det
   interact({ type: 'hover', marker: first, x: 100, y: 100 });
   await settle();
   assert.equal($('.hs-marker-preview'), null); // Shared bridge owns the interactive preview.
-  button('Hide dashboard').click();
+  // A symbol for two threats lists the two, and nothing else.
   interact({ type: 'activate', choices: [first, second] });
   await settle();
-  const chooser = $('.hs-marker-chooser');
-  assert.equal(document.activeElement, chooser);
-  assert.equal(chooser.closest('[role="tabpanel"]').id, 'hs-panel-details');
-  assert.equal($('#hs-tab-details').getAttribute('aria-selected'), 'true');
-  assert.equal(chooser.querySelectorAll('li').length, 2);
-  chooser.querySelectorAll('li button')[1].click();
+  assert.equal(document.activeElement.id, 'hs-threats-title');
+  assert.equal($('#hs-threats-title').textContent, '2 threats here');
+  const listed = () => [...document.querySelectorAll('[data-threat]')];
+  assert.equal(listed().length, 2);
+  $(`[data-threat="${choose.key}"]`).click();
   await settle();
-  assert.equal($('.hs-marker-chooser'), null);
-  assert.equal(document.activeElement, $('.hs-details'));
+  assert.match($('#hs-answer-title').textContent, /^Earthquake/);
+  assert.ok(shown('.hs-answer'));
+  $('.hs-answer .hs-back').click();
+  await settle();
+  assert.equal($('#hs-threats-title').textContent, '2 threats here');
+  $('.hs-threats .hs-back').click();
+  await settle();
+  assert.equal($('#hs-threats-title').textContent, 'World');
+
+  // The full record is one press from the threat, and one back.
+  interact({ type: 'activate', choices: [second] });
+  await settle();
+  assert.match($('#hs-answer-title').textContent, /^Earthquake/);
+  button('See the full source record').click();
+  await settle();
+  assert.ok(document.activeElement.classList.contains('hs-details'));
   assert.match(
     $('.hs-details').textContent,
     /Earthquake.*GDACS uses centroids/s,
@@ -622,24 +682,25 @@ test('hover and overlapping source marker selection share the event list and det
   eventRow(gdacs.key).click();
   await settle();
   assert.equal(selections.at(-1), gdacs.key);
-
-  interact({ type: 'activate', choices: [second] });
+  $('#healthscope-dashboard .hs-back').click();
   await settle();
-  assert.equal(eventRow(choose.key).getAttribute('aria-pressed'), 'true');
-  interact({ type: 'hover', marker: second, x: 100, y: 100 });
+  assert.match($('#hs-answer-title').textContent, /^Earthquake/);
+
+  // A symbol of a source that is off opens nothing.
+  $('.hs-answer .hs-back').click();
+  await settle();
   source('GDACS').toggle();
   await settle();
   interact({ type: 'activate', choices: [first, second] });
   await settle();
-  assert.equal($('.hs-marker-preview'), null);
-  assert.equal($('.hs-marker-chooser'), null);
-  assert.equal($('.hs-details'), null);
+  assert.ok(shown('.hs-threats'));
+  assert.equal($('#hs-threats-title').textContent, 'World');
   assert.equal(selections.at(-1), null);
   unmount();
   assert.equal(interact, null);
 });
 
-test('CDC, FRA, and linked features route to desktop Details with their source information', async (t) => {
+test('CDC, FRA, and linked features each open one answer with its source', async (t) => {
   const feature = { id: '10', properties: { SUBDIV: 'Fixture rail' } };
   const snapshot = {
     sourceUrl: 'https://services.arcgis.com/example',
@@ -677,43 +738,33 @@ test('CDC, FRA, and linked features route to desktop Details with their source i
     snapshot,
   };
   await settle();
-  const details = $('#hs-panel-details');
-  assert.equal(
-    details.querySelector('.hs-fra-selected'),
-    document.activeElement,
-  );
-  assert.match(details.textContent, /Fixture rail/);
+  const item = () => $('.hs-item');
+  assert.ok(document.activeElement.classList.contains('hs-fra-selected'));
+  assert.match(item().textContent, /Fixture rail/);
   assert.ok(
-    details.querySelector('a[href="https://services.arcgis.com/example"]'),
+    item().querySelector('a[href="https://services.arcgis.com/example"]'),
   );
-  assert.equal(details.querySelector('select'), null);
-  $('#hs-tab-events').click();
-  await nextTick();
+  // A refresh of the same line leaves the reader where they are.
+  document.activeElement.blur();
   const refreshed = { ...snapshot, retrievedAt: '2026-12-08T14:00:00Z' };
   fraRailState.selection = { ...fraRailState.selection, snapshot: refreshed };
   await settle();
-  assert.equal($('#hs-tab-events').getAttribute('aria-selected'), 'true');
-  fraRailState.selection = { ...fraRailState.selection };
-  await settle();
-  assert.equal(
-    details.querySelector('.hs-fra-selected'),
-    document.activeElement,
-  );
+  assert.equal(document.activeElement.tagName, 'BODY');
 
-  travelNoticesState.selection = { destination: 'Canada', records: [notice] };
+  // A travel flag opens its notice, the highest level first.
+  const worse = { ...notice, id: 'worse', title: 'Worse notice', level: 3 };
+  travelNoticesState.records = [notice, worse];
+  travelNoticesState.selection = {
+    destination: 'Canada',
+    iso: 'CAN',
+    records: [notice, worse],
+  };
   await settle();
-  assert.equal(
-    details.querySelector('.hs-travel-selected'),
-    document.activeElement,
-  );
-  assert.equal(details.querySelector('.hs-fra-selected'), null);
-  assert.ok(details.querySelector('a[href$="/fixture"]'));
-  assert.equal(details.querySelector('#hs-travel-level'), null);
-  button('Clear travel selection').click();
-  await settle();
-  assert.equal(document.activeElement, eventRow('CDC:fixture'));
-  assert.ok($('#hs-panel-events #hs-travel-level'));
-  assert.equal($('#hs-panel-layers #hs-travel-level'), null);
+  assert.equal(item(), null);
+  assert.equal(document.activeElement.id, 'hs-answer-title');
+  assert.equal($('#hs-answer-title').textContent, 'Worse notice');
+  assert.ok($('.hs-answer a[href$="/fixture"]'));
+  assert.equal(button('See the full source record'), undefined);
 
   linkedFeaturesState.selected = {
     title: 'Fixture map feature',
@@ -721,15 +772,14 @@ test('CDC, FRA, and linked features route to desktop Details with their source i
   };
   linkedFeaturesState.revision++;
   await settle();
-  assert.equal(
-    details.querySelector('.hs-linked-description'),
-    document.activeElement,
-  );
-  assert.match(details.textContent, /Fixture map feature.*Fixture provenance/s);
-  button('Close description').click();
+  assert.equal(document.activeElement.id, 'hs-item-title');
+  assert.match(item().textContent, /Fixture map feature.*Fixture provenance/s);
+  // One step back is the notice it was opened over.
+  item().querySelector('.hs-back').click();
   await settle();
-  assert.equal(document.activeElement, $('#hs-tab-details'));
-  assert.match(details.textContent, /Choose a feature/);
+  assert.equal(item(), null);
+  assert.ok(shown('.hs-answer'));
+  assert.equal($('#hs-answer-title').textContent, 'Worse notice');
 });
 
 test('travel notices share Events filters and map visibility without using event points', async (t) => {
@@ -772,13 +822,14 @@ test('travel notices share Events filters and map visibility without using event
     },
   });
   await settle();
+  await lookAround();
   assert.equal(eventRow('CDC:dengue'), null);
   assert.equal($('#hs-travel-level'), null);
   travelNoticesState.enabled = true;
   await settle();
   assert.ok(eventRow('CDC:dengue'));
   assert.equal(eventRow('CDC:measles'), null);
-  assert.match($('.hs-results').textContent, /4 matching source records/);
+  assert.match($('.hs-results').textContent, /4 event records/);
   assert.deepEqual(travelNoticesState.eventView.records, [current]);
   assert.deepEqual(render.at(-1), [wahis.key, stable.key, gdacs.key]);
 
@@ -801,52 +852,12 @@ test('travel notices share Events filters and map visibility without using event
   assert.deepEqual(travelNoticesState.eventView.records, [unlisted]);
   assert.ok(eventRow('CDC:measles'));
   assert.equal(eventRow('CDC:dengue'), null);
-  assert.match($('.hs-results').textContent, /1 matching source record/);
+  assert.match($('.hs-results').textContent, /1 event record/);
   assert.match($('.hs-results').textContent, /0 on map · 1 list only/);
   assert.match(
     $('.hs-coverage').textContent,
     /0 with destination flags.*1 list only/s,
   );
-});
-
-test('cluster expansion shows topic counts and opens exactly its source records in Events', async (t) => {
-  let interact;
-  mount(t, {
-    subscribeInteractions(listener) {
-      interact = listener;
-      return () => {};
-    },
-    async setRecords() {
-      return { byEvent: new Map(), pointEvents: 2, boundaryEvents: 0 };
-    },
-  });
-  await settle();
-  interact({
-    type: 'activate',
-    cluster: { id: 'test' },
-    choices: [
-      { key: wahis.key, index: 0 },
-      { key: gdacs.key, index: 0 },
-    ],
-  });
-  await settle();
-  assert.equal(document.activeElement, $('.hs-marker-chooser'));
-  assert.deepEqual(
-    [...document.querySelectorAll('.hs-cluster-topics li')].map(
-      (row) => row.querySelector('span').textContent,
-    ),
-    [eventTopic(wahis).label, eventTopic(gdacs).label],
-  );
-  button('Show records in Events').click();
-  await settle();
-  assert.equal(document.activeElement, $('#hs-tab-events'));
-  assert.ok(eventRow(wahis.key));
-  assert.ok(eventRow(gdacs.key));
-  assert.equal(eventRow(stable.key), null);
-  assert.match($('.hs-results').textContent, /2 matching source records/);
-  eventRow(gdacs.key).click();
-  await settle();
-  assert.equal(document.activeElement, $('.hs-details'));
 });
 
 test('WAHIS detail selects outbreak IDs and uncertain activity maps as unconfirmed', async (t) => {
@@ -910,7 +921,11 @@ test('WAHIS detail selects outbreak IDs and uncertain activity maps as unconfirm
     ['111', '222', '333'],
   );
   assert.equal(mapped.points[2].id, active.id);
+  // The outbreak pressed on the map is the one its full record starts with.
   interact({ type: 'activate', choices: [mapped.points[0]] });
+  await settle();
+  assert.match($('#hs-answer-title').textContent, /^Rabies/);
+  button('See the full source record').click();
   await settle();
   assert.equal($(selector).value, '111');
   assert.ok(button('Focus map'));
@@ -1008,7 +1023,7 @@ test('HealthScope moves the live layer controls and keeps their state across col
   assert.equal(document.querySelectorAll('#data-toggles').length, 1);
   assert.deepEqual(
     [...panel.querySelectorAll('.data-layer-group-heading')].map(
-      (heading) => heading.textContent,
+      (heading) => heading.dataset.groupLabel,
     ),
     [
       'Outbreaks & disasters',
@@ -1028,19 +1043,34 @@ test('HealthScope moves the live layer controls and keeps their state across col
   const observations = panel.querySelectorAll('.data-layer-group-heading')[2];
   const frames = () => new Promise((resolve) => setTimeout(resolve, 40));
   await frames();
-  assert.equal(tucked('earthquakes'), false);
+  assert.equal(tucked('WAHIS'), false, 'a group with a layer on starts open');
+  assert.equal(tucked('earthquakes'), true);
   assert.equal(tucked('flights'), true);
-  assert.equal(observations.classList.contains('is-filtered'), true);
-  const more = $('.hs-more-layers');
-  assert.equal(more.textContent.trim(), 'More layers (1)');
+  // A group with nothing on starts folded; its heading counts what is inside.
+  const fold = observations.querySelector('button');
+  assert.match(fold.textContent, /Observations & activity.*1 layer$/);
+  assert.equal(fold.getAttribute('aria-expanded'), 'false');
+  fold.click();
+  await settle();
+  await frames();
+  const more = $('.data-layer-group-more');
+  assert.equal(more.textContent.trim(), 'Show 1 more');
   more.click();
   await settle();
+  await frames();
   assert.equal(tucked('flights'), false);
-  assert.equal(observations.classList.contains('is-filtered'), false);
   assert.equal(more.getAttribute('aria-expanded'), 'true');
   more.click();
   await settle();
+  await frames();
   assert.equal(tucked('flights'), true);
+  fold.click();
+  await settle();
+  await frames();
+  assert.equal(more.isConnected, false);
+  fold.click();
+  await settle();
+  await frames();
   assert.equal($('#hs-panel-layers').style.display, '');
   button('Events').click();
   await nextTick();
@@ -1072,7 +1102,7 @@ test('HealthScope moves the live layer controls and keeps their state across col
   assert.equal(dataManager.isEnabled('flights'), true);
   assert.equal(flightToggle.textContent, 'ON');
   assert.equal(document.activeElement, flightToggle);
-  assert.match($('.hs-results').textContent, /3 matching source records/);
+  assert.match($('.hs-results').textContent, /3 event records/);
   const keyed = () =>
     [...document.querySelectorAll('.hs-key-layer')].map((node) =>
       [...node.querySelectorAll('h4, li')].map((part) =>
@@ -1290,6 +1320,12 @@ test('a place search limits events to that place and offers its country and the 
   assert.match(choice('area').textContent, /Within 50 km of Atlanta \(1\)/);
   assert.match(choice('country').textContent, /United States \(2\)/);
   assert.match(choice('all').textContent, /Worldwide \(3\)/);
+  // The choice of whose events to show belongs to Events.
+  $('#hs-tab-layers').click();
+  await settle();
+  assert.equal(choice('country'), null);
+  $('#hs-tab-events').click();
+  await settle();
   choice('country').click();
   await settle();
   assert.deepEqual(keys(), ['GDACS:DR:1', 'GDACS:DR:3']);
@@ -1312,4 +1348,182 @@ test('a place search limits events to that place and offers its country and the 
   await settle();
   assert.equal(keys().length, 3);
   assert.equal(choice('all'), null);
+});
+
+test('Threats by place opens on the world, goes down to a place and back up', async (t) => {
+  t.after(() => showSearchedArea(null));
+  const at = (key, latitude, longitude) => ({
+    ...gdacs,
+    key,
+    countries: [{ name: 'Kenya' }],
+    countryLabels: ['Kenya'],
+    sourcePoints: [{ latitude, longitude }],
+  });
+  const { unmount } = mount(t, undefined, [at('GDACS:DR:2', 0, 37)]);
+  await settle();
+  assert.equal($('#hs-threats-title').textContent, 'World');
+  assert.equal(shown('#healthscope-dashboard'), false);
+  assert.equal(document.body.classList.contains('hs-no-search'), false);
+
+  // Every layer stays a press away, and each step back is one press.
+  layersButton().click();
+  await settle();
+  assert.equal(document.activeElement.id, 'hs-infrastructure-title');
+  assert.ok(document.body.classList.contains('hs-no-search'));
+  button('All map layers').click();
+  await settle();
+  assert.ok(shown('#healthscope-dashboard'));
+  assert.equal(document.activeElement.id, 'hs-tab-layers');
+  $('#healthscope-dashboard .hs-back').click();
+  await settle();
+  $('[aria-labelledby="hs-infrastructure-title"] .hs-back').click();
+  await settle();
+  assert.equal(document.activeElement.id, 'hs-threats-title');
+
+  showSearchedArea({ lat: 0, lng: 37, name: 'Meru', label: 'Meru, Kenya' });
+  await until(() => $('.hs-answer .hs-trail li:nth-child(2)'));
+  assert.equal(document.activeElement.id, 'hs-answer-title');
+  assert.equal($('#hs-answer-title').textContent, 'Meru');
+  assert.ok($('.hs-answer [data-threat="GDACS:DR:2"]'));
+  assert.match(
+    text('.hs-answer'),
+    /None listed: animal disease events \(WAHIS\)/,
+  );
+  assert.match(text('.hs-answer'), /for a place inside another country/);
+  assert.deepEqual(trail(), ['World', 'Kenya']);
+
+  // Another view leaves the place alone, and it is there on the way back.
+  await openView('conditions');
+  assert.equal($('#hs-threats-title').textContent, 'My conditions');
+  await openView('places');
+  assert.ok(shown('.hs-answer'));
+  assert.equal($('#hs-answer-title').textContent, 'Meru');
+
+  $('.hs-answer .hs-trail li:nth-child(2) button').click();
+  await until(() => $('#hs-answer-title').textContent === 'Kenya');
+  assert.deepEqual(trail(), ['World']);
+  $('.hs-answer .hs-trail button').click();
+  await settle();
+  assert.ok(shown('.hs-threats'));
+  assert.equal($('#hs-threats-title').textContent, 'World');
+  unmount();
+  assert.equal(document.body.classList.contains('hs-no-search'), false);
+});
+
+const abroad = (overrides) => ({
+  ...wahis,
+  countries: [{ name: overrides.countryLabels[0] }],
+  ...overrides,
+});
+const level = (sourceAlertLevel) => ({
+  countryLabels: ['Philippines'],
+  countries: [{ name: 'Philippines' }],
+  observations: [{ episodeId: '1', sourceAlertLevel }],
+});
+
+test('the world leads with the highest levels sources give, and a threat opens with its surroundings', async (t) => {
+  t.after(() => showSearchedArea(null));
+  const sent = [];
+  mount(
+    t,
+    {
+      setRecords(rows) {
+        sent.push(rows.map(({ key }) => key));
+        return { byEvent: new Map() };
+      },
+    },
+    [
+      wahis,
+      { ...gdacs, ...level('Orange'), key: 'GDACS:TC:1', title: 'Flood' },
+      { ...gdacs, ...level('Red'), key: 'GDACS:TC:2', title: 'Cyclone' },
+    ],
+  );
+  await settle();
+  const headings = [...document.querySelectorAll('.hs-threats h2')].map(
+    (node) => node.textContent,
+  );
+  assert.match(headings[0], /highest levels/);
+  assert.match(headings[1], /Disaster alerts2/);
+  assert.match(headings[2], /Animal disease/);
+  assert.match(text('.hs-threats'), /whether CDC is responding/);
+  // A source that did not answer is named.
+  assert.match(text('.hs-threats'), /Not available just now: severe weather/);
+  assert.ok($('[data-threat="GDACS:TC:1"]'));
+
+  // The list can be cut to the US or to everywhere else.
+  const listed = () => document.querySelectorAll('[data-threat]').length;
+  $('[data-reach="us"]').click();
+  await until(() => listed() === 0);
+  assert.match(text('.hs-threats'), /severe weather/);
+  $('[data-reach="abroad"]').click();
+  await until(() => listed() === 3);
+  assert.doesNotMatch(text('.hs-threats'), /severe weather/);
+  $('[data-reach="all"]').click();
+  await settle();
+
+  $('[data-threat="GDACS:TC:2"]').click();
+  await until(() => $('.hs-answer [data-threat="GDACS:TC:1"]'));
+  await until(() => /No connected source/.test(text('.hs-answer')));
+  assert.equal($('#hs-answer-title').textContent, 'Cyclone in Philippines');
+  assert.equal(text('.hs-state').trim(), 'GDACS Red alert');
+  assert.match(
+    text('.hs-answer'),
+    /No connected source for Philippines: population/,
+  );
+  // The threat itself is not counted among the others there.
+  assert.match(text('.hs-answer'), /Also in Philippines/);
+  assert.equal($('.hs-answer [data-threat="GDACS:TC:2"]'), null);
+  assert.deepEqual(sent.at(-1), ['GDACS:TC:1', 'GDACS:TC:2']);
+
+  layersButton().click();
+  await settle();
+  assert.match(
+    text('[aria-labelledby="hs-infrastructure-title"]'),
+    /Philippines\. Cyclone stays on the map/,
+  );
+  assert.deepEqual(sent.at(-1), ['GDACS:TC:1', 'GDACS:TC:2']);
+  $('[aria-labelledby="hs-infrastructure-title"] .hs-back').click();
+  await settle();
+  $('.hs-answer .hs-back').click();
+  await settle();
+  assert.ok(shown('.hs-threats'));
+  assert.deepEqual(sent.at(-1).length, 3);
+});
+
+test('My conditions keeps to what is followed, and the browser remembers it and the view', async (t) => {
+  const records = [
+    abroad({ key: 'WAHIS:30', countryLabels: ['Kenya'] }),
+    abroad({
+      key: 'WAHIS:31',
+      title: 'New World screwworm',
+      countryLabels: ['Mexico'],
+    }),
+  ];
+  const first = mount(t, undefined, records);
+  await settle();
+  await openView('conditions');
+  const field = $('.hs-conditions input');
+  for (const name of ['screwworm', 'Mpox']) {
+    field.value = name;
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+    $('.hs-conditions form').dispatchEvent(
+      new Event('submit', { bubbles: true, cancelable: true }),
+    );
+    await settle();
+  }
+  const listed = () =>
+    [...document.querySelectorAll('[data-threat]')].map(
+      (node) => node.dataset.threat,
+    );
+  assert.deepEqual(listed(), ['WAHIS:New World screwworm:Mexico']);
+  assert.match(text('.hs-threats'), /Nothing current for: Mpox/);
+  first.unmount();
+  t.mock.restoreAll();
+  mount(t, undefined, records);
+  await settle();
+  assert.equal($('#hs-threats-title').textContent, 'My conditions');
+  assert.deepEqual(listed(), ['WAHIS:New World screwworm:Mexico']);
+  button('screwwormclose').click();
+  await settle();
+  assert.deepEqual(listed(), []);
 });

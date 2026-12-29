@@ -12,6 +12,7 @@ import {
   linkedFeaturesState as state,
   geometryExtent,
 } from './linkedFeaturesState.js';
+import ItemAnswer from './ItemAnswer.vue';
 import LinkedFeatures from './LinkedFeatures.vue';
 
 test('descriptors respect enabled layers, overlay data and imported-file lifecycle', () => {
@@ -146,7 +147,7 @@ test('interactive preview survives gap and focused action; refresh updates same-
   assert.equal(state.hover, null);
 });
 
-test('fallback pane escapes untrusted text, suppresses unsafe links, and zooms only on title activation', async (t) => {
+test('an item’s answer escapes untrusted text, drops unsafe links, and moves the map only when asked', async (t) => {
   let zooms = 0;
   state.selected = {
     title: '<script>bad</script>',
@@ -156,28 +157,28 @@ test('fallback pane escapes untrusted text, suppresses unsafe links, and zooms o
     facts: [{ label: 'Unknown', value: null }],
   };
   const host = document.body.appendChild(document.createElement('div'));
-  const app = createApp(LinkedFeatures, { focusExtent: () => zooms++ });
+  const app = createApp(ItemAnswer, { focusExtent: () => zooms++ });
   app.mount(host);
   t.after(() => {
     app.unmount();
     host.remove();
     state.selected = null;
   });
+  await nextTick();
+  await nextTick();
+  assert.equal(document.activeElement.id, 'hs-item-title');
   assert.equal(host.querySelector('script'), null);
   assert.equal(host.querySelector('a'), null);
   assert.equal(zooms, 0);
-  host.querySelector('h3 button').click();
-  await nextTick();
+  const show = () =>
+    [...host.querySelectorAll('button')]
+      .find((item) => item.textContent === 'Show on the map')
+      .click();
+  show();
   assert.equal(zooms, 1);
   state.selected = { ...state.selected, getExtent: () => null };
-  state.revision++;
   await nextTick();
-  await nextTick();
-  assert.equal(
-    document.activeElement,
-    host.querySelector('.hs-linked-description'),
-  );
-  host.querySelector('h3 button').click();
+  show();
   assert.equal(
     zooms,
     1,

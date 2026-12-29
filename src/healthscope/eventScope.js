@@ -6,7 +6,7 @@ import {
 import { loadBundledJson } from '../data/bundledJson.js';
 import { matchCountry } from './countryContext.js';
 import { TRAVEL_SOURCE, validPoint, wahisMappedOutbreaks } from './model.js';
-import { findDestination } from './travelNoticesModel.js';
+import { destinationCountry } from './travelNoticesModel.js';
 
 /** A city or address has no outline, so events this close to it count as there. */
 export const NEAR_KM = 50;
@@ -39,6 +39,38 @@ function broad({ viewport }) {
   const { southwest, northeast } = viewport ?? {};
   if (![southwest?.lat, northeast?.lat].every(Number.isFinite)) return false;
   return northeast.lat - southwest.lat > 2;
+}
+
+/** The country a point is in, or null at sea. */
+export async function countryAt(latitude, longitude) {
+  const pack = await loadCountries();
+  return (
+    pack.features.find((item) =>
+      contains(outline(item, pack), { latitude, longitude }),
+    ) ?? null
+  );
+}
+
+const plainWords = (value) =>
+  String(value ?? '')
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim();
+
+/**
+ * Whether a travel notice names this province or state itself: "Ebola in
+ * Ituri and Nord-Kivu Provinces". Capitals count, so that "Central" is not
+ * found in a sentence about central areas.
+ */
+function noticeNames({ notice }, name) {
+  const words = plainWords(name ?? '');
+  return (
+    words.length > 2 &&
+    ` ${plainWords(`${notice?.title}. ${notice?.summary}`)} `.includes(
+      ` ${words} `,
+    )
+  );
 }
 
 /**
@@ -83,6 +115,13 @@ export async function eventScopes(place) {
         id: 'area',
         label: place.name || place.label,
         has: (record, options) =>
+          (record.source === TRAVEL_SOURCE &&
+            area.kind === 'state' &&
+            // CDC writes Nord-Kivu where the outlines write North Kivu.
+            [area.name, area.localName].some((name) =>
+              noticeNames(record, name),
+            ) &&
+            Boolean(country?.has(record))) ||
           points(record, options).some((item) => contains(area, item)) ||
           (area.kind === 'state' &&
             Boolean(area.id) &&
@@ -117,7 +156,7 @@ function countryTest(feature, geometry) {
     if (record.source === TRAVEL_SOURCE)
       return record.countryLabels.some((label) =>
         [label, ...label.split(',')].some((name) =>
-          findDestination(name.trim(), only),
+          destinationCountry(name.trim(), only),
         ),
       );
     const named = record.countries?.length

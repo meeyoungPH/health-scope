@@ -1,4 +1,5 @@
 <script setup>
+import { CASING, glyphColor } from './iconArt.js';
 defineProps({ topic: { type: Object, required: true } });
 </script>
 
@@ -15,18 +16,14 @@ defineProps({ topic: { type: Object, required: true } });
       cy="16"
       r="14"
       :fill="topic.color"
-      stroke="#F2F5F7"
+      :stroke="CASING"
       stroke-width="1.5"
     />
     <path
       :d="topic.path"
       transform="translate(4 4)"
       fill="none"
-      :stroke="
-        ['geology', 'transport', 'other'].includes(topic.id)
-          ? '#0C131B'
-          : '#F2F5F7'
-      "
+      :stroke="glyphColor(topic)"
       stroke-width="2"
       stroke-linecap="round"
       stroke-linejoin="round"

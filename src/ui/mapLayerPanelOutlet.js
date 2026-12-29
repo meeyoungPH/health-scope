@@ -11,10 +11,24 @@ export const mapLayerPanelOutlet = shallowReactive({
   // dashboard's map key. `keyFor` in the grouping answers for a layer whose
   // row explains no colors.
   layerKeys: [],
-  // Rows the grouping calls secondary stay tucked away until asked for.
-  showMore: false,
-  moreCount: 0,
+  // Its groups fold: `{ [key]: { open, on, total, more, showMore } }`, counted by
+  // the layer finder from the rows on screen. Null while a search or filter is
+  // on, which covers every group. Rows the grouping calls secondary stay tucked
+  // away inside an open group until its `showMore`.
+  groups: null,
+  // The reader's own choices, `{ [key]: { open, showMore } }`.
+  groupChoices: {},
+  // What the search field asks for, in place of the general hint.
+  searchHint: null,
 });
+
+/** Record what the reader chose for a group: `open` or `showMore`. */
+export function chooseGroup(key, choice) {
+  mapLayerPanelOutlet.groupChoices = {
+    ...mapLayerPanelOutlet.groupChoices,
+    [key]: { ...mapLayerPanelOutlet.groupChoices[key], ...choice },
+  };
+}
 
 /**
  * The map key of a layer that is on, from its row's controls: its legend, else
@@ -43,11 +57,12 @@ export function layerKey({ id, name, controls, keyFor }) {
  * hosting dashboard gives them; as they are when none does.
  */
 export function withPlainNames(layers) {
-  const { nameFor, wordsFor } = mapLayerPanelOutlet.grouping ?? {};
+  const { nameFor, wordsFor, popular } = mapLayerPanelOutlet.grouping ?? {};
   if (!nameFor) return layers;
   return layers.map((layer) => ({
     ...layer,
     plainName: nameFor(layer.id),
     words: wordsFor?.(layer.id),
+    popularRank: popular?.indexOf(layer.id),
   }));
 }

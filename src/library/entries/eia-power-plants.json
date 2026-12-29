@@ -27,6 +27,12 @@
     "color": "#a0aec0",
     "label": "Plant_Name",
     "fields": ["PrimSource", "Total_MW"],
+    "fieldLabels": {
+      "PrimSource": "Main energy source",
+      "Total_MW": "Capacity (MW)",
+      "Utility_Na": "Operator",
+      "State": "State"
+    },
     "rank": {
       "field": "Total_MW",
       "order": "desc"

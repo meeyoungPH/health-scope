@@ -13,7 +13,11 @@ test('every described layer is listed and its colors are named', () => {
     assert.ok(items.length || note, id);
     for (const { label, color } of items) {
       assert.ok(label, id);
-      assert.match(color, /^(#[0-9a-f]{6}|rgb\(\d+,\d+,\d+\))$/i, `${id} ${label}`);
+      assert.match(
+        color,
+        /^(#[0-9a-f]{6}|rgb\(\d+,\d+,\d+\))$/i,
+        `${id} ${label}`,
+      );
     }
   }
 });

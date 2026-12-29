@@ -78,8 +78,9 @@ const flagImage = `data:image/svg+xml,${encodeURIComponent(example.image.svg)}`;
     </template>
   </ul>
   <p v-if="use.wahis" class="hs-key-explanation"
-    >WAHIS outbreak points show source coordinates. A dashed marker border
-    indicates history.</p
+    >WAHIS outbreak points show source coordinates. WAHIS does not confirm that
+    an open outbreak is still active. A dashed marker border indicates
+    history.</p
   >
   <template v-if="stateBoundariesState.enabled">
     <p class="hs-key-explanation">

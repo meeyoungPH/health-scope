@@ -11,6 +11,7 @@ import {
 } from '../data/dataCredits.js';
 import { fromDegrees } from '../geo/ellipsoid.js';
 import { flyToLibraryExtent } from '../library/camera.js';
+import { centerOn } from './centerOn.js';
 import { inputFor, isPointerFree } from '../input/dispatcher.js';
 import { governorRequestRender } from '../renderGovernor.js';
 import { cssColor } from '../render/color.js';
@@ -552,6 +553,7 @@ export function createEventMap(viewer, styleManager) {
             : `${marker.count} source records`,
           source: marker.topic?.label ?? 'Mixed topics',
           glyph: marker.topic,
+          at: marker.pos,
           description:
             marker.counts
               .map(({ topic, count }) => `${topic.label} (${count})`)
@@ -579,6 +581,7 @@ export function createEventMap(viewer, styleManager) {
               previewFacts: wahisPointFacts(record, marker.sourcePoint),
             }),
         glyph: marker.glyph,
+        at: marker.pos,
         isCurrent,
         open: () => {
           if (!isCurrent()) return;
@@ -705,6 +708,18 @@ export function createEventMap(viewer, styleManager) {
       let started = false;
       styleManager.runImmediateNavigation('layer', () => {
         started = flyToLibraryExtent(viewer, extent);
+        return started;
+      });
+      return started;
+    },
+    /** Turn the map until a chosen place is in the middle of its open part. */
+    center(place) {
+      if (disposed || !place || !styleManager) return false;
+      let started = false;
+      styleManager.runImmediateNavigation('layer', () => {
+        started = centerOn(viewer, place);
+        // Turning the map can split the marker; its records stay listed.
+        if (started) openedCluster = null;
         return started;
       });
       return started;

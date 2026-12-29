@@ -27,7 +27,7 @@ import { msg, t } from '../../../i18n/index.js';
 import UiButton from '../../kit/UiButton.vue';
 import UiIcon from '../../kit/UiIcon.vue';
 import UiSearchField from '../../kit/UiSearchField.vue';
-import { mapLayerPanelOutlet } from '../../mapLayerPanelOutlet.js';
+import { chooseGroup, mapLayerPanelOutlet } from '../../mapLayerPanelOutlet.js';
 
 // Search and filter for the Data Layers list. The rows are rendered elsewhere
 // (LayerRows), so this works on the list as it stands: it marks rows that
@@ -59,6 +59,8 @@ const topicLabel = computed(() => topics.value.find(({ id }) => id === topic.val
 // Secondary rows seen on stay listed, so switching one off never removes the
 // row under the pointer or keyboard focus.
 const keptSecondary = new Set();
+// A group seen with a layer on starts open and, likewise, stays open.
+const keptOpen = new Set();
 
 // "hospital beds" finds a row holding both words, in any order; a word finds
 // its singular too ("shelters").
@@ -82,8 +84,9 @@ function apply() {
   let heading = null;
   let headingHasRows = false;
   let count = 0;
-  let more = 0;
   let group = '';
+  const folds = {};
+  const foldable = Boolean(mapLayerPanelOutlet.grouping) && !narrowed.value;
   const groups = [];
   const availableTopics = new Map();
   const close = () =>
@@ -93,8 +96,20 @@ function apply() {
       close();
       heading = el;
       headingHasRows = false;
-      group = el.dataset.group || el.textContent.trim();
-      groups.push({ key: group, label: el.textContent.trim() });
+      const label = el.dataset.groupLabel || el.textContent.trim();
+      group = el.dataset.group || label;
+      groups.push({ key: group, label });
+      const rows = rowsAfter(el);
+      const isOn = rows.map(rowOn);
+      if (isOn.includes(true)) keptOpen.add(group);
+      const choice = mapLayerPanelOutlet.groupChoices[group];
+      folds[group] = {
+        open: choice?.open ?? keptOpen.has(group),
+        on: isOn.filter(Boolean).length,
+        total: rows.length,
+        more: 0,
+        showMore: Boolean(choice?.showMore),
+      };
       continue;
     }
     if (!el.classList.contains('data-toggle-row')) continue;
@@ -107,16 +122,18 @@ function apply() {
       .join(' ')
       .toLocaleLowerCase();
     // On means the layer is enabled, whatever its feed is doing.
-    const on = Boolean(
-      el.querySelector('.data-toggle-btn')?.classList.contains('active'),
-    );
-    let tucked = false;
+    const on = rowOn(el);
+    const fold = foldable ? folds[group] : null;
+    if (fold) headingHasRows = true;
+    let tucked = Boolean(fold && !fold.open);
     if (el.dataset.layerSecondary) {
       if (on) keptSecondary.add(el.dataset.layerId);
       if (!keptSecondary.has(el.dataset.layerId)) {
-        more++;
         // A search or filter always covers every layer.
-        tucked = !narrowed.value && !mapLayerPanelOutlet.showMore;
+        if (fold) {
+          fold.more++;
+          if (!fold.showMore) tucked = true;
+        }
       }
     }
     const match =
@@ -149,7 +166,38 @@ function apply() {
   )) topics.value = nextTopics;
   if (topic.value && !availableTopics.has(topic.value)) topic.value = '';
   shown.value = count;
-  mapLayerPanelOutlet.moreCount = narrowed.value ? 0 : more;
+  // Rows repaint all the time; the headings redraw only when a fold changes.
+  const next = foldable ? folds : null;
+  if (JSON.stringify(next) !== JSON.stringify(mapLayerPanelOutlet.groups))
+    mapLayerPanelOutlet.groups = next;
+}
+
+const rowOn = (row) =>
+  Boolean(row.querySelector('.data-toggle-btn')?.classList.contains('active'));
+function rowsAfter(heading) {
+  const rows = [];
+  for (
+    let el = heading.nextElementSibling;
+    el && !el.classList.contains('data-layer-group-heading');
+    el = el.nextElementSibling
+  )
+    if (el.classList.contains('data-toggle-row')) rows.push(el);
+  return rows;
+}
+
+// Voice names the row it is about to point at, so its group opens too.
+function reveal(event) {
+  clearAll();
+  const row = event.detail?.row;
+  let heading = row;
+  while (heading && !heading.classList.contains('data-layer-group-heading'))
+    heading = heading.previousElementSibling;
+  if (heading?.dataset.group)
+    chooseGroup(heading.dataset.group, {
+      open: true,
+      ...(row.dataset.layerSecondary ? { showMore: true } : {}),
+    });
+  apply();
 }
 
 function clearAll() {
@@ -184,14 +232,14 @@ if (props.part === 'bar') {
       attributeFilter: ['class', 'data-feed-state', 'data-layer-topics', 'data-layer-secondary'],
     });
     apply();
-    document.addEventListener(LAYER_FINDER_CLEAR_EVENT, clearAll);
+    document.addEventListener(LAYER_FINDER_CLEAR_EVENT, reveal);
   });
   onBeforeUnmount(() => {
     observer?.disconnect();
     cancelAnimationFrame(frame);
-    document.removeEventListener(LAYER_FINDER_CLEAR_EVENT, clearAll);
+    document.removeEventListener(LAYER_FINDER_CLEAR_EVENT, reveal);
   });
-  watch([query, show, category, topic, () => mapLayerPanelOutlet.showMore], apply);
+  watch([query, show, category, topic, () => mapLayerPanelOutlet.groupChoices, () => mapLayerPanelOutlet.grouping], apply);
 }
 
 const searchBtn = () => document.getElementById('layer-finder-search-btn');

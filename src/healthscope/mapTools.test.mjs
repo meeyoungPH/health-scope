@@ -26,7 +26,11 @@ test('zoom halves or doubles the distance about the view centre, within limits',
   const frame = { target: {}, heading: 1, pitch: -1, range: 1000 };
   const map = createMapZoom({}, null, { readFrame: () => frame, animator });
   map.zoom('in');
-  assert.deepEqual(animator.moves.at(-1), { heading: 1, pitch: -1, range: 500 });
+  assert.deepEqual(animator.moves.at(-1), {
+    heading: 1,
+    pitch: -1,
+    range: 500,
+  });
   // A second press while the first is under way goes on from where it ends.
   map.zoom('in');
   assert.equal(animator.moves.at(-1).range, 250);

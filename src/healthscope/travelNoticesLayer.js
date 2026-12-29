@@ -50,6 +50,7 @@ export function createTravelNoticesLayer({
     return {
       id,
       title: marker.name,
+      at: marker.point,
       source: 'CDC Travel Health Notices',
       description: `Highest visible CDC level ${marker.level} · ${count} ${count === 1 ? 'notice' : 'notices'}`,
       open() {
@@ -57,6 +58,7 @@ export function createTravelNoticesLayer({
         state.selection = {
           destination: marker.name,
           reference: marker.name,
+          iso: marker.iso,
           records: marker.records,
         };
       },

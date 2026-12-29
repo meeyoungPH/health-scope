@@ -2,6 +2,8 @@ import { geometryOf, normalizeAdminName } from '../data/adminBoundaries.js';
 import { featureExtent } from '../library/extent.js';
 
 export const TRAVEL_ID = 'cdc-travel-notices';
+/** As a line names its source. */
+export const TRAVEL_SOURCE_NAME = 'CDC';
 export const LEVELS = Object.freeze({
   1: { label: 'Practice Usual Precautions', color: '#228833' },
   2: { label: 'Practice Enhanced Precautions', color: '#CCBB44' },
@@ -33,6 +35,22 @@ export function findDestination(name, pack) {
     ),
   );
   return matches.length === 1 ? matches[0] : null;
+}
+/**
+ * The country a destination is, or is part of: "Ituri and Nord-Kivu Provinces
+ * of the Democratic Republic of the Congo". For finding what a notice is
+ * about, not for a marker, which would claim the whole country.
+ * @returns {{ feature: object, part: boolean } | null}
+ */
+export function destinationCountry(name, pack) {
+  const whole = findDestination(name, pack);
+  if (whole) return { feature: whole, part: false };
+  const [, holder] =
+    /\b(?:provinces?|states?|regions?|departments?|districts?|parts?|areas?) (?:of|in) (.+)$/i.exec(
+      name ?? '',
+    ) ?? [];
+  const feature = holder && findDestination(holder, pack);
+  return feature ? { feature, part: true } : null;
 }
 function titleDestinations(scope, pack) {
   if (!scope) return [];

@@ -130,7 +130,7 @@ test('no off-state fetch; country-group marker click returns all matching notice
   await settle();
   const single = set.items.get('cdc-travel-notices:KEN');
   assert.match(single.image.svg, /fill="#228833"/);
-  assert.doesNotMatch(single.image.svg, /<text/);
+  assert.doesNotMatch(single.image.svg, /×/);
   assert.deepEqual(single.pos, grouped.pos);
   assert.equal(single.anchor, grouped.anchor);
   assert.equal(single.pixelOffset.y, grouped.pixelOffset.y);

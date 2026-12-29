@@ -1,13 +1,22 @@
-import { inputFor, isPointerFree } from '../input/dispatcher.js';
+import {
+  pickGroundPosition,
+  inputFor,
+  isPointerFree,
+} from '../input/dispatcher.js';
+import { isFollowing } from '../data/followed.js';
 import { canvasOf, findCamera, findQuery } from '../render/rendererOf.js';
 import { resolvePickedContext } from '../data/pickedContext.js';
 import { clickCard } from '../data/pickRegistry.js';
 import { isTrackingSelectionGesture } from '../data/trackingClickGesture.js';
 import { isTrackingClickGesture } from '../data/trackingClickGesture.js';
 import { hitTestWorldOverlay } from '../overlays/worldOverlay.js';
+import { fromDegrees } from '../geo/index.js';
 import { applicationPinia } from '../ui/vueRuntime.js';
 import { useEntityCardStore } from '../ui/stores/entityCard.js';
 import { linkedFeaturesState as state } from './linkedFeaturesState.js';
+
+/** For the dashboard to lay out what a click opened. */
+const SETTLE_MS = 60;
 
 /** Resolve only enabled source features, never a raster pixel or guessed position. */
 export function describeLinkedFeature(
@@ -84,12 +93,33 @@ export function describeLinkedFeature(
   };
 }
 
+/** A source's own point this near the click is the symbol clicked, in pixels. */
+const SYMBOL_PX = 40;
+
+/**
+ * Where the map should turn to for a click on a feature: its own point where
+ * it was clicked, or the ground clicked on a long line or a wide area.
+ */
+export function placeOfClick(descriptor, position, query, ground) {
+  if (descriptor.at) return descriptor.at;
+  const { lon, lat } = descriptor.identity ?? {};
+  if (Number.isFinite(lon) && Number.isFinite(lat)) {
+    const drawn = query?.project?.(fromDegrees(lon, lat));
+    if (
+      drawn &&
+      Math.hypot(drawn.x - position.x, drawn.y - position.y) <= SYMBOL_PX
+    )
+      return { lon, lat };
+  }
+  return ground?.() ?? null;
+}
+
 export function installLinkedFeatures(viewer, dataManager, eventMap) {
   const input = inputFor(viewer),
     query = findQuery(viewer),
     canvas = canvasOf(viewer);
   const store = useEntityCardStore(applicationPinia());
-  let timer, expireTimer, hoverHit, hoverPosition;
+  let timer, expireTimer, centerTimer, hoverHit, hoverPosition;
   state.hosted = true;
   function clearHover() {
     clearTimeout(timer);
@@ -107,6 +137,18 @@ export function installLinkedFeatures(viewer, dataManager, eventMap) {
       eventMap,
       clickEvent,
     );
+  }
+  /**
+   * After the click's own work: what it opens can cover part of the map, and
+   * another handler may have set off for somewhere else.
+   */
+  function center(place) {
+    clearTimeout(centerTimer);
+    if (!place || !eventMap?.center) return;
+    centerTimer = setTimeout(() => {
+      // An aircraft or ship being followed comes to the middle by itself.
+      if (!isFollowing(viewer)) eventMap.center(place);
+    }, SETTLE_MS);
   }
   function open(descriptor) {
     if (state.hover?.descriptor === descriptor)
@@ -130,7 +172,17 @@ export function installLinkedFeatures(viewer, dataManager, eventMap) {
     }
     state.revision++;
   }
-  state.open = open;
+  // From the card shown over a feature under the pointer.
+  state.open = (descriptor) => {
+    const place =
+      descriptor &&
+      hoverPosition &&
+      placeOfClick(descriptor, hoverPosition, query, () =>
+        pickGroundPosition(viewer, hoverPosition),
+      );
+    open(descriptor);
+    center(place);
+  };
   const off = [
     input.onPointer('move', ({ endPosition, pickPosition }) => {
       clearTimeout(timer);
@@ -179,6 +231,10 @@ export function installLinkedFeatures(viewer, dataManager, eventMap) {
         event.screenPosition,
         event,
       );
+      if (descriptor)
+        center(
+          placeOfClick(descriptor, event.screenPosition, query, event.ground),
+        );
       // Dedicated layers already select and handle overlap choices themselves.
       if (descriptor && !descriptor.dedicated) open(descriptor);
       else if (descriptor?.dedicated) {
@@ -211,6 +267,7 @@ export function installLinkedFeatures(viewer, dataManager, eventMap) {
   }, 500);
   return () => {
     clearHover();
+    clearTimeout(centerTimer);
     clearInterval(check);
     off.forEach((fn) => fn?.());
     document.removeEventListener('keydown', escape);

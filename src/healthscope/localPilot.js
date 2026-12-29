@@ -8,7 +8,8 @@ import { installMapTools } from './mapTools.js';
 import { applicationPinia } from '../ui/vueRuntime.js';
 import { applicationI18n } from '../ui/i18n.js';
 import { installLinkedFeatures } from './linkedFeatures.js';
-import { findGlobe } from '../render/rendererOf.js';
+import { findGlobe, rendererOf } from '../render/rendererOf.js';
+import { screenDensity } from './iconArt.js';
 import { setScopeMaskAvailable } from '../scopeMask.js';
 import { useGlobeActionsStore } from '../ui/stores/globeActions.js';
 
@@ -34,6 +35,28 @@ export function offerFlatMap(
     if (store.owns(token, 'flat')) store.publishFlatMap(null);
     store.detach(token);
   };
+}
+
+/**
+ * Draw the map at the screen's own pixels. Left alone it is drawn at one
+ * pixel for each CSS pixel and stretched, which leaves symbols and names
+ * grainy on a display scaled to 150%.
+ * @param {{ set?: (settings: object) => unknown } | null | undefined} quality
+ * @returns {() => void} Stop following the screen.
+ */
+export function drawAtScreenDensity(quality) {
+  let screen;
+  const update = () => {
+    screen?.removeEventListener('change', update);
+    quality?.set?.({ pixelRatio: screenDensity() });
+    // Another display or browser zoom changes it, once per query.
+    screen = globalThis.matchMedia?.(
+      `(resolution: ${globalThis.devicePixelRatio}dppx)`,
+    );
+    screen?.addEventListener('change', update);
+  };
+  update();
+  return () => screen?.removeEventListener('change', update);
 }
 
 /** The list can load even while the renderer is initializing or unavailable. */
@@ -63,6 +86,7 @@ export function mountLocalPilot(application, started) {
   let stopFlatMap;
   let stopMapTools;
   let stopSearchedArea;
+  let stopDensity;
   // Keep the compact dashboard and status messages above the search results.
   const omnibar = document.getElementById('gev-omnibar');
   const inputEvents = new AbortController();
@@ -115,6 +139,7 @@ export function mountLocalPilot(application, started) {
       stopFlatMap?.();
       stopMapTools?.();
       stopSearchedArea?.();
+      stopDensity?.();
       mapContext.value?.dispose();
       host.remove();
       document.title = title;
@@ -133,7 +158,7 @@ export function mountLocalPilot(application, started) {
         { immediate: true, flush: 'sync' },
       );
       stopSearchedArea = watch(
-        () => searchedAreaState.area,
+        () => searchedAreaState.area ?? searchedAreaState.countedArea,
         (area) => mapContext.value.setSearchedArea(area),
         { immediate: true },
       );
@@ -142,6 +167,9 @@ export function mountLocalPilot(application, started) {
         data.dataManager,
         mapContext.value,
       );
+      stopDensity = drawAtScreenDensity(rendererOf(scene.viewer)?.quality);
+      // Sharpening is for photos: it breaks up small symbols and names.
+      controls.styleManager._setSharpenEnabled?.(false);
       const globe = findGlobe(scene.viewer);
       // Stars behind the globe compete with the event symbols on it.
       globe?.sky?.set({ stars: false, milkyWay: 0 });

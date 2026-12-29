@@ -22,6 +22,10 @@
     "color": "#a0aec0",
     "label": "name",
     "fields": ["primary_fuel", "capacity_mw"],
+    "fieldLabels": {
+      "primary_fuel": "Main fuel",
+      "capacity_mw": "Capacity (MW)"
+    },
     "rank": {
       "field": "capacity_mw",
       "order": "desc"

@@ -1471,11 +1471,12 @@ export function createOmnibar({ layers = [], isEntity = () => false } = {}) {
    * that are off.
    */
   function viewRows(viewPlace) {
+    // A hosting dashboard ranks its own (`popularRank`, -1 for none).
+    const rank = (layer) =>
+      layer.popularRank ?? POPULAR_LAYERS.indexOf(layer.id);
     const off = all()
-      .filter((layer) => !layer.enabled && POPULAR_LAYERS.includes(layer.id))
-      .sort(
-        (a, b) => POPULAR_LAYERS.indexOf(a.id) - POPULAR_LAYERS.indexOf(b.id),
-      )
+      .filter((layer) => !layer.enabled && rank(layer) >= 0)
+      .sort((a, b) => rank(a) - rank(b))
       .slice(0, 2)
       .map((layer) => ({
         key: `view-on:${layer.id}`,

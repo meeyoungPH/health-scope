@@ -110,6 +110,86 @@ export function parseNoticesIndex(html) {
   return rows;
 }
 
+const isList = (node) => ['ul', 'ol'].includes(node.tag);
+const itemsOf = (list) =>
+  (list.children || []).filter((node) => node.tag === 'li');
+const tidy = (value) => value.replace(/\s+([,.;:)])/g, '$1').trim();
+
+/**
+ * One bullet in full, in the order CDC wrote it, so a phone number stays with
+ * the office it is for. Short bullets under it read as a list of names.
+ */
+function bullet(item) {
+  let said = '';
+  let afterList = false;
+  for (const node of item.children || []) {
+    const part = isList(node)
+      ? inOneLine(itemsOf(node).map(bullet))
+      : text(node);
+    if (!part) continue;
+    // What follows a list of names starts apart from its last name.
+    said += afterList && !/[.!:,]$/.test(said) ? `. ${part}` : ` ${part}`;
+    afterList = isList(node);
+  }
+  // A footnote's mark means nothing without its footnote.
+  return tidy(said.replace(/\s+/g, ' ')).replace(/\s*\*$/, '');
+}
+
+/** The items of a list inside a sentence, kept apart where CDC does not. */
+function inOneLine(items) {
+  const names = items.every((item) => item.length < 60 && !/[.!]$/.test(item));
+  return items
+    .filter(Boolean)
+    .reduce(
+      (said, item) =>
+        /(?:[.!?:;,]|\b(?:and|or))$/i.test(said)
+          ? `${said} ${item}`
+          : `${said}${names ? ',' : ';'} ${item}`,
+      '',
+    )
+    .replace(/^[,;] /, '');
+}
+
+/**
+ * CDC's bullets and paragraphs as they are written, apart from the bullets a
+ * sentence such as "If you must travel, you should:" introduces as advice.
+ */
+function readBullets(root) {
+  const points = [];
+  const advice = [];
+  let said = '';
+  const keep = () => {
+    if (said) points.push(said);
+    said = '';
+  };
+  (function visit(node) {
+    // A box beside the text, such as "What is polio?", is not one of them.
+    if (attr(node, 'class')?.split(/\s+/).includes('card')) return;
+    if (isList(node)) {
+      const items = itemsOf(node).map(bullet).filter(Boolean);
+      if (/\bshould\s*:?$/i.test(said)) {
+        advice.push(...items);
+        said = '';
+      } else if (said.endsWith(':')) {
+        // The conditions of one sentence are not points of their own.
+        said = `${said} ${inOneLine(items)}`;
+        keep();
+      } else {
+        keep();
+        points.push(...items);
+      }
+    } else if (node.tag === 'p') {
+      keep();
+      said = tidy(text(node));
+    } else for (const child of node.children || []) visit(child);
+  })(root);
+  keep();
+  return { points, advice };
+}
+const BULLETS = 40;
+const bounded = (items) =>
+  items.filter((item) => item.length <= 3000).slice(0, BULLETS);
+
 export function parseNoticeDetail(html, row) {
   const detailTree = tree(html);
   const headings = walk(detailTree, (n) => /^h[123]$/.test(n.tag || ''));
@@ -153,6 +233,12 @@ export function parseNoticeDetail(html, row) {
   const keyItems = walk(keyTree, (n) => n.tag === 'li')
     .slice(0, 3)
     .map(text);
+  const bullets = readBullets(keyTree);
+  // Some global notices give the advice a heading of its own.
+  const asked = headings.find((node) =>
+    /^what can travelers do\b/i.test(text(node)),
+  );
+  const answered = asked ? readBullets(tree(section(text(asked)))) : null;
   // Country lists must actually be introduced as current destinations, not protective advice.
   const currentIsGeography =
     /(?:countries|destinations).*(?:listed|following)|(?:following|listed).*(?:countries|destinations)/i.test(
@@ -189,6 +275,11 @@ export function parseNoticeDetail(html, row) {
     ...row,
     reviewDate: sourceDate(reviewDate),
     advice: keyItems.filter((t) => t.length <= 3000),
+    keyPoints: bounded(bullets.points),
+    travelerAdvice: bounded([
+      ...bullets.advice,
+      ...(answered ? [...answered.points, ...answered.advice] : []),
+    ]),
     destinationNames: explicit,
     titleScope,
     global: isGlobal,
@@ -209,6 +300,8 @@ function removedNotice(row) {
         ...row,
         reviewDate: null,
         advice: [],
+        keyPoints: [],
+        travelerAdvice: [],
         destinationNames: [],
         titleScope: null,
         global: /^Global\b/i.test(row.title),
@@ -240,6 +333,8 @@ const recordFields = [
   'sourceUrl',
   'reviewDate',
   'advice',
+  'keyPoints',
+  'travelerAdvice',
   'destinationNames',
   'titleScope',
   'global',
@@ -285,6 +380,9 @@ function validatedSnapshot(document, now) {
       !nullableDate(record.sourceDate) ||
       !nullableDate(record.reviewDate) ||
       !textArray(record.advice, 3, 3000) ||
+      // A copy saved before these were read has neither.
+      !textArray(record.keyPoints ?? [], BULLETS, 3000) ||
+      !textArray(record.travelerAdvice ?? [], BULLETS, 3000) ||
       !textArray(record.destinationNames, 250, 100) ||
       !(record.titleScope === null || boundedText(record.titleScope, 500)) ||
       typeof record.global !== 'boolean' ||
@@ -298,7 +396,14 @@ function validatedSnapshot(document, now) {
     )
       throw new Error('Invalid CDC notice cache record');
     ids.add(record.id);
-    return Object.fromEntries(recordFields.map((key) => [key, record[key]]));
+    return Object.fromEntries(
+      recordFields.map((key) => [
+        key,
+        ['keyPoints', 'travelerAdvice'].includes(key)
+          ? (record[key] ?? [])
+          : record[key],
+      ]),
+    );
   });
   return {
     sourceUrl: CDC_NOTICES_URL,
