@@ -146,7 +146,7 @@ test('source point interaction shares map picks, deduplicates events and respect
   }
 
   map.setSelection(a.key);
-  assert.equal(drawSet.items.get(a.id).scale, 1.12);
+  assert.equal(drawSet.items.get(a.id).scale, 1.2);
   map.setSelection(b.key);
   assert.equal(drawSet.items.get(a.id).scale, 1);
   top = hit(a);
@@ -158,7 +158,7 @@ test('source point interaction shares map picks, deduplicates events and respect
   assert.equal(await pending, null);
   await newest;
   assert.equal(drawSet.items.has(a.id), false);
-  assert.equal(drawSet.items.get(b.id).scale, 1.12);
+  assert.equal(drawSet.items.get(b.id).scale, 1.2);
 
   map.dispose();
   assert.equal(dispatcher.subscriberCount(), 0);
@@ -287,7 +287,7 @@ test('camera regroup and filter replacement invalidate cluster picks and leave o
   assert.match(details.description, /Weather & climate \(1\)/);
   assert.match(details.description, /Geology \(1\)/);
   map.setSelection(earthquake.key);
-  assert.equal(drawSet.items.get(clusterId).scale, 1.12);
+  assert.equal(drawSet.items.get(clusterId).scale, 1.2);
   const writes = drawSet.writes;
   camera.get('changed')();
   camera.get('moveEnd')();
@@ -301,7 +301,7 @@ test('camera regroup and filter replacement invalidate cluster picks and leave o
   flushFrames();
   assert.equal(drawSet.items.has(clusterId), false);
   assert.deepEqual(messages.at(-1), { type: 'activate', choices: [] });
-  assert.equal(drawSet.items.get(earthquakePoint.id).scale, 1.12);
+  assert.equal(drawSet.items.get(earthquakePoint.id).scale, 1.2);
   assert.equal(details.isCurrent(), false);
   const count = messages.length;
   details.open();

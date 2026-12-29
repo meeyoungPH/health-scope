@@ -15,7 +15,7 @@ export const EVENT_TOPICS = Object.freeze([
     id: 'infections',
     label: 'Infections',
     color: '#AA3377',
-    path: 'M12 6a6 6 0 1 1 0 12 6 6 0 0 1 0-12Zm0-3v3m0 12v3M3 12h3m12 0h3M5.5 5.5l2.3 2.3m8.4 8.4 2.3 2.3m0-13-2.3 2.3m-8.4 8.4-2.3 2.3M10 11h.1m3.9 2h.1',
+    path: 'M12 7.25a4.75 4.75 0 1 1 0 9.5 4.75 4.75 0 0 1 0-9.5Zm0 0V3m0 13.75V21M7.25 12H3m13.75 0H21M10.5 3h3m-3 18h3M3 10.5v3m18-3v3M8.6 8.6 6 6m9.4 9.4L18 18m0-12-2.6 2.6M8.6 15.4 6 18',
   },
   {
     id: 'transport',

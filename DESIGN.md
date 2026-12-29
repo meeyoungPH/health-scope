@@ -76,3 +76,12 @@ Chosen by the user from pictures. This supersedes the Structure section above: t
 - The layers, Events and Details panel is one step behind, under All map layers. Its filters act on the map only while it is open.
 - One label per area on the map, on its largest piece.
 - Choosing a symbol on the map turns the map until that symbol is in the middle of the part the dashboard leaves open, at the same zoom, tilt and heading. With the whole globe in view it comes to the middle of the globe, or as near as the dashboard leaves open. A long line or wide area turns to the point clicked. The threat opens in the area that symbol is in.
+
+## Symbols, December 29, 2026
+
+Redrawn after the user found the map's icons grainy. This supersedes the marker backing and casing described above.
+
+- One symbol everywhere: a disc filled with the topic's color, its glyph in one stroke weight, a white ring, and a dark edge that holds on light ground. The map, the lists and the key share it (`iconArt.js`).
+- A group is a dark pill with the topic's disc and a count; a mixed group has the count alone. A CDC flag keeps its color and level, and a dark ×3 badge counts its notices.
+- A dashed ring means a past event, and nothing else. Every open WAHIS event is unconfirmed, so a ring that said so was on nearly every marker and told no two apart; the details and the key say it in words.
+- The map draws at the screen's own pixels, up to twice the CSS size, and symbols at twice that. The photo-sharpening filter stays off: it breaks up small symbols and names.

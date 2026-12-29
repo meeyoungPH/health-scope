@@ -1,9 +1,14 @@
 import { clusterScreenPoints } from '../geo/screenCluster.js';
+import {
+  CASING,
+  INK,
+  glyphColor,
+  symbolImage,
+  symbolNumber,
+} from './iconArt.js';
 
-const MARKER_DIAMETER_PX = 26;
-const CLUSTER_PADDING_PX = 36;
-const INK = '#101820';
-const CASING = '#FFFFFF';
+const MARKER_DIAMETER_PX = 30;
+const CLUSTER_PADDING_PX = 40;
 
 /** WAHIS identifies individual outbreaks; GDACS keeps its existing event grain. */
 export function markerChoiceId(marker) {
@@ -99,37 +104,42 @@ export function clusterEventPoints(
   ];
 }
 
-function topicGlyph(topic, x) {
-  return (
-    `<circle cx="${x + 12}" cy="14" r="10" fill="${INK}" stroke="${topic.color}" stroke-width="2.5"/>` +
-    `<path d="${topic.path}" transform="translate(${x + 3.6} 5.6) scale(.7)" fill="none" stroke="${CASING}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`
-  );
-}
+/** A topic's disc, centered on `(x, y)`. */
+const topicDisc = (topic, x, y, radius) =>
+  `<circle cx="${x}" cy="${y}" r="${radius}" fill="${topic.color}"/>` +
+  `<path d="${topic.path}" transform="translate(${x - 9.6} ${y - 9.6}) scale(.8)" fill="none" stroke="${glyphColor(topic)}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>`;
 
 /** Use the same glyphs as the map key and event rows. */
 export function eventMarkerIcon(marker, selected) {
   const { glyph = marker.topic, count } = marker;
-  const height = 28;
-  const width = count ? (glyph ? 35 : 17) + String(count).length * 9 : 28;
-  const dash =
-    marker.historical || marker.activityState === 'historical'
-      ? ' stroke-dasharray="3 2"'
-      : marker.unconfirmed || marker.activityState === 'uncertain'
-        ? ' stroke-dasharray="1 2"'
-        : '';
-  const badge =
-    `<rect x="2" y="2" width="${width - 4}" height="24" rx="12" fill="${INK}" stroke="${INK}" stroke-width="4"/>` +
-    `<rect x="2" y="2" width="${width - 4}" height="24" rx="12" fill="none" stroke="${CASING}" stroke-width="${selected ? 3 : 1.5}"${dash}/>`;
+  const height = 32;
+  const width = count
+    ? Math.max(height, (glyph ? 40 : 18) + String(count).length * 8)
+    : height;
+  // Past events only. Every open WAHIS event is unconfirmed, which the
+  // details and the key say in words.
+  const past = marker.historical || marker.activityState === 'historical';
+  const line = selected ? 3 : 2;
+  const inset = 1 + line / 2;
+  const casing =
+    `<rect x="${inset}" y="${inset}" width="${width - 2 * inset}" height="${height - 2 * inset}" rx="${height / 2 - inset}"` +
+    ` fill="none" stroke="${CASING}" stroke-width="${line}"${past ? ' stroke-dasharray="5 3"' : ''}/>`;
   const content =
-    (glyph ? topicGlyph(glyph, 2) : '') +
+    `<rect width="${width}" height="${height}" rx="${height / 2}" fill="${INK}"/>` +
+    (glyph ? topicDisc(glyph, 16, 16, count ? 11.5 : 13) : '') +
+    casing +
     (count
-      ? `<text x="${glyph ? (width + 23) / 2 : width / 2}" y="18.5" text-anchor="middle" fill="${CASING}" font-family="Arial,sans-serif" font-size="${glyph ? 12 : 14}" font-weight="700">${count}</text>`
+      ? symbolNumber(
+          count,
+          glyph ? (width + 24) / 2 : width / 2,
+          20.75,
+          14,
+          CASING,
+        )
       : '');
   return {
-    image: {
-      svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">${badge}${content}</svg>`,
-    },
+    image: symbolImage(width, height, content),
     size: [width, height],
-    scale: selected ? 1.12 : 1,
+    scale: selected ? 1.2 : 1,
   };
 }

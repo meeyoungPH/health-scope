@@ -22,13 +22,11 @@ test('CDC flags use four distinguishable numerals and governed fills with text c
     const flag = travelNoticeFlag(level);
     assert.strictEqual(flag, travelNoticeFlag(Number(level)));
     const { svg } = flag.image;
-    assert.match(svg, /M4 2v22/);
-    assert.match(svg, /M4 2h17v16H4z/);
     assert.ok(svg.includes(`fill="${color}"`));
-    const [, path, stroke] = svg.match(
-      /<path d="([^"]+)" fill="none" stroke="(#[A-F0-9]+)" stroke-width="1.75"/,
+    const [, stroke, numeral] = svg.match(
+      /<text[^>]+fill="(#[A-F0-9]+)"[^>]*>(\d)<\/text>/,
     );
-    numerals.add(path);
+    numerals.add(numeral);
     const [bright, dark] = [luminance(stroke), luminance(color)].sort(
       (a, b) => b - a,
     );
@@ -41,10 +39,9 @@ test('grouped flag displays a neutral count badge and retains the same pole posi
   const single = travelNoticeFlag(4, 1);
   const pair = travelNoticeFlag(4, 2);
   const dozen = travelNoticeFlag(4, 12);
-  assert.deepEqual(single.size, [24, 26]);
-  assert.doesNotMatch(single.image.svg, /<rect|<text/);
-  assert.match(pair.image.svg, /<rect[^>]+rx="5"[^>]+fill="#FFFFFF"/);
-  assert.match(pair.image.svg, /fill="#101820"[^>]*>×2<\/text>/);
+  assert.deepEqual(single.size, [28, 32]);
+  assert.doesNotMatch(single.image.svg, /×/);
+  assert.match(pair.image.svg, /fill="#FFFFFF"[^>]*>×2<\/text>/);
   assert.match(dozen.image.svg, />×12<\/text>/);
   assert.ok(dozen.size[0] > pair.size[0]);
 
@@ -55,7 +52,7 @@ test('grouped flag displays a neutral count badge and retains the same pole posi
     assert.deepEqual(flag.image.svg.match(/<path[^>]*>/g), originalPaths);
     assert.equal(flag.pixelOffset.x - width / 2 + 4, 0);
     assert.equal(flag.pixelOffset.y, 0);
-    assert.equal(height, 26);
+    assert.equal(height, 32);
   }
   assert.ok(
     (luminance('#FFFFFF') + 0.05) / (luminance('#101820') + 0.05) >= 4.5,
