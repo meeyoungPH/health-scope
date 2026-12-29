@@ -13,7 +13,7 @@ import {
 import { foldPlaceText } from '../data/placeNames.js';
 import { countryName, foldName, loadCities } from '../data/wikidataCities.js';
 import { requestWithDeadline } from '../sources/requestDeadline.js';
-import { showSearchedArea } from './searchedAreaState.js';
+import { searchedAreaState, showSearchedArea } from './searchedAreaState.js';
 import { frameInOpenMap, mainBox } from './visibleFrame.js';
 
 const BUNDLED_LOOKUP_TIMEOUT_MS = 2500;
@@ -156,6 +156,24 @@ function adminPlace(area) {
   };
 }
 
+/** The US state on screen, or the one its county is in; else null. */
+function stateOnScreen() {
+  const { area } = searchedAreaState;
+  if (area?.country !== UNITED_STATES) return null;
+  return area.kind === 'state'
+    ? area.name
+    : area.kind === 'county'
+      ? area.region
+      : null;
+}
+
+/** Counties of a state by name alone: "Lee" while Florida is on screen. */
+async function countiesHere(query, state) {
+  if (!state || query.includes(',')) return [];
+  const found = await findCountyCandidates(`${query} County, ${state}`);
+  return found.filter(({ region }) => region === state);
+}
+
 /**
  * Bundled places a query names, the likeliest first: counties when it says
  * county, then US states, countries, a city, and other states.
@@ -165,7 +183,12 @@ async function bundledMatches(query, signal) {
   if (!parsed?.name || /\d/.test(query)) return [];
   const counties = await findCountyCandidates(query);
   signal?.throwIfAborted();
-  if (counties.length) return counties.map(adminPlace);
+  const here = stateOnScreen();
+  if (counties.length)
+    return [
+      ...counties.filter(({ region }) => region === here),
+      ...counties.filter(({ region }) => region !== here),
+    ].map(adminPlace);
   // A short word is a state only when written as its code ("GA", not "ga").
   const short = parsed.name.replace(/ /g, '').length <= 3;
   const strict = short ? await findAdminArea(query) : null;
@@ -183,6 +206,7 @@ async function bundledMatches(query, signal) {
     city = await bundledPlace(`${query}, ${query}`, signal);
   return [
     ...areas.filter(isState).map(adminPlace),
+    ...(await countiesHere(query, here)).map(adminPlace),
     // Countries include the US territories: Puerto Rico, Guam.
     ...areas.filter(({ kind }) => kind === 'country').map(adminPlace),
     ...(city ? [city] : []),

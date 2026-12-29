@@ -112,7 +112,7 @@ test('one line is on the map at a time, and layers turned on elsewhere stay', as
   // What is missing is said, and what failed can be asked for again.
   assert.match(host.textContent, /None listed: wildfires/);
   assert.match(host.textContent, /Beds: not reported by county/);
-  assert.match(host.textContent, /Could not be read just now: river gauges/);
+  assert.match(host.textContent, /Not available just now: river gauges/);
   host.querySelector('.hs-retry').click();
   await settle();
   assert.deepEqual(reads, ['12071', '12071']);

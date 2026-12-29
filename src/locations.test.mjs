@@ -1,6 +1,6 @@
 import { createStandalonePlaceSearch } from './standalone/placeSearch.js';
 import { createHealthScopePlaceSearch } from './healthscope/placeSearch.js';
-import { searchedAreaState } from './healthscope/searchedAreaState.js';
+import { searchedAreaState, showSearchedArea } from './healthscope/searchedAreaState.js';
 // Camera-framing mode contract for fly_to_location (field test 8 + rootcause doc §3):
 // parks/lakes/campuses and streets are NOT precise POIs — flying to "Zilker Park" at
 // building range (250 m) lands on a random rooftop. Pure mapping tests, no network.
@@ -149,6 +149,7 @@ test('HealthScope offers counties and states before anything else, and frames th
 });
 
 test('HealthScope lists every place a shared name could mean, each findable', async () => {
+  showSearchedArea(null);
   const placeSearch = createHealthScopePlaceSearch({
     fetchImpl: async () => { assert.fail('bundled places need no online provider'); },
   });
@@ -164,6 +165,13 @@ test('HealthScope lists every place a shared name could mean, each findable', as
       found.push((await placeSearch.geocode(searchQuery)).place?.label);
     assert.deepEqual(found, expected);
   }
+  // With a state on screen, its own county of that name comes first.
+  showSearchedArea((await placeSearch.geocode('Georgia, United States')).place);
+  for (const query of ['Harris County', 'Harris'])
+    assert.match(
+      (await placeSearch.suggestLocalPlace(query))[0].searchQuery,
+      /^Harris County, Georgia/,
+    );
   // A city outlines no county or state, so it clears the last outline.
   await searchAndFlyTo(stubViewer(), 'Tucker, GA', { placeSearch });
   assert.equal(searchedAreaState.area, null);

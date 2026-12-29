@@ -25,6 +25,7 @@ export const loadCountryPack = () => loadBundledJson(COUNTRIES);
 
 const GDACS_LEVELS = ['Red', 'Orange', 'Green'];
 const NWS_LEVELS = ['Extreme', 'Severe'];
+export const NWS_SOURCE = 'National Weather Service';
 
 const plural = (count, one, many = `${one}s`) =>
   `${count.toLocaleString('en-US')} ${count === 1 ? one : many}`;
@@ -67,6 +68,10 @@ function countryOf(name, record, pack) {
   );
 }
 
+/** Whether a record names the United States or one of its territories. */
+export const isInUs = (record, pack) =>
+  record.countryLabels.some((name) => isAmerican(name, record, pack));
+
 /** Whether any part of a record is outside the United States and its territories. */
 export function isAbroad(record, pack) {
   if (!record.countryLabels.length) return true;
@@ -83,6 +88,12 @@ const sourcePoints = (record) =>
     ? wahisMappedOutbreaks(record)
     : record.sourcePoints.filter(validPoint);
 
+/** "Ituri and Nord-Kivu Provinces of the Democratic Republic of the Congo" */
+const plainDestination = (name) =>
+  name === 'Global / location unspecified'
+    ? 'Many countries'
+    : name.replace(/^the /i, '');
+
 function noticeThreat(record) {
   const { level } = record.notice;
   const updated = day(record.publicationUpdateTime);
@@ -90,9 +101,12 @@ function noticeThreat(record) {
     id: record.key,
     source: TRAVEL_SOURCE_NAME,
     title: record.type || record.title,
-    where: shortList(record.countryLabels),
+    where: shortList(record.countryLabels.map(plainDestination)),
     detail: [`${LEVELS[level].label}`],
     when: updated ? `updated ${dayText(updated)}` : '',
+    // CDC's own title says where a notice for part of a country applies.
+    heading: record.title,
+    travelLevel: level,
     level: `Level ${level}`,
     order: level,
     top: level >= 3,
@@ -172,7 +186,7 @@ function alertThreats(alerts) {
     const { Event, Severity } = found[0].properties;
     return {
       id,
-      source: 'National Weather Service',
+      source: NWS_SOURCE,
       title: Event,
       where: shortList(unique(found.flatMap(({ states }) => states ?? []))),
       detail: found.length > 1 ? [`${plural(found.length, 'alert')}`] : [],
@@ -203,57 +217,76 @@ export function threatsFrom(records, { alerts = [], byCountry = false } = {}) {
 const newestFirst = (a, b) =>
   b.time - a.time || a.title.localeCompare(b.title, 'en');
 
+const byLevel = (a, b) => b.order - a.order || newestFirst(a, b);
+
+/** Every threat at one place in one list: notices, alerts, animal disease. */
+export const placeThreats = (threats) =>
+  WORLD_SECTIONS.flatMap(({ from }) =>
+    threats.filter(({ source }) => source === from).sort(byLevel),
+  );
+
+const WORLD_SECTIONS = [
+  {
+    id: 'notices',
+    from: TRAVEL_SOURCE_NAME,
+    label: 'CDC travel notices, by level',
+  },
+  {
+    id: 'weather',
+    from: NWS_SOURCE,
+    label: 'Severe weather alerts, by kind',
+  },
+  { id: 'disasters', from: 'GDACS', label: 'Disaster alerts' },
+  { id: 'animals', from: 'WAHIS', label: 'Animal disease, newest first' },
+];
+
 /**
- * All threats: those at a source's highest level, those without a level, and
- * those below the highest. Sources use different scales, so a group is never
- * ordered as though one source's level outranked another's.
+ * The world's threats: those at a source's highest level, then the rest by
+ * source. Sources use different scales, so none is ordered as though its
+ * level outranked another's.
+ * @returns {{ id: string, label: string, threats: object[], total?: number,
+ *   all?: object[] }[]} `threats` are not repeated from the first section;
+ *   `all` is what the source lists in full.
  */
-export function threatSections(threats) {
+export function worldSections(threats, { highest = true } = {}) {
+  const top = highest
+    ? threats.filter((item) => item.top).sort(newestFirst)
+    : [];
   return [
     {
       id: 'top',
       label: 'At a source’s highest levels',
-      threats: threats.filter(({ top }) => top).sort(newestFirst),
+      threats: top,
+      named: true,
     },
-    {
-      id: 'unranked',
-      label: 'Reported without a level, newest first',
-      threats: threats
-        .filter(({ level, top }) => !level && !top)
-        .sort(newestFirst),
-    },
-    {
-      id: 'lower',
-      label: 'At lower levels',
-      threats: threats
-        .filter(({ level, top }) => level && !top)
-        .sort(newestFirst),
-    },
-  ].filter((section) => section.threats.length);
+    ...WORLD_SECTIONS.map(({ id, label, from }) => {
+      const all = threats.filter(({ source }) => source === from).sort(byLevel);
+      return {
+        id,
+        label,
+        all,
+        threats: all.filter((item) => !top.includes(item)),
+      };
+    }),
+  ].filter((section) => (section.all ?? section.threats).length);
 }
 
-/** Outside the US: by what each source is for, its own highest level first. */
-export function abroadSections(threats) {
-  const byLevel = (a, b) => b.order - a.order || newestFirst(a, b);
-  const from = (source) => threats.filter((row) => row.source === source);
-  return [
-    {
-      id: 'notices',
-      label: 'CDC notices for US travelers',
-      threats: from(TRAVEL_SOURCE_NAME).sort(byLevel),
-    },
-    {
-      id: 'alerts',
-      label: 'Disaster alerts',
-      threats: from('GDACS').sort(byLevel),
-    },
-    {
-      id: 'animals',
-      label: 'Animal disease, newest first',
-      threats: from('WAHIS').sort(newestFirst),
-    },
-  ].filter((section) => section.threats.length);
-}
+/** What a threat's answer is headed: what it is, and where. */
+export const threatHeading = ({ heading, title, where }) =>
+  heading ??
+  (where && where !== 'Location unknown' ? `${title} in ${where}` : title);
+
+/** A row's second line under a heading that already names its source. */
+export const rowText = ({ where, detail, source, when, travelLevel }, named) =>
+  [
+    where,
+    ...(travelLevel ? [] : detail),
+    [named && !travelLevel ? source : '', when.replace(/^\w+ /, '')]
+      .filter(Boolean)
+      .join(', '),
+  ]
+    .filter(Boolean)
+    .join('. ');
 
 const outlineBoxes = new WeakMap();
 export function outlineBox(geometry) {

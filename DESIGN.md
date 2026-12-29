@@ -68,7 +68,7 @@ Approved for the local dashboard. The dashboard is the default on the local deve
 
 Chosen by the user from pictures. This supersedes the Structure section above: the dashboard opens on a view, not on its layers.
 
-- Four views sit in one bar, at the foot on a phone: All threats, My conditions, One place, Outside the US. They are named by what they show, not by who uses them. The browser remembers the last view, place and followed conditions.
+- (Changed December 28, 2026: see Left panel.) Four views sat in one bar: All threats, My conditions, One place, Outside the US.
 - Rank by a source's own published level only: CDC notice Level 3 or 4, GDACS Red, National Weather Service Extreme come first. A source without levels is listed newest first. Never invent a score, compare sources, or suggest that CDC is responding.
 - An opened threat or place shows its surroundings in the same five parts, in the same order: events, environment, people, infrastructure, resources. State facts; do not say that one helps or harms without a cited source.
 - Say "none listed" (the source answered), "no connected source" and "could not be read just now" apart. A part with no data stays, and says so.
@@ -76,6 +76,19 @@ Chosen by the user from pictures. This supersedes the Structure section above: t
 - The layers, Events and Details panel is one step behind, under All map layers. Its filters act on the map only while it is open.
 - One label per area on the map, on its largest piece.
 - Choosing a symbol on the map turns the map until that symbol is in the middle of the part the dashboard leaves open, at the same zoom, tilt and heading. With the whole globe in view it comes to the middle of the globe, or as near as the dashboard leaves open. A long line or wide area turns to the point clicked. The threat opens in the area that symbol is in.
+
+## Left panel, December 28, 2026
+
+Chosen by the user from three pictures: "one answer at a time". This supersedes the four views' bar and the Details tab as the place a map click leads to.
+
+- Two views, named by what they show: Threats by place and My conditions, at the foot on a phone. The browser remembers the last view, place, filter and followed conditions.
+- Threats by place is one view at every level. It opens on the world, with a filter for everywhere, the US only, or outside the US. Going to a place narrows it to a country, state, province or county; the trail above the title (World, United States, Florida) goes back up.
+- Whatever is pressed, on the map or in a list, fills the panel with that one item: a travel notice, a storm, an airport, a hospital. Its title says what and where, its source's own level or status follows, then what the source says. One step back returns to the list as it was left.
+- A symbol for several threats lists them, and nothing else.
+- One primary action for each threat or symbol: open its source, with how current it is beside it.
+- CDC's key points and advice are CDC's own sentences, read from the notice by plain code. Do not reword or summarize them.
+- What no source reports for an area is said once, at the end, by reason: no connected source, whole states only, or by county only.
+- One search field, in the panel, laid over a gap the open sheet leaves for it. Answers have none.
 
 ## Symbols, December 29, 2026
 

@@ -163,9 +163,9 @@ test('figures keep to the areas their source reports for, and say so', async () 
     sourceText(visits, NOW),
     /^Covers nearby counties too\. Week ending Dec 19\. CDC, /,
   );
-  assert.ok(
-    texts(county.gaps).some((gap) => /beds.*whole states only/.test(gap)),
-  );
+  const missing = ({ missing }, reach) =>
+    missing.filter((item) => item.reach === reach).map(({ what }) => what);
+  assert.ok(missing(county, 'state').some((what) => /beds/i.test(what)));
   assert.ok(
     texts(county.gaps).some((gap) =>
       /no vehicle: Census Bureau has no/.test(gap),
@@ -191,7 +191,7 @@ test('figures keep to the areas their source reports for, and say so', async () 
     },
   );
   assert.equal(lineOf(state, 'beds').title, '80% of hospital beds in use');
-  assert.ok(texts(state.gaps).some((gap) => /search a county/.test(gap)));
+  assert.ok(missing(state, 'county').length);
 });
 
 test('an answer is kept as long as its layer keeps it', async () => {
@@ -225,10 +225,10 @@ test('a city is read for the county that contains it, and another country as a w
     area: { kind: 'country', id, name, country: name, polygons: [] },
   });
   assert.equal((await factsArea(country('KEN', 'Kenya'))).kind, 'country');
-  // The United States is read by county and state, its territories too.
+  // The United States is read whole where a source allows; not a territory.
   assert.equal(
-    await factsArea(country('USA', 'United States of America')),
-    null,
+    (await factsArea(country('USA', 'United States of America'))).kind,
+    'nation',
   );
   assert.equal(await factsArea(country('PRI', 'Puerto Rico')), null);
 });
@@ -318,8 +318,15 @@ test('another country says what no source covers, and offers the one worldwide l
     ['lib-wri-global-power-plants'],
   );
   assert.deepEqual(
-    facts.gaps.map(({ group }) => group),
-    ['environment', 'people', 'infrastructure', 'resources'],
+    facts.missing.map(({ what }) => what),
+    [
+      'population',
+      'drought',
+      'airports',
+      'water systems',
+      'hospitals',
+      'shelters',
+    ],
   );
 });
 

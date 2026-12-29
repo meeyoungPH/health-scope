@@ -58,6 +58,7 @@ export function createTravelNoticesLayer({
         state.selection = {
           destination: marker.name,
           reference: marker.name,
+          iso: marker.iso,
           records: marker.records,
         };
       },

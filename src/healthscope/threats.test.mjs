@@ -5,15 +5,16 @@ import { PILOT_LIBRARY_ENTRIES } from './layerGroups.js';
 import { LIFELINE_FACTS, LIFELINES } from './lifelines.js';
 import { bundledPlaceFor, countryQuery } from './placeSearch.js';
 import {
-  abroadSections,
   isAbroad,
+  isInUs,
   loadCountryPack,
   plainDiseaseName,
   areaOfPoint,
   threatAreas,
-  threatSections,
+  threatHeading,
   threatsFrom,
   threatText,
+  worldSections,
 } from './threats.js';
 
 const pack = await loadCountryPack();
@@ -65,7 +66,7 @@ const alert = (Event, Severity, box) => ({
 });
 
 test('only a source’s own level puts a threat first', () => {
-  const sections = threatSections(
+  const sections = worldSections(
     threatsFrom(
       [
         notice('Ebola', 3, ['Uganda']),
@@ -91,11 +92,15 @@ test('only a source’s own level puts a threat first', () => {
     new Set(ids.top),
     new Set(['CDC:Ebola', 'GDACS:1', 'NWS:Extreme:Hurricane Warning']),
   );
-  assert.deepEqual(ids.unranked, ['GDACS:3', 'WAHIS:Rabies']);
-  assert.equal(ids.lower.length, 3);
-  const [, unranked] = sections;
+  // The rest are under their own source, and none is listed twice.
+  assert.deepEqual(ids.notices, ['CDC:Dengue']);
+  assert.deepEqual(ids.disasters, ['GDACS:2', 'GDACS:3']);
+  assert.deepEqual(ids.weather, ['NWS:Severe:Flood Watch']);
+  const { threats, all } = sections.find(({ id }) => id === 'animals');
+  assert.equal(all.length, 1);
+  assert.equal(threatHeading(threats[0]), 'Rabies in Brazil and Kenya');
   assert.equal(
-    threatText(unranked.threats[1]),
+    threatText(threats[0]),
     'Brazil and Kenya. 2 events in animals. WAHIS, reported Dec 22',
   );
 });
@@ -108,8 +113,11 @@ test('outside the US leaves out US states and territories, and nothing shared wi
     true,
   );
   assert.equal(isAbroad(notice('Measles', 1, []), pack), true);
-  const [notices] = abroadSections(
+  assert.equal(isInUs(gdacs('1', 'Red', ['Puerto Rico']), pack), true);
+  assert.equal(isInUs(notice('Measles', 1, []), pack), false);
+  const [notices] = worldSections(
     threatsFrom([notice('A', 1, ['Haiti']), notice('B', 3, ['Uganda'])]),
+    { highest: false },
   );
   assert.deepEqual(
     notices.threats.map(({ level }) => level),
@@ -179,6 +187,15 @@ test('a notice for some provinces opens in their country, and says it is the who
   const congo = await bundledPlaceFor('Democratic Republic of the Congo');
   const [country] = await eventScopes(congo);
   assert.equal(country.has(record), true, 'a search for the country lists it');
+  // A province the notice names lists it too; one it does not name does not.
+  for (const [name, listed] of [
+    ['Nord-Kivu', true],
+    ['Maniema', false],
+  ]) {
+    record.notice.title = `Ebola in ${scope}`;
+    const [province] = await eventScopes(await bundledPlaceFor(name));
+    assert.equal(province.has(record), listed, name);
+  }
 });
 
 test('disease names lose the marks of the WOAH catalog', () => {

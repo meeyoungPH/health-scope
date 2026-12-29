@@ -41,6 +41,38 @@ function broad({ viewport }) {
   return northeast.lat - southwest.lat > 2;
 }
 
+/** The country a point is in, or null at sea. */
+export async function countryAt(latitude, longitude) {
+  const pack = await loadCountries();
+  return (
+    pack.features.find((item) =>
+      contains(outline(item, pack), { latitude, longitude }),
+    ) ?? null
+  );
+}
+
+const plainWords = (value) =>
+  String(value ?? '')
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim();
+
+/**
+ * Whether a travel notice names this province or state itself: "Ebola in
+ * Ituri and Nord-Kivu Provinces". Capitals count, so that "Central" is not
+ * found in a sentence about central areas.
+ */
+function noticeNames({ notice }, name) {
+  const words = plainWords(name ?? '');
+  return (
+    words.length > 2 &&
+    ` ${plainWords(`${notice?.title}. ${notice?.summary}`)} `.includes(
+      ` ${words} `,
+    )
+  );
+}
+
 /**
  * The areas a searched place can limit events to, narrowest first: the place
  * itself, then its country. Empty when the place has no usable extent.
@@ -83,6 +115,13 @@ export async function eventScopes(place) {
         id: 'area',
         label: place.name || place.label,
         has: (record, options) =>
+          (record.source === TRAVEL_SOURCE &&
+            area.kind === 'state' &&
+            // CDC writes Nord-Kivu where the outlines write North Kivu.
+            [area.name, area.localName].some((name) =>
+              noticeNames(record, name),
+            ) &&
+            Boolean(country?.has(record))) ||
           points(record, options).some((item) => contains(area, item)) ||
           (area.kind === 'state' &&
             Boolean(area.id) &&

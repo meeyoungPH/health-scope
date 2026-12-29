@@ -12,15 +12,22 @@ import {
   sourceText,
 } from './placeFacts.js';
 import { searchedAreaState } from './searchedAreaState.js';
-import { threatText } from './threats.js';
+import LevelBadge from './LevelBadge.vue';
+import PlaceTrail from './PlaceTrail.vue';
+import { placeName } from './placeTrail.js';
+import SearchSlot from './SearchSlot.vue';
+import SourceFooter from './SourceFooter.vue';
+import ThreatRow from './ThreatRow.vue';
+import { threatHeading } from './threats.js';
+import { aboutThreat } from './threatAnswer.js';
 
 /**
- * What current sources say about one place, in five parts: the searched place,
- * or the area around an opened threat.
+ * One answer: a place, with what current sources say about it, or a threat,
+ * with what it is first and the area around it after.
  */
 const props = defineProps({
-  /** Lines from the event list: `{ id, title, detail, source, at, scope }`. */
-  eventLines: { type: Array, default: () => [] },
+  /** Threats listed at this place, without the one that is opened. */
+  threats: { type: Array, default: () => [] },
   /** What the event list holds nothing of for this place, as short phrases. */
   eventsNone: { type: Array, default: () => [] },
   eventsLoading: Boolean,
@@ -32,13 +39,18 @@ const props = defineProps({
   areaId: { type: String, default: '' },
   areasLoading: Boolean,
   areasFailed: Boolean,
-  backLabel: { type: String, default: '' },
+  /** The way back up: `{ label, ... }`, widest first. */
+  trail: { type: Array, default: () => [] },
+  /** The country a province is in, where more may be listed. */
+  wider: { type: Object, default: null },
   sourceUrl: { type: String, default: '' },
+  /** When the threat's source was last read, in milliseconds. */
+  checkedAt: { type: Number, default: null },
   /** How many layers the reader has added to the map. */
   layersOn: { type: Number, default: 0 },
   facts: { type: Object, default: () => createPlaceFacts() },
 });
-const emit = defineEmits(['events', 'layers', 'back', 'area', 'records']);
+const emit = defineEmits(['open', 'go', 'layers', 'area', 'records']);
 
 const REFRESH_MS = 5 * 60_000;
 const omnibar = useOmnibarStore(applicationPinia());
@@ -105,59 +117,82 @@ onUnmounted(() => {
 const onMap = computed(
   () => new Set(mapLayerPanelOutlet.layerKeys.map(({ id }) => id)),
 );
-const place = computed(() => {
-  const { place: found, label } = searchedAreaState;
-  const name = found?.name || label;
-  return {
-    name,
-    inside: label.startsWith(`${name}, `) ? label.slice(name.length + 2) : '',
-  };
-});
+const place = computed(() => ({
+  name: placeName(searchedAreaState.place) || searchedAreaState.label,
+}));
 // The threat's own alert is the sheet's title, not another event near it.
 const isThreat = ({ id, names }) =>
   id === 'warnings' &&
   Boolean(props.threat?.alerts) &&
   names.every((name) => name === props.threat.title);
-const inEvents = (texts) => texts.map((text) => ({ group: 'events', text }));
-const groups = computed(() => {
-  const parts = {
-    lines: [
-      ...props.eventLines.map((line) => ({ ...line, group: 'events' })),
-      ...(answer.value?.lines ?? []).filter((line) => !isThreat(line)),
-    ],
-    none: [...inEvents(props.eventsNone), ...(answer.value?.none ?? [])],
-    gaps: answer.value?.gaps ?? [],
-    failed: [
-      ...inEvents(
-        props.eventsFailed
-          ? ['animal disease outbreaks and disaster alerts']
-          : [],
-      ),
-      ...(answer.value?.failed ?? []),
-    ],
-  };
-  return FACT_GROUPS.map((group) => {
-    const own = (items) => items.filter((item) => item.group === group.id);
-    const text = (items) => own(items).map((item) => item.text);
-    return {
-      ...group,
-      label:
-        group.id === 'events' && props.threat ? 'Other events' : group.label,
-      lines: own(parts.lines),
-      none: text(parts.none),
-      gaps: text(parts.gaps),
-      failed: text(parts.failed),
-    };
-  }).filter(
-    ({ lines, none, gaps, failed }) =>
-      lines.length || none.length || gaps.length || failed.length,
-  );
+const areaName = computed(() =>
+  props.threat
+    ? (props.areas.find(({ id }) => id === props.areaId)?.label ?? '').replace(
+        / \(whole country\)$/,
+        '',
+      )
+    : place.value.name,
+);
+const groups = computed(() =>
+  FACT_GROUPS.map((group) => ({
+    ...group,
+    label:
+      group.id !== 'events'
+        ? group.label
+        : props.threat
+          ? `Also in ${areaName.value}`
+          : 'Threats now',
+    threats: group.id === 'events' ? props.threats : [],
+    lines: (answer.value?.lines ?? []).filter(
+      (line) => line.group === group.id && !isThreat(line),
+    ),
+  })).filter(({ lines, threats }) => lines.length || threats.length),
+);
+const texts = (items = []) => items.map(({ text }) => text);
+const none = computed(() => [
+  ...props.eventsNone,
+  ...texts(answer.value?.none),
+]);
+const failed = computed(() => [
+  ...(props.eventsFailed
+    ? ['animal disease outbreaks and disaster alerts']
+    : []),
+  ...texts(answer.value?.failed),
+]);
+/** What no source reports for this kind of area, one sentence for each reason. */
+const missing = computed(() => {
+  const what = (reach) =>
+    list(
+      (answer.value?.missing ?? [])
+        .filter((item) => item.reach === reach)
+        .map((item) => startSmall(item.what)),
+    );
+  return [
+    what('none') && {
+      lead: `No connected source for ${areaName.value}:`,
+      text: `${what('none')}.`,
+    },
+    what('state') && {
+      lead: 'Reported for whole states only:',
+      text: `${what('state')}.`,
+    },
+    what('county') &&
+      area.value?.kind !== 'nation' && {
+        lead: 'Reported by county only:',
+        text: `${what('county')}. Go to a county to see them.`,
+      },
+    area.value?.kind === 'nation' && {
+      lead: 'Reported by state or county:',
+      text: 'weather, people, hospitals and water. Go to a state or county to see them.',
+    },
+  ].filter(Boolean);
 });
+/** "People aged 65" inside a sentence, but "COVID-19" and "CDC" as they are. */
+const startSmall = (text) =>
+  /^[A-Z][a-z]/.test(text) ? text[0].toLowerCase() + text.slice(1) : text;
+
 const waiting = computed(
   () => looking.value || answer.value?.waiting > 0 || props.eventsLoading,
-);
-const failedAny = computed(() =>
-  groups.value.some(({ failed }) => failed.length),
 );
 /** Why a place has no figures of its own. */
 const noFigures = computed(() => {
@@ -167,8 +202,8 @@ const noFigures = computed(() => {
   if (props.threat && !props.areaId)
     return 'The source names no area that HealthScope can outline, so what is around this threat cannot be shown.';
   return /United States/.test(searchedAreaState.label)
-    ? 'Weather warnings, hospitals and shelters are listed by county and state. Search one to see them.'
-    : 'Search the whole country to see what HealthScope has there. Hospitals and shelters cover US counties and states only.';
+    ? 'Weather warnings, hospitals and shelters are listed by county and state. Go to one to see them.'
+    : 'No connected source reports people, infrastructure or resources for a place inside another country.';
 });
 
 const list = (items) =>
@@ -204,11 +239,6 @@ async function showOnMap({ layer }) {
   }
 }
 
-function act(line) {
-  if (line.layer) showOnMap(line);
-  else if (line.scope) emit('events', line);
-}
-
 const mapWord = ({ layer }) =>
   turningOn.value === layer
     ? 'Loading'
@@ -216,66 +246,68 @@ const mapWord = ({ layer }) =>
       ? 'On map'
       : 'Show';
 const isOnMap = ({ layer }) => onMap.value.has(layer);
+
+const about = computed(() => (props.threat ? aboutThreat(props.threat) : null));
+const FIRST = 6;
+const allThreats = ref(false);
+const allItems = ref(new Set());
+const shownItems = ({ id, items }) =>
+  allItems.value.has(id) ? items : items.slice(0, FIRST);
+watch([() => searchedAreaState.place, () => props.threat], () => {
+  allThreats.value = false;
+  allItems.value = new Set();
+});
+const shownThreats = (threats) =>
+  allThreats.value ? threats : threats.slice(0, FIRST);
 </script>
 
 <template>
   <section class="hs-sheet hs-answer" aria-labelledby="hs-answer-title">
     <header class="hs-sheet-head">
-      <UiButton
-        v-if="threat"
-        type="button"
-        class="hs-back"
-        @click="emit('back')"
-        ><UiIcon name="chevron_left" :size="18" />{{ backLabel }}</UiButton
-      >
+      <PlaceTrail :steps="trail" @go="emit('go', $event)" />
       <h1 id="hs-answer-title" tabindex="-1">{{
-        threat ? threat.title : place.name
+        threat ? threatHeading(threat) : place.name
       }}</h1>
-      <template v-if="threat">
-        <p class="hs-sheet-intro"
-          ><strong v-if="threat.level">{{ threat.level }}. </strong
-          >{{ threatText(threat) }}.</p
-        >
-        <p class="hs-sheet-links">
-          <UiButton
-            v-if="threat.records.length"
-            type="button"
-            class="hs-link"
-            @click="emit('records')"
-            >{{
-              threat.records.length > 1
-                ? `See all ${threat.records.length} records`
-                : 'See the full record'
-            }}</UiButton
-          >
-          <a
-            v-if="sourceUrl"
-            :href="sourceUrl"
-            target="_blank"
-            rel="noopener noreferrer"
-            >Open at the source</a
-          >
-        </p>
-      </template>
-      <p v-else-if="place.inside" class="hs-sheet-intro">{{ place.inside }}</p>
+      <p v-if="about?.state" class="hs-state"
+        ><LevelBadge v-if="threat.travelLevel" :level="threat.travelLevel" />{{
+          about.state
+        }}</p
+      >
+      <SearchSlot v-if="!threat" />
     </header>
 
     <div class="hs-sheet-body">
-      <div v-if="threat && areaId" class="hs-around">
-        <h2>Around it</h2>
-        <label v-if="areas.length > 1"
-          ><span class="hs-sr">Area to look at</span
+      <template v-if="threat">
+        <section
+          v-for="part in about.parts"
+          :key="part.label"
+          class="hs-part"
+          :data-part="part.id"
+        >
+          <h2>{{ part.label }}</h2>
+          <p v-if="part.text">{{ part.text }}</p>
+          <ul v-if="part.items" class="hs-bullets">
+            <li v-for="item in shownItems(part)" :key="item">{{ item }}</li>
+          </ul>
+          <UiButton
+            v-if="part.items && shownItems(part).length < part.items.length"
+            type="button"
+            class="hs-link"
+            @click="allItems = new Set([...allItems, part.id])"
+            >Show all {{ part.items.length }}</UiButton
+          >
+        </section>
+        <p v-if="about.gap" class="hs-gap">{{ about.gap }}</p>
+        <label v-if="areaId && areas.length > 1" class="hs-around"
+          ><span>Look at it in</span
           ><select :value="areaId" @change="emit('area', $event.target.value)">
             <option v-for="item in areas" :key="item.id" :value="item.id">{{
               item.label
             }}</option>
           </select></label
         >
-        <p v-else>{{ areas[0]?.label }}</p>
-      </div>
-      <p v-if="area?.around" class="hs-sheet-note"
-        >Figures are for {{ area.name }}, which contains this place.</p
-      >
+      </template>
+
       <template v-if="!threat || areaId">
         <section
           v-for="group in groups"
@@ -283,15 +315,26 @@ const isOnMap = ({ layer }) => onMap.value.has(layer);
           :aria-labelledby="`hs-answer-${group.id}`"
         >
           <h2 :id="`hs-answer-${group.id}`">{{ group.label }}</h2>
-          <ul v-if="group.lines.length">
+          <ul>
+            <li v-for="item in shownThreats(group.threats)" :key="item.id">
+              <ThreatRow :threat="item" named @open="emit('open', $event)" />
+            </li>
+            <li v-if="shownThreats(group.threats).length < group.threats.length"
+              ><UiButton
+                type="button"
+                class="hs-line hs-fold"
+                @click="allThreats = true"
+                >Show all {{ group.threats.length }}</UiButton
+              ></li
+            >
             <li v-for="line in group.lines" :key="line.id">
               <component
-                :is="line.layer || line.scope ? UiButton : 'div'"
-                :type="line.layer || line.scope ? 'button' : undefined"
+                :is="line.layer ? UiButton : 'div'"
+                :type="line.layer ? 'button' : undefined"
                 class="hs-line"
                 :data-line="line.id"
                 :pressed="line.layer ? isOnMap(line) : undefined"
-                @click="act(line)"
+                @click="line.layer && showOnMap(line)"
               >
                 <span class="hs-line-text"
                   ><span class="hs-line-title">{{ line.title }}</span
@@ -299,29 +342,39 @@ const isOnMap = ({ layer }) => onMap.value.has(layer);
                     sourceText(line, now)
                   }}</span></span
                 >
-                <span v-if="line.layer || line.scope" class="hs-line-act">{{
-                  line.layer ? mapWord(line) : 'See list'
+                <span v-if="line.layer" class="hs-line-act">{{
+                  mapWord(line)
                 }}</span>
               </component>
             </li>
           </ul>
-          <p v-if="group.none.length" class="hs-sheet-note"
-            >None listed: {{ list(group.none) }}.</p
-          >
-          <p v-if="group.failed.length" class="hs-gap"
-            >Could not be read just now: {{ list(group.failed) }}.</p
-          >
-          <p v-for="gap in group.gaps" :key="gap" class="hs-gap">{{ gap }}</p>
         </section>
+
+        <div class="hs-notes">
+          <p v-if="area?.around"
+            >Figures are for {{ area.name }}, which contains this place.</p
+          >
+          <p v-if="none.length">None listed: {{ list(none) }}.</p>
+          <p v-if="failed.length"
+            ><strong>Not available just now:</strong> {{ list(failed) }}.
+            <UiButton type="button" class="hs-link hs-retry" @click="read()"
+              >Try again</UiButton
+            ></p
+          >
+          <p v-for="item in missing" :key="item.lead"
+            ><strong>{{ item.lead }}</strong> {{ item.text }}</p
+          >
+          <p v-for="gap in texts(answer?.gaps)" :key="gap">{{ gap }}</p>
+        </div>
       </template>
 
       <p v-if="noFigures" class="hs-gap">{{ noFigures }}</p>
       <UiButton
-        v-if="failedAny"
+        v-if="wider && !threat"
         type="button"
-        class="hs-link hs-retry"
-        @click="read()"
-        >Try the missing sources again</UiButton
+        class="hs-line hs-fold"
+        @click="emit('go', wider)"
+        >See all of {{ wider.label }}</UiButton
       >
       <p v-if="waiting || areasLoading" class="hs-sheet-note" role="status"
         >Reading current sources…</p
@@ -329,14 +382,38 @@ const isOnMap = ({ layer }) => onMap.value.has(layer);
       <p v-if="layerError" class="hs-sheet-note" role="alert"
         >That could not be shown on the map. Try again.</p
       >
+      <template v-if="threat">
+        <UiButton
+          v-if="about.records"
+          type="button"
+          class="hs-line hs-fold"
+          @click="emit('records')"
+          >{{
+            threat.records.length > 1
+              ? `See all ${threat.records.length} source records`
+              : 'See the full source record'
+          }}</UiButton
+        >
+        <UiButton type="button" class="hs-line hs-fold" @click="emit('layers')"
+          >Infrastructure and map layers</UiButton
+        >
+      </template>
     </div>
 
-    <UiButton type="button" class="hs-sheet-more" @click="emit('layers')"
-      >Infrastructure and other map layers<span
-        v-if="layersOn"
-        class="hs-on-count"
-        >{{ layersOn }} on</span
-      ></UiButton
-    >
+    <SourceFooter
+      v-if="threat"
+      :url="sourceUrl"
+      :action="about.action"
+      :source="threat.source"
+      :when="threat.when"
+      :checked-at="checkedAt"
+    />
+    <UiButton v-else type="button" class="hs-sheet-more" @click="emit('layers')"
+      ><span
+        >Infrastructure and map layers<span v-if="layersOn" class="hs-on-count"
+          >{{ layersOn }} on</span
+        ></span
+      ><UiIcon name="chevron_right" :size="20"
+    /></UiButton>
   </section>
 </template>

@@ -9,7 +9,6 @@ const MAX_SPAN_DEG = 25;
 /** As in local-pilot.css: the phone layout, and the sheet's size there. */
 const PHONE_WIDTH = 720;
 const SHEET_SHARE = 0.56;
-const sheetWidth = (width) => 12 + Math.min(416, Math.max(336, width * 0.33));
 
 /**
  * Where the map is uncovered, in pixels, or null when nothing covers it.
@@ -23,8 +22,6 @@ export function openMap({ filling = false } = {}) {
     ?.querySelector('.healthscope')
     ?.getBoundingClientRect();
   if (!(width > 0 && height > 0) || !panel) return null;
-  // The place's sheet is not open yet when its search sets off.
-  const starting = document.body?.classList.contains('hs-start');
   // On a phone the dashboard is a sheet at the bottom, not a side panel.
   if (width <= PHONE_WIDTH)
     return {
@@ -32,14 +29,13 @@ export function openMap({ filling = false } = {}) {
       height,
       left: 0,
       top: 0,
-      bottom: starting
-        ? height * (1 - SHEET_SHARE)
-        : Math.min(panel.top, filling ? height * (1 - SHEET_SHARE) : Infinity),
+      bottom: Math.min(
+        panel.top,
+        filling ? height * (1 - SHEET_SHARE) : Infinity,
+      ),
     };
   const bar = document.querySelector('.hs-bar')?.getBoundingClientRect();
   const top = Math.max(0, bar?.bottom ?? 0);
-  if (starting)
-    return { width, height, left: sheetWidth(width), top, bottom: height };
   if (panel.right > width * 0.6) return null;
   return { width, height, left: Math.max(0, panel.right), top, bottom: height };
 }

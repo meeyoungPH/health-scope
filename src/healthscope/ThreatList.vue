@@ -2,34 +2,44 @@
 import { ref, watch } from 'vue';
 import UiButton from '../ui/kit/UiButton.vue';
 import UiIcon from '../ui/kit/UiIcon.vue';
-import { threatText } from './threats.js';
+import PlaceTrail from './PlaceTrail.vue';
+import ThreatRow from './ThreatRow.vue';
 
-/** A list of threats: the sheet of every view that is not about one place. */
+/** A list of threats, each a press away from its own answer. */
 const props = defineProps({
   title: { type: String, required: true },
-  intro: { type: String, default: '' },
-  /** `{ id, label, threats, first }`; `first` rows show before a fold. */
+  /** What the list goes back to; the world and a view go back to nothing. */
+  trail: { type: Array, default: () => [] },
+  /** `{ id, label, threats, all, named }`; `all` is shown once unfolded. */
   sections: { type: Array, default: () => [] },
   empty: { type: String, default: '' },
   loading: Boolean,
   /** Sources that did not answer, as short phrases. */
   failed: { type: Array, default: () => [] },
-  /** What this view cannot show, in full sentences. */
+  /** What this list cannot show, in full sentences. */
   gaps: { type: Array, default: () => [] },
   /** How many layers the reader has added to the map. */
   layersOn: { type: Number, default: 0 },
+  /** How many rows show before a fold. */
+  first: { type: Number, default: 3 },
+  /** Whatever changes what the list is about folds it again. */
+  about: { type: String, default: '' },
 });
-const emit = defineEmits(['open', 'layers', 'retry']);
+const emit = defineEmits(['open', 'go', 'layers', 'retry']);
 
-const FIRST = 6;
 const unfolded = ref(new Set());
 watch(
-  () => props.title,
+  () => props.about,
   () => (unfolded.value = new Set()),
 );
-const shown = ({ id, threats, first = FIRST }) =>
-  unfolded.value.has(id) ? threats : threats.slice(0, first);
-const hidden = (section) => section.threats.length - shown(section).length;
+const total = ({ threats, all }) => (all ?? threats).length;
+// Every threat at a source's highest level is shown: none is a press away.
+const shown = ({ id, threats, all, named }) =>
+  unfolded.value.has(id)
+    ? (all ?? threats)
+    : named
+      ? threats
+      : threats.slice(0, props.first);
 function unfold(id) {
   unfolded.value = new Set([...unfolded.value, id]);
 }
@@ -38,45 +48,37 @@ function unfold(id) {
 <template>
   <section class="hs-sheet hs-threats" aria-labelledby="hs-threats-title">
     <header class="hs-sheet-head">
+      <PlaceTrail :steps="trail" @go="emit('go', $event)" />
       <h1 id="hs-threats-title" tabindex="-1">{{ title }}</h1>
-      <p v-if="intro" class="hs-sheet-intro">{{ intro }}</p>
+      <slot></slot>
     </header>
     <div class="hs-sheet-body">
-      <slot></slot>
       <section
         v-for="section in sections"
         :key="section.id"
-        :aria-labelledby="`hs-threats-${section.id}`"
+        :aria-labelledby="section.label && `hs-threats-${section.id}`"
       >
-        <h2 :id="`hs-threats-${section.id}`">{{ section.label }}</h2>
+        <h2 v-if="section.label" :id="`hs-threats-${section.id}`"
+          >{{ section.label
+          }}<span v-if="section.all" class="hs-total">{{
+            total(section)
+          }}</span></h2
+        >
         <ul>
           <li v-for="threat in shown(section)" :key="threat.id">
-            <UiButton
-              type="button"
-              class="hs-line"
-              :data-threat="threat.id"
-              @click="emit('open', threat)"
-            >
-              <span class="hs-line-text"
-                ><span class="hs-line-title">{{ threat.title }}</span
-                ><span class="hs-line-source">{{
-                  threatText(threat)
-                }}</span></span
-              >
-              <span v-if="threat.level" class="hs-line-level">{{
-                threat.level
-              }}</span>
-              <UiIcon v-else name="chevron_right" :size="20" />
-            </UiButton>
+            <ThreatRow
+              :threat="threat"
+              :named="section.named"
+              @open="emit('open', $event)"
+            />
           </li>
         </ul>
         <UiButton
-          v-if="hidden(section)"
+          v-if="shown(section).length < total(section)"
           type="button"
           class="hs-line hs-fold"
           @click="unfold(section.id)"
-          >Show {{ hidden(section)
-          }}{{ shown(section).length ? ' more' : '' }}</UiButton
+          >Show all {{ total(section) }}</UiButton
         >
       </section>
 
@@ -88,7 +90,7 @@ function unfold(id) {
       }}</p>
       <div v-if="failed.length">
         <p v-for="source in failed" :key="source" class="hs-gap"
-          >Could not be read just now: {{ source }}.</p
+          >Not available just now: {{ source }}.</p
         >
         <UiButton type="button" class="hs-link hs-retry" @click="emit('retry')"
           >Try again</UiButton
@@ -97,11 +99,11 @@ function unfold(id) {
       <p v-for="gap in gaps" :key="gap" class="hs-sheet-note">{{ gap }}</p>
     </div>
     <UiButton type="button" class="hs-sheet-more" @click="emit('layers')"
-      >Infrastructure and other map layers<span
-        v-if="layersOn"
-        class="hs-on-count"
-        >{{ layersOn }} on</span
-      ></UiButton
-    >
+      ><span
+        >Infrastructure and map layers<span v-if="layersOn" class="hs-on-count"
+          >{{ layersOn }} on</span
+        ></span
+      ><UiIcon name="chevron_right" :size="20"
+    /></UiButton>
   </section>
 </template>

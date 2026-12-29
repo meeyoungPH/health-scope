@@ -25,8 +25,8 @@ const atLeast = (text, truncated) => (truncated ? `At least ${text}` : text);
 const capitalized = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 
 /**
- * The area figures are read for: a US county or state, or another country.
- * Null for the United States as a whole, and for places inside other countries.
+ * The area figures are read for: a US county or state, another country, or
+ * the United States as a whole. Null for places inside other countries.
  */
 export async function factsArea(place, shapes = loadShapes) {
   if (!place) return null;
@@ -39,7 +39,8 @@ export async function factsArea(place, shapes = loadShapes) {
         name: place.name || area.name,
         polygons: area.polygons,
       };
-    if (area.country !== UNITED_STATES || area.kind === 'country') return null;
+    if (area.kind === 'country') return area.id === 'USA' ? NATION : null;
+    if (area.country !== UNITED_STATES) return null;
     return {
       kind: area.kind,
       // Counties have a FIPS code; states a postal code.
@@ -50,19 +51,27 @@ export async function factsArea(place, shapes = loadShapes) {
   }
   if (!Number.isFinite(place.lat) || !Number.isFinite(place.lng)) return null;
   // A city or address has no outline, so its county answers for it.
-  for (const [code, { area: name, geometry }] of await shapes('us-counties'))
+  const [code, county] = (await countyAt(place.lat, place.lng, shapes)) ?? [];
+  return county
+    ? {
+        kind: 'county',
+        code,
+        name: county.area.replace(/, [A-Z]{2}$/, ''),
+        polygons: county.geometry.coordinates,
+        around: true,
+      }
+    : null;
+}
+
+/** The US county a point is in, as `[code, { area, geometry }]`, or null. */
+export async function countyAt(lat, lng, shapes = loadShapes) {
+  for (const [code, county] of await shapes('us-counties'))
     // The pack also lists renamed counties and Connecticut under old codes.
     if (
       code !== '09000' &&
-      polygonsContain(geometry.coordinates, place.lat, place.lng)
+      polygonsContain(county.geometry.coordinates, lat, lng)
     )
-      return {
-        kind: 'county',
-        code,
-        name: name.replace(/, [A-Z]{2}$/, ''),
-        polygons: geometry.coordinates,
-        around: true,
-      };
+      return [code, county];
   return null;
 }
 
@@ -778,19 +787,15 @@ const ABROAD_LINE = {
   at: null,
   checkedAt: null,
 };
-/** What is missing for a country, one sentence for each part with a gap. */
+/** What no connected source covers in another country, as short phrases. */
 const ABROAD_GAPS = [
-  {
-    group: 'environment',
-    text: 'Drought: no connected source for this country.',
-  },
-  { group: 'people', text: 'No connected source for this country.' },
-  {
-    group: 'infrastructure',
-    text: 'Airports and water systems: no connected source for this country.',
-  },
-  { group: 'resources', text: 'No connected source for this country.' },
-];
+  'population',
+  'drought',
+  'airports',
+  'water systems',
+  'hospitals',
+  'shelters',
+].map((what) => ({ group: 'people', reach: 'none', what }));
 
 export async function readPage(url, budget, signal, fetchImpl) {
   const response = await fetchImpl(url, {
@@ -887,7 +892,8 @@ export function createPlaceFacts({
   /**
    * @param {object} area From `factsArea`.
    * @param {(facts: { lines: object[], none: object[], gaps: object[], failed: object[], waiting: number }) => void} publish
-   *   `none`, `gaps` and `failed` are `{ id, group, text }`.
+   *   `none`, `gaps` and `failed` are `{ id, group, text }`. `missing` is what
+   *   no source reports for this kind of area.
    *   Called as each source answers, so a slow one holds nothing up. `ids`
    *   reads those lines alone; without it, the five parts are read.
    */
@@ -899,19 +905,18 @@ export function createPlaceFacts({
       kinds.includes(area.kind),
     );
     const about = ({ id, group }, text) => ({ id, group, text });
-    const gaps =
+    /** `reach` is the only kind of area the source reports for. */
+    const missing =
       area.kind === 'country'
         ? ABROAD_GAPS
         : wanted
             .filter((fact) => !facts.includes(fact))
-            .map((fact) =>
-              about(
-                fact,
-                fact.byCounty
-                  ? `${fact.unknown}: search a county to see it.`
-                  : `${fact.unknown}: ${fact.source} reports for whole states only.`,
-              ),
-            );
+            .map((fact) => ({
+              id: fact.id,
+              group: fact.group,
+              reach: fact.kinds?.length === 1 ? fact.kinds[0] : 'part',
+              what: fact.unknown ?? fact.none,
+            }));
     const answers = new Map();
     const report = () => {
       if (signal?.aborted) return;
@@ -948,21 +953,19 @@ export function createPlaceFacts({
             ? [about(fact, fact.none)]
             : [];
         }),
-        gaps: [
-          ...gaps,
-          ...settled.flatMap((fact) => {
-            const { line, error, truncated } = answers.get(fact.id);
-            if (line || error || (fact.none && !truncated)) return [];
-            return [
-              about(
-                fact,
-                fact.none
-                  ? `${capitalized(fact.none)}: only part of the list could be read.`
-                  : `${fact.unknown}: ${fact.source} has no current figure for this ${area.kind}.`,
-              ),
-            ];
-          }),
-        ],
+        missing,
+        gaps: settled.flatMap((fact) => {
+          const { line, error, truncated } = answers.get(fact.id);
+          if (line || error || (fact.none && !truncated)) return [];
+          return [
+            about(
+              fact,
+              fact.none
+                ? `${capitalized(fact.none)}: only part of the list could be read.`
+                : `${fact.unknown}: ${fact.source} has no current figure for this ${area.kind}.`,
+            ),
+          ];
+        }),
         failed: settled
           .filter(({ id }) => answers.get(id).error)
           .map((fact) => about(fact, fact.none ?? fact.unknown)),
