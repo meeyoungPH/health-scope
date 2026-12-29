@@ -263,7 +263,10 @@ export function parseNoticeDetail(html, row) {
     reviewDate: sourceDate(reviewDate),
     advice: keyItems.filter((t) => t.length <= 3000),
     keyPoints: bounded(bullets.points),
-    travelerAdvice: bounded([...bullets.advice, ...answered]),
+    travelerAdvice: bounded([
+      ...bullets.advice,
+      ...(answered ? [...answered.points, ...answered.advice] : []),
+    ]),
     destinationNames: explicit,
     titleScope,
     global: isGlobal,
