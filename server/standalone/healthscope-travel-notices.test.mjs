@@ -49,7 +49,7 @@ test('nested key-points geography supported while advice lists excluded', () => 
 });
 test('key points keep CDC’s words, and advice a sentence introduces stays apart', () => {
   const html =
-    '<html><h3>Global Test</h3><h3>Key points</h3><div><ul><li>Protect yourself by <a href="#">preventing mosquito bites</a>, including using repellent.</li><li>Outbreaks in these countries:<ul><li>Chad</li><li>Mali</li></ul></li><li>If you are pregnant, reconsider travel.<ul><li>Defer vaccination until after delivery.</li></ul></li></ul><p><strong>If you must travel to&nbsp;</strong><strong>Ituri, you should:</strong></p><ul><li>Avoid healthcare facilities.</li></ul><p>For help, email help@example.gov.</p></div><h3>For Clinicians</h3><ul><li>Test patients.</li></ul><h3>What can travelers do to prevent polio?</h3><p>Check your records.</p><ul><li>Get vaccinated.</li></ul><p>Adults may get a booster if they:</p><ul><li>have had the vaccine; and</li><li>have had no booster.</li></ul></html>';
+    '<html><h3>Global Test</h3><h3>Key points</h3><div><ul><li>Protect yourself by <a href="#">preventing mosquito bites</a>, including using repellent.</li><li>Outbreaks in these countries:<ul><li>Chad</li><li>Mali</li></ul></li><li>If you are pregnant, reconsider travel.<ul><li>Defer vaccination until after delivery.</li></ul></li></ul><p><strong>If you must travel to&nbsp;</strong><strong>Ituri, you should:</strong></p><ul><li>Avoid healthcare facilities.</li></ul><p>For help, email help@example.gov.</p><div class="card mb-2"><p>What is it?</p></div></div><h3>For Clinicians</h3><ul><li>Test patients.</li></ul><h3>What can travelers do to prevent polio?</h3><p>Check your records.</p><ul><li>Get vaccinated.</li></ul><p>Adults may get a booster if they:</p><ul><li>have had the vaccine; and</li><li>have had no booster.</li></ul></html>';
   const record = parseNoticeDetail(html, row);
   assert.deepEqual(record.keyPoints, [
     'Protect yourself by preventing mosquito bites, including using repellent.',
@@ -67,9 +67,10 @@ test('key points keep CDC’s words, and advice a sentence introduces stays apar
 });
 test('a phone number stays with the office it is for', () => {
   const html =
-    '<html><h3>Global Test</h3><h3>Key points</h3><ul><li>Call the Department of State:<ul><li>From the U.S.: +1-888-555-0100</li><li>Elsewhere: +1-202-555-0100</li></ul><p>For a travel restriction, email <a href="#">help@example.gov</a>.</p></li></ul></html>';
+    '<html><h3>Global Test</h3><h3>Key points</h3><ul><li>Call the Department of State:<ul><li>From the U.S.: +1-888-555-0100</li><li>Elsewhere: +1-202-555-0100</li></ul><p>For a travel restriction, email <a href="#">help@example.gov</a>.</p></li><li>It spreads through:<ul><li>Food that has been rinsed in contaminated water in any country</li><li>Food that was touched by a sick person *</li></ul></li></ul></html>';
   assert.deepEqual(parseNoticeDetail(html, row).keyPoints, [
     'Call the Department of State: From the U.S.: +1-888-555-0100, Elsewhere: +1-202-555-0100. For a travel restriction, email help@example.gov.',
+    'It spreads through: Food that has been rinsed in contaminated water in any country; Food that was touched by a sick person',
   ]);
 });
 test('incomplete detail/index fail rather than replacing previous coverage', () => {

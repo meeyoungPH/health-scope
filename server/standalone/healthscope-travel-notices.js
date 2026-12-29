@@ -123,20 +123,31 @@ function bullet(item) {
   let said = '';
   let afterList = false;
   for (const node of item.children || []) {
-    let part = text(node);
-    if (isList(node)) {
-      const under = itemsOf(node).map(bullet);
-      const names = under.every(
-        (name) => name.length < 60 && !/[.!]$/.test(name),
-      );
-      part = under.join(names ? ', ' : ' ');
-    }
+    const part = isList(node)
+      ? inOneLine(itemsOf(node).map(bullet))
+      : text(node);
     if (!part) continue;
     // What follows a list of names starts apart from its last name.
     said += afterList && !/[.!:,]$/.test(said) ? `. ${part}` : ` ${part}`;
     afterList = isList(node);
   }
-  return tidy(said.replace(/\s+/g, ' '));
+  // A footnote's mark means nothing without its footnote.
+  return tidy(said.replace(/\s+/g, ' ')).replace(/\s*\*$/, '');
+}
+
+/** The items of a list inside a sentence, kept apart where CDC does not. */
+function inOneLine(items) {
+  const names = items.every((item) => item.length < 60 && !/[.!]$/.test(item));
+  return items
+    .filter(Boolean)
+    .reduce(
+      (said, item) =>
+        /(?:[.!?:;,]|\b(?:and|or))$/.test(said)
+          ? `${said} ${item}`
+          : `${said}${names ? ',' : ';'} ${item}`,
+      '',
+    )
+    .replace(/^[,;] /, '');
 }
 
 /**
@@ -152,6 +163,8 @@ function readBullets(root) {
     said = '';
   };
   (function visit(node) {
+    // A box beside the text, such as "What is polio?", is not one of them.
+    if (attr(node, 'class')?.split(/\s+/).includes('card')) return;
     if (isList(node)) {
       const items = itemsOf(node).map(bullet).filter(Boolean);
       if (/\bshould\s*:?$/i.test(said)) {
@@ -159,7 +172,7 @@ function readBullets(root) {
         said = '';
       } else if (said.endsWith(':')) {
         // The conditions of one sentence are not points of their own.
-        said = `${said} ${items.join(' ')}`;
+        said = `${said} ${inOneLine(items)}`;
         keep();
       } else {
         keep();
