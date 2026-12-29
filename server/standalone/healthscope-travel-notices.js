@@ -139,33 +139,38 @@ function bullet(item) {
   return tidy(said.replace(/\s+/g, ' '));
 }
 
-/** Every paragraph and bullet of a section, in order. */
-function readAll(root) {
-  const found = [];
-  (function visit(node) {
-    if (isList(node)) found.push(...itemsOf(node).map(bullet));
-    else if (node.tag === 'p') found.push(tidy(text(node)));
-    else for (const child of node.children || []) visit(child);
-  })(root);
-  return found.filter(Boolean);
-}
-
 /**
- * CDC's bullets as they are written, apart from the ones a sentence such as
- * "If you must travel, you should:" introduces as advice.
+ * CDC's bullets and paragraphs as they are written, apart from the bullets a
+ * sentence such as "If you must travel, you should:" introduces as advice.
  */
 function readBullets(root) {
   const points = [];
   const advice = [];
   let said = '';
+  const keep = () => {
+    if (said) points.push(said);
+    said = '';
+  };
   (function visit(node) {
     if (isList(node)) {
-      const into = /\bshould\s*:?\s*$/i.test(said) ? advice : points;
-      into.push(...itemsOf(node).map(bullet).filter(Boolean));
-      said = '';
-    } else if (node.tag === 'p') said = text(node);
-    else for (const child of node.children || []) visit(child);
+      const items = itemsOf(node).map(bullet).filter(Boolean);
+      if (/\bshould\s*:?$/i.test(said)) {
+        advice.push(...items);
+        said = '';
+      } else if (said.endsWith(':')) {
+        // The conditions of one sentence are not points of their own.
+        said = `${said} ${items.join(' ')}`;
+        keep();
+      } else {
+        keep();
+        points.push(...items);
+      }
+    } else if (node.tag === 'p') {
+      keep();
+      said = tidy(text(node));
+    } else for (const child of node.children || []) visit(child);
   })(root);
+  keep();
   return { points, advice };
 }
 const BULLETS = 40;
@@ -220,7 +225,7 @@ export function parseNoticeDetail(html, row) {
   const asked = headings.find((node) =>
     /^what can travelers do\b/i.test(text(node)),
   );
-  const answered = asked ? readAll(tree(section(text(asked)))) : [];
+  const answered = asked ? readBullets(tree(section(text(asked)))) : null;
   // Country lists must actually be introduced as current destinations, not protective advice.
   const currentIsGeography =
     /(?:countries|destinations).*(?:listed|following)|(?:following|listed).*(?:countries|destinations)/i.test(

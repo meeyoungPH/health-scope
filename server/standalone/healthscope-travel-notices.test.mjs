@@ -49,17 +49,20 @@ test('nested key-points geography supported while advice lists excluded', () => 
 });
 test('key points keep CDC’s words, and advice a sentence introduces stays apart', () => {
   const html =
-    '<html><h3>Global Test</h3><h3>Key points</h3><div><ul><li>Protect yourself by <a href="#">preventing mosquito bites</a>, including using repellent.</li><li>Outbreaks in these countries:<ul><li>Chad</li><li>Mali</li></ul></li><li>If you are pregnant, reconsider travel.<ul><li>Defer vaccination until after delivery.</li></ul></li></ul><p><strong>If you must travel to&nbsp;</strong><strong>Ituri, you should:</strong></p><ul><li>Avoid healthcare facilities.</li></ul></div><h3>For Clinicians</h3><ul><li>Test patients.</li></ul><h3>What can travelers do to prevent polio?</h3><p>Check your records.</p><ul><li>Get vaccinated.</li></ul></html>';
+    '<html><h3>Global Test</h3><h3>Key points</h3><div><ul><li>Protect yourself by <a href="#">preventing mosquito bites</a>, including using repellent.</li><li>Outbreaks in these countries:<ul><li>Chad</li><li>Mali</li></ul></li><li>If you are pregnant, reconsider travel.<ul><li>Defer vaccination until after delivery.</li></ul></li></ul><p><strong>If you must travel to&nbsp;</strong><strong>Ituri, you should:</strong></p><ul><li>Avoid healthcare facilities.</li></ul><p>For help, email help@example.gov.</p></div><h3>For Clinicians</h3><ul><li>Test patients.</li></ul><h3>What can travelers do to prevent polio?</h3><p>Check your records.</p><ul><li>Get vaccinated.</li></ul><p>Adults may get a booster if they:</p><ul><li>have had the vaccine; and</li><li>have had no booster.</li></ul></html>';
   const record = parseNoticeDetail(html, row);
   assert.deepEqual(record.keyPoints, [
     'Protect yourself by preventing mosquito bites, including using repellent.',
     'Outbreaks in these countries: Chad, Mali',
     'If you are pregnant, reconsider travel. Defer vaccination until after delivery.',
+    // A paragraph after the bullets is CDC's too.
+    'For help, email help@example.gov.',
   ]);
   assert.deepEqual(record.travelerAdvice, [
     'Avoid healthcare facilities.',
     'Check your records.',
     'Get vaccinated.',
+    'Adults may get a booster if they: have had the vaccine; and have had no booster.',
   ]);
 });
 test('a phone number stays with the office it is for', () => {
