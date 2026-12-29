@@ -115,18 +115,39 @@ const itemsOf = (list) =>
   (list.children || []).filter((node) => node.tag === 'li');
 const tidy = (value) => value.replace(/\s+([,.;:)])/g, '$1').trim();
 
-/** One bullet in full; short bullets under it read as a list of names. */
+/**
+ * One bullet in full, in the order CDC wrote it, so a phone number stays with
+ * the office it is for. Short bullets under it read as a list of names.
+ */
 function bullet(item) {
-  const children = item.children || [];
-  const own = children
-    .filter((node) => !isList(node))
-    .map(text)
-    .join(' ');
-  const under = children.filter(isList).flatMap(itemsOf).map(bullet);
-  const names = under.every((part) => part.length < 60 && !/[.!]$/.test(part));
-  return tidy(
-    [own, under.join(names ? ', ' : ' ')].join(' ').replace(/\s+/g, ' '),
-  );
+  let said = '';
+  let afterList = false;
+  for (const node of item.children || []) {
+    let part = text(node);
+    if (isList(node)) {
+      const under = itemsOf(node).map(bullet);
+      const names = under.every(
+        (name) => name.length < 60 && !/[.!]$/.test(name),
+      );
+      part = under.join(names ? ', ' : ' ');
+    }
+    if (!part) continue;
+    // What follows a list of names starts apart from its last name.
+    said += afterList && !/[.!:,]$/.test(said) ? `. ${part}` : ` ${part}`;
+    afterList = isList(node);
+  }
+  return tidy(said.replace(/\s+/g, ' '));
+}
+
+/** Every paragraph and bullet of a section, in order. */
+function readAll(root) {
+  const found = [];
+  (function visit(node) {
+    if (isList(node)) found.push(...itemsOf(node).map(bullet));
+    else if (node.tag === 'p') found.push(tidy(text(node)));
+    else for (const child of node.children || []) visit(child);
+  })(root);
+  return found.filter(Boolean);
 }
 
 /**
@@ -199,7 +220,7 @@ export function parseNoticeDetail(html, row) {
   const asked = headings.find((node) =>
     /^what can travelers do\b/i.test(text(node)),
   );
-  const answered = asked ? readBullets(tree(section(text(asked)))) : null;
+  const answered = asked ? readAll(tree(section(text(asked)))) : [];
   // Country lists must actually be introduced as current destinations, not protective advice.
   const currentIsGeography =
     /(?:countries|destinations).*(?:listed|following)|(?:following|listed).*(?:countries|destinations)/i.test(
@@ -237,10 +258,7 @@ export function parseNoticeDetail(html, row) {
     reviewDate: sourceDate(reviewDate),
     advice: keyItems.filter((t) => t.length <= 3000),
     keyPoints: bounded(bullets.points),
-    travelerAdvice: bounded([
-      ...bullets.advice,
-      ...(answered ? [...answered.points, ...answered.advice] : []),
-    ]),
+    travelerAdvice: bounded([...bullets.advice, ...answered]),
     destinationNames: explicit,
     titleScope,
     global: isGlobal,
