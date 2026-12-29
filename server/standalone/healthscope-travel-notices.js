@@ -142,7 +142,7 @@ function inOneLine(items) {
     .filter(Boolean)
     .reduce(
       (said, item) =>
-        /(?:[.!?:;,]|\b(?:and|or))$/.test(said)
+        /(?:[.!?:;,]|\b(?:and|or))$/i.test(said)
           ? `${said} ${item}`
           : `${said}${names ? ',' : ';'} ${item}`,
       '',
