@@ -32,6 +32,7 @@
 
 .hs-sheet-head {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: start;
   gap: 0.375rem;
   flex: none;
@@ -240,6 +241,9 @@
 
 .hs-reach {
   display: flex;
+  /* In a narrow panel a choice moves down; it never widens the panel. */
+  flex-wrap: wrap;
+  min-width: 0;
   gap: 0.375rem;
   width: 100%;
   margin-block-start: 0.375rem;
@@ -247,7 +251,7 @@
 
 .hs-sheet .hs-reach button {
   min-height: 2.5rem;
-  padding: 0 0.75rem;
+  padding: 0 0.625rem;
   border: 1px solid #647486;
   border-radius: 0.5rem;
   background: transparent;
